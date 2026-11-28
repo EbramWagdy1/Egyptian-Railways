@@ -16,6 +16,8 @@ import 'package:egyptianrailways/features/splash/view/splach_view.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/view/signup_view.dart';
+
 class AppRouter {
   static final GoRouter router = GoRouter(
     initialLocation: AppRoutes.splash,
@@ -33,28 +35,28 @@ class AppRouter {
         builder: (context, state) => const LoginView(),
       ),
       GoRoute(
+        path: AppRoutes.signup,
+        builder: (context, state) => const SignupView(),
+      ),
+      GoRoute(
         path: AppRoutes.selectStation,
-        builder: (context, state) => SelectStationView(
-          selectedStation: state.extra as String?,
-        ),
+        builder: (context, state) =>
+            SelectStationView(selectedStation: state.extra as String?),
       ),
       GoRoute(
         path: AppRoutes.selectDate,
-        builder: (context, state) => SelectDateView(
-          args: state.extra as SelectDateArgs,
-        ),
+        builder: (context, state) =>
+            SelectDateView(args: state.extra as SelectDateArgs),
       ),
       GoRoute(
         path: AppRoutes.results,
-        builder: (context, state) => ResultsView(
-          args: state.extra as ResultsArgs,
-        ),
+        builder: (context, state) =>
+            ResultsView(args: state.extra as ResultsArgs),
       ),
       GoRoute(
         path: AppRoutes.seatSelection,
-        builder: (context, state) => SeatSelectionView(
-          args: state.extra as SeatSelectionArgs,
-        ),
+        builder: (context, state) =>
+            SeatSelectionView(args: state.extra as SeatSelectionArgs),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
@@ -65,9 +67,8 @@ class AppRouter {
             routes: [
               GoRoute(
                 path: AppRoutes.home,
-                builder: (context, state) => const HomeView(
-                  bookedTrip: HomeDummyData.sampleBookedTrip,
-                ),
+                builder: (context, state) =>
+                    const HomeView(bookedTrip: HomeDummyData.sampleBookedTrip),
               ),
             ],
           ),
@@ -75,9 +76,8 @@ class AppRouter {
             routes: [
               GoRoute(
                 path: AppRoutes.trips,
-                builder: (context, state) => const _TabPlaceholderView(
-                  title: AppStrings.tabTrips,
-                ),
+                builder: (context, state) =>
+                    const _TabPlaceholderView(title: AppStrings.tabTrips),
               ),
             ],
           ),
@@ -85,9 +85,8 @@ class AppRouter {
             routes: [
               GoRoute(
                 path: AppRoutes.track,
-                builder: (context, state) => const _TabPlaceholderView(
-                  title: AppStrings.tabTrack,
-                ),
+                builder: (context, state) =>
+                    const _TabPlaceholderView(title: AppStrings.tabTrack),
               ),
             ],
           ),
@@ -95,9 +94,8 @@ class AppRouter {
             routes: [
               GoRoute(
                 path: AppRoutes.account,
-                builder: (context, state) => const _TabPlaceholderView(
-                  title: AppStrings.tabAccount,
-                ),
+                builder: (context, state) =>
+                    const _TabPlaceholderView(title: AppStrings.tabAccount),
               ),
             ],
           ),
@@ -114,10 +112,6 @@ class _TabPlaceholderView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Text(title),
-      ),
-    );
+    return Scaffold(body: Center(child: Text(title)));
   }
 }

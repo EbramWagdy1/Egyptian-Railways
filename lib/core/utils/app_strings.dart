@@ -211,4 +211,45 @@ class AppStrings {
   static const String online = 'متصل الآن';
   static const String talkToAgent = 'تحدث مع موظف';
   static const String typeYourQuestion = 'اكتب سؤالك...';
+
+  static const String welcome = 'أهلًا بيك';
+  static const String loginSubtitle = 'سجّل دخولك لحجز تذكرتك';
+  static const String or = 'أو';
+  static const String noAccount = 'مفيش حساب؟';
+  static const String haveAccount = 'عندك حساب؟';
+  static const String loginNow = 'سجّل دخولك';
+  static const String emailHint = 'name@email.com';
+  static const String passwordHintLogin = '••••••••';
+  static const String passwordHintSignup = '8 حروف على الأقل';
+  static const String fullNameHint = 'إيرام سامي';
+  static const String nationalIdHint = '14 رقم';
+  static const String mobileHint = '01xxxxxxxxx';
+  static const String passportNameHint = 'As in passport';
+  static const String passportNumberHint = 'A12345678';
+  static const String foreignMobileHint = '+44 7xxx xxxxxx';
+  static const String egyptiansOnlyBooking =
+      'الحجز عن طريق التطبيق حاليًا للمصريين فقط';
+  static const String emailRequired = 'اكتب بريدك الإلكتروني';
+  static const String emailInvalid = 'البريد الإلكتروني غير صحيح';
+  static const String passwordRequired = 'اكتب كلمة السر';
+  // Auth messages
+  static const String fillLoginData = 'املي البريد الإلكتروني وكلمة السر';
+  static const String fillAllData = 'املي كل البيانات الأول';
+  static const String mustAgreeTerms = 'لازم توافق على الشروط والأحكام';
+  static const String nationalIdInvalid = 'الرقم القومي لازم يكون 14 رقم';
+  static const String mobileInvalid = 'رقم الموبايل غير صحيح';
+  static const String passwordTooShort = 'كلمة السر لازم 8 حروف على الأقل';
+
+  static const List<String> nationalities = [
+    'United Kingdom',
+    'United States',
+    'Germany',
+    'France',
+    'Italy',
+    'Spain',
+    'Russia',
+    'China',
+    'Japan',
+    'Saudi Arabia',
+  ];
 }
