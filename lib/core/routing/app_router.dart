@@ -1,7 +1,15 @@
 import 'package:egyptianrailways/core/routing/app_routes.dart';
-import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/widgets/main_shell_view.dart';
+import 'package:egyptianrailways/features/account/view/account_view.dart';
+import 'package:egyptianrailways/features/account/view/settings_view.dart';
 import 'package:egyptianrailways/features/auth/view/login_view.dart';
+import 'package:egyptianrailways/features/booking/data/booking_dummy_data.dart';
+import 'package:egyptianrailways/features/booking/model/booking_models.dart';
+import 'package:egyptianrailways/features/booking/view/add_passenger_view.dart';
+import 'package:egyptianrailways/features/booking/view/booking_confirmed_view.dart';
+import 'package:egyptianrailways/features/booking/view/cancel_ticket_view.dart';
+import 'package:egyptianrailways/features/booking/view/ticket_cancelled_view.dart';
+import 'package:egyptianrailways/features/booking/view/ticket_view.dart';
 import 'package:egyptianrailways/features/home/data/home_dummy_data.dart';
 import 'package:egyptianrailways/features/home/model/home_trip_model.dart';
 import 'package:egyptianrailways/features/home/view/home_view.dart';
@@ -18,7 +26,7 @@ import 'package:egyptianrailways/features/results/view/results_view.dart';
 import 'package:egyptianrailways/features/seat_selection/model/seat_selection_model.dart';
 import 'package:egyptianrailways/features/seat_selection/view/seat_selection_view.dart';
 import 'package:egyptianrailways/features/splash/view/splach_view.dart';
-import 'package:flutter/material.dart';
+import 'package:egyptianrailways/features/stations/view/stations_view.dart';
 import 'package:go_router/go_router.dart';
 
 class AppRouter {
@@ -67,6 +75,47 @@ class AppRouter {
           trip: state.extra as MyTripModel,
         ),
       ),
+      GoRoute(
+        path: AppRoutes.stations,
+        builder: (context, state) => const StationsView(),
+      ),
+      GoRoute(
+        path: AppRoutes.addPassenger,
+        builder: (context, state) => AddPassengerView(
+          initialPassenger: state.extra as PassengerModel?,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.bookingConfirmed,
+        builder: (context, state) => BookingConfirmedView(
+          ticket: state.extra as TicketDetailsModel,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.ticket,
+        builder: (context, state) => TicketView(
+          ticket: (state.extra as TicketDetailsModel?) ??
+              BookingDummyData.sampleTicket,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.cancelTicket,
+        builder: (context, state) => CancelTicketView(
+          ticket: (state.extra as TicketDetailsModel?) ??
+              BookingDummyData.sampleTicket,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.ticketCancelled,
+        builder: (context, state) => TicketCancelledView(
+          ticket: (state.extra as TicketDetailsModel?) ??
+              BookingDummyData.sampleTicket,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.settings,
+        builder: (context, state) => const SettingsView(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return MainShellView(navigationShell: navigationShell);
@@ -104,9 +153,7 @@ class AppRouter {
             routes: [
               GoRoute(
                 path: AppRoutes.account,
-                builder: (context, state) => const _TabPlaceholderView(
-                  title: AppStrings.tabAccount,
-                ),
+                builder: (context, state) => const AccountView(),
               ),
             ],
           ),
@@ -114,19 +161,4 @@ class AppRouter {
       ),
     ],
   );
-}
-
-class _TabPlaceholderView extends StatelessWidget {
-  const _TabPlaceholderView({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Text(title),
-      ),
-    );
-  }
 }

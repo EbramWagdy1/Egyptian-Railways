@@ -1,5 +1,6 @@
 import 'package:egyptianrailways/core/routing/app_routes.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
+import 'package:egyptianrailways/features/booking/data/booking_dummy_data.dart';
 import 'package:egyptianrailways/features/home/data/home_dummy_data.dart';
 import 'package:egyptianrailways/features/home/model/home_trip_model.dart';
 import 'package:egyptianrailways/features/home/view/widgets/booking_search_card.dart';
@@ -107,6 +108,19 @@ class _HomeViewState extends State<HomeView> {
     }
   }
 
+  void _openResults() {
+    context.push(
+      AppRoutes.results,
+      extra: ResultsArgs(
+        fromStation: _fromStation,
+        toStation: _toStation,
+        departureDate: _departureDate ?? DateTime.now(),
+        returnDate: _returnDate,
+        isRoundTrip: _isRoundTrip,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Directionality(
@@ -151,25 +165,17 @@ class _HomeViewState extends State<HomeView> {
                             }
                           });
                         },
-                        onBookTap: () {
-                          context.push(
-                            AppRoutes.results,
-                            extra: ResultsArgs(
-                              fromStation: _fromStation,
-                              toStation: _toStation,
-                              departureDate: _departureDate ?? DateTime.now(),
-                              returnDate: _returnDate,
-                              isRoundTrip: _isRoundTrip,
-                            ),
-                          );
-                        },
+                        onBookTap: _openResults,
                       ),
                       const SizedBox(height: 20),
                       QuickActionsRow(
-                        onQuickBookTap: () {},
+                        onQuickBookTap: _openResults,
                         onTrackTrainTap: () => context.go(AppRoutes.track),
-                        onStationsTap: () {},
-                        onMyTicketsTap: () => context.go(AppRoutes.trips),
+                        onStationsTap: () => context.push(AppRoutes.stations),
+                        onMyTicketsTap: () => context.push(
+                          AppRoutes.ticket,
+                          extra: BookingDummyData.sampleTicket,
+                        ),
                       ),
                       const SizedBox(height: 20),
                       FrequentRoutesCard(

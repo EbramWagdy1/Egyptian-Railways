@@ -238,4 +238,62 @@ class AppStrings {
   static const String online = 'متصل الآن';
   static const String talkToAgent = 'تحدث مع موظف';
   static const String typeYourQuestion = 'اكتب سؤالك...';
+
+  static const String searchStationHint = 'ابحث عن محطة';
+  static const String nearestTrain = 'أقرب قطر';
+  static const String areaGiza = 'الجيزة';
+  static const String areaAlexandria = 'الإسكندرية';
+  static const String noStationsFound = 'لا توجد محطات مطابقة';
+
+  static const String scanNationalIdCamera = 'امسح الرقم القومي بالكاميرا';
+  static const String orEnterManually = 'أو أدخل البيانات يدويًا';
+  static const String passenger = 'الراكب';
+  static const String passengerNameHint = 'اسم الراكب';
+  static const String nationalIdHint = '14 رقم';
+  static const String ticketType = 'نوع التذكرة';
+  static const String relationship = 'العلاقة';
+  static const String savePassenger = 'حفظ الراكب';
+  static const String enterPassengerName = 'من فضلك أدخل اسم الراكب';
+  static const String cameraScanSoon =
+      'ميزة مسح الرقم القومي بالكاميرا ستتوفر قريبًا';
+
+  static const String yourTicket = 'تذكرتك';
+  static const String carAndSeatSlash = 'عربة / كرسي';
+  static const String train = 'قطار';
+  static const String car = 'عربة';
+  static const String seat = 'كرسي';
+  static const String platform = 'رصيف';
+  static const String share = 'مشاركة';
+  static const String edit = 'تعديل';
+  static const String ticketSavedToPhone = 'تم حفظ التذكرة في الموبايل';
+  static const String ticketDetailsCopied = 'تم نسخ تفاصيل التذكرة';
+
+  static const String confirmCancel = 'تأكيد الإلغاء';
+  static const String choosePassenger = 'اختار الراكب';
+  static const String addNewPassenger = 'إضافة راكب جديد';
+  static const String passengerAdded = 'تم إضافة الراكب وحفظه بنجاح';
+
+  static const String enabled = 'مفعّل';
+  static const String disabled = 'غير مفعّل';
+  static const String arabicLanguage = 'العربية';
+  static const String englishLanguage = 'English';
+  static const String themeLight = 'فاتح';
+  static const String themeDark = 'داكن';
+  static const String fontSizeSmall = 'صغير';
+  static const String fontSizeMedium = 'متوسط';
+  static const String fontSizeLarge = 'كبير';
+  static const String callUs = 'اتصل بنا';
+  static const String supportHours = '24/7';
+  static const String supportHotline = '19060';
+  static const String appVersion = 'إصدار التطبيق';
+  static const String general = 'عام';
+  static const String changePin = 'تغيير الرقم السري';
+  static const String changePassword = 'تغيير كلمة السر';
+  static const String alerts = 'التنبيهات';
+  static const String delayAndPlatformChange = 'تأخير وتغيير الرصيف';
+  static const String remindBeforeTrip = 'تذكير قبل الرحلة';
+  static const String stationNews = 'أخبار المحطات';
+  static const String aboutApp = 'عن التطبيق';
+  static const String version = 'الإصدار';
+  static const String termsAndConditions = 'الشروط والأحكام';
 }
