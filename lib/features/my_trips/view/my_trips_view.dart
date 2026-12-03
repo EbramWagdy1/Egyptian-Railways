@@ -2,6 +2,8 @@ import 'package:egyptianrailways/core/routing/app_routes.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
+import 'package:egyptianrailways/features/booking/data/booking_dummy_data.dart';
+import 'package:egyptianrailways/features/booking/model/booking_models.dart';
 import 'package:egyptianrailways/features/my_trips/data/my_trips_dummy_data.dart';
 import 'package:egyptianrailways/features/my_trips/model/my_trip_model.dart';
 import 'package:egyptianrailways/features/my_trips/view/widgets/cancelled_trip_card.dart';
@@ -201,7 +203,35 @@ class _MyTripsViewState extends State<MyTripsView> {
         for (int i = 0; i < upcoming.length; i++) ...[
           UpcomingTripCard(
             trip: upcoming[i],
-            onViewTicketTap: () {},
+            onViewTicketTap: () {
+              final trip = upcoming[i];
+              final depTime = trip.departureTime ?? '07:05';
+              final arrTime = trip.arrivalTime ?? '13:05';
+              context.push(
+                AppRoutes.ticket,
+                extra: TicketDetailsModel(
+                  trainNumber: trip.trainNumber,
+                  fromStation: trip.fromStation,
+                  toStation: trip.toStation,
+                  dateLabel: trip.dateLabel,
+                  departureTime: depTime,
+                  arrivalTime: arrTime,
+                  carNumber: trip.carNumber,
+                  seatNumber: trip.seatNumber,
+                  platform: BookingDummyData.sampleTicket.platform,
+                  passengerName: BookingDummyData.defaultPassenger.fullName,
+                  bookingNumber: BookingDummyData.sampleTicket.bookingNumber,
+                  bookingDateLabel:
+                      BookingDummyData.sampleTicket.bookingDateLabel,
+                  activationDeadline: TicketDetailsModel.computeTimeOffset(
+                    depTime,
+                    -30,
+                    fallback: '06:35',
+                  ),
+                  isActivated: trip.status == TripBookingStatus.activated,
+                ),
+              );
+            },
           ),
           const SizedBox(height: 12),
         ],

@@ -11,6 +11,8 @@ class CustomButton extends StatelessWidget {
     this.height = 54,
     this.borderRadius = 14,
     this.fontSize = 15,
+    this.backgroundColor = AppColors.primary,
+    this.textColor = Colors.white,
   });
 
   final String text;
@@ -19,6 +21,8 @@ class CustomButton extends StatelessWidget {
   final double height;
   final double borderRadius;
   final double fontSize;
+  final Color backgroundColor;
+  final Color textColor;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +32,7 @@ class CustomButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
+          backgroundColor: backgroundColor,
           disabledBackgroundColor: AppColors.textDisabled,
           disabledForegroundColor: Colors.white,
           elevation: 0,
@@ -42,7 +46,7 @@ class CustomButton extends StatelessWidget {
             fontFamily: AppTextStyle.cairo,
             fontSize: fontSize,
             fontWeight: FontWeight.w700,
-            color: Colors.white,
+            color: textColor,
           ),
         ),
       ),
