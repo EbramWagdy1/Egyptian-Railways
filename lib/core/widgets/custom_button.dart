@@ -13,6 +13,7 @@ class CustomButton extends StatelessWidget {
     this.fontSize = 15,
     this.backgroundColor = AppColors.primary,
     this.textColor = Colors.white,
+    this.isLoading = false,
   });
 
   final String text;
@@ -23,6 +24,7 @@ class CustomButton extends StatelessWidget {
   final double fontSize;
   final Color backgroundColor;
   final Color textColor;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -30,25 +32,35 @@ class CustomButton extends StatelessWidget {
       width: width ?? double.infinity,
       height: height,
       child: ElevatedButton(
-        onPressed: onPressed,
+        onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: backgroundColor,
-          disabledBackgroundColor: AppColors.textDisabled,
-          disabledForegroundColor: Colors.white,
+          disabledBackgroundColor:
+              isLoading ? backgroundColor : AppColors.textDisabled,
+          disabledForegroundColor: textColor,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(borderRadius),
           ),
         ),
-        child: Text(
-          text,
-          style: TextStyle(
-            fontFamily: AppTextStyle.cairo,
-            fontSize: fontSize,
-            fontWeight: FontWeight.w700,
-            color: textColor,
-          ),
-        ),
+        child: isLoading
+            ? SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.2,
+                  color: textColor,
+                ),
+              )
+            : Text(
+                text,
+                style: TextStyle(
+                  fontFamily: AppTextStyle.cairo,
+                  fontSize: fontSize,
+                  fontWeight: FontWeight.w700,
+                  color: textColor,
+                ),
+              ),
       ),
     );
   }

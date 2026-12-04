@@ -233,6 +233,9 @@ class AppStrings {
       'تذاكرك المحفوظة لسه متاحة، وتقدر تحاول تاني لما النت يرجع.';
   static const String retryConnection = 'إعادة المحاولة';
   static const String viewSavedTickets = 'عرض التذاكر المحفوظة';
+  static const String serverErrorTitle = 'في مشكلة في السيرفر';
+  static const String serverErrorBody =
+      'السيرفر مش متاح حاليًا، بنشتغل على حل المشكلة. جرب تحاول تاني بعد شوية.';
 
   static const String assistant = 'المساعد الذكي';
   static const String online = 'متصل الآن';
@@ -296,4 +299,48 @@ class AppStrings {
   static const String aboutApp = 'عن التطبيق';
   static const String version = 'الإصدار';
   static const String termsAndConditions = 'الشروط والأحكام';
+
+  static const String welcomeBack = 'أهلًا بيك';
+  static const String loginSubtitle = 'سجّل دخولك لحجز تذكرتك';
+  static const String or = 'أو';
+  static const String noAccount = 'مفيش حساب؟ ';
+  static const String alreadyHaveAccount = 'عندك حساب؟ ';
+  static const String loginNow = 'سجّل دخولك';
+  static const String emailHint = 'name@email.com';
+  static const String passwordDotsHint = '••••••••';
+  static const String passwordMinHint = '8 حروف على الأقل';
+  static const String mobileHint = '01xxxxxxxxx';
+  static const String fullNameHint = 'إبرام سامي';
+  static const String asInPassportHint = 'As in passport';
+  static const String passportHint = 'A12345678';
+  static const String emailBilingual = 'البريد الإلكتروني · Email';
+  static const String mobileBilingual = 'رقم الموبايل · Mobile';
+  static const String mobileForeignHint = '+44 7xxx xxxxxx';
+  static const String verifyEmail = 'تأكيد البريد الإلكتروني';
+  static const String forgotPasswordTitle = 'نسيت كلمة السر';
+  static const String passwordWeak = 'ضعيفة';
+  static const String passwordMedium = 'متوسطة';
+  static const String passwordChangedSuccess = 'تم تغيير كلمة السر بنجاح';
+  static const String codeResentSuccess =
+      'تم إعادة إرسال الكود إلى بريدك الإلكتروني';
+  static const String invalidEmail = 'أدخل بريدًا إلكترونيًا صحيحًا';
+  static const String invalidPassword =
+      'كلمة السر يجب أن تكون 8 حروف على الأقل وتحتوي على رقم';
+  static const String passwordsDoNotMatch = 'كلمة السر غير متطابقة';
+  static const String enterRequiredField = 'هذا الحقل مطلوب';
+  static const String invalidNationalId =
+      'الرقم القومي يجب أن يتكون من 14 رقمًا';
+  static const String invalidMobile = 'أدخل رقم موبايل مصري صحيح';
+  static const String selectNationalityError = 'من فضلك اختار الجنسية';
+  static const String egyptianBookingNote =
+      'الحجز عن طريق التطبيق حاليًا للمصريين فقط';
+  static const String emailConfirmedSuccess =
+      'تم تأكيد البريد الإلكتروني بنجاح، سجّل دخولك الآن';
+  static const String passwordBilingual = 'كلمة السر · Password';
+  static const String logoutSuccess = 'تم تسجيل الخروج بنجاح';
+  static const String unexpectedError = 'حدث خطأ غير متوقع، حاول مرة أخرى';
+  static const String connectionTimeoutError =
+      'انتهت مهلة الاتصال، تأكد من الإنترنت وحاول تاني';
+  static const String noConnectionError =
+      'تعذر الاتصال بالسيرفر، تأكد من الإنترنت';
 }

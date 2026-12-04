@@ -27,11 +27,10 @@ Future<SavedPassengerPickerResult?> showSavedPassengersPickerSheet(
     builder: (sheetContext) {
       return Directionality(
         textDirection: TextDirection.rtl,
-        child: Container(
-          decoration: const BoxDecoration(
-            color: AppColors.card,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          ),
+        child: Material(
+          color: AppColors.card,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          clipBehavior: Clip.antiAlias,
           child: SafeArea(
             top: false,
             child: Padding(
