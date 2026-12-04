@@ -56,11 +56,10 @@ class _BookingTermsBottomSheetState extends State<BookingTermsBottomSheet> {
       fallback: '06:35',
     );
 
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+    return Material(
+      color: AppColors.card,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      clipBehavior: Clip.antiAlias,
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(

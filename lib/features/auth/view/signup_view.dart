@@ -1,0 +1,519 @@
+import 'package:egyptianrailways/core/routing/app_routes.dart';
+import 'package:egyptianrailways/core/utils/app_colors.dart';
+import 'package:egyptianrailways/core/utils/app_strings.dart';
+import 'package:egyptianrailways/core/utils/app_text_style.dart';
+import 'package:egyptianrailways/core/utils/regexes.dart';
+import 'package:egyptianrailways/core/widgets/custom_button.dart';
+import 'package:egyptianrailways/core/widgets/custom_picker_field.dart';
+import 'package:egyptianrailways/core/widgets/custom_text_field.dart';
+import 'package:egyptianrailways/features/auth/data/auth_dummy_data.dart';
+import 'package:egyptianrailways/features/auth/model/auth_models.dart';
+import 'package:egyptianrailways/features/auth/view/widgets/account_type_toggle.dart';
+import 'package:egyptianrailways/features/auth/view/widgets/auth_top_bar.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+
+class SignupView extends StatefulWidget {
+  const SignupView({super.key});
+
+  @override
+  State<SignupView> createState() => _SignupViewState();
+}
+
+class _SignupViewState extends State<SignupView> {
+  final _formKey = GlobalKey<FormState>();
+
+  SignupAccountType _accountType = SignupAccountType.egyptian;
+  bool _obscurePassword = true;
+  bool _agreedTerms = true;
+  String? _selectedNationality;
+  bool _showNationalityError = false;
+
+  // Egyptian controllers
+  final _nameController = TextEditingController();
+  final _nationalIdController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _mobileController = TextEditingController();
+  final _passwordController = TextEditingController();
+
+  // Foreigner controllers
+  final _passportNameController = TextEditingController();
+  final _passportNumberController = TextEditingController();
+  final _foreignerEmailController = TextEditingController();
+  final _foreignerMobileController = TextEditingController();
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _nationalIdController.dispose();
+    _emailController.dispose();
+    _mobileController.dispose();
+    _passwordController.dispose();
+    _passportNameController.dispose();
+    _passportNumberController.dispose();
+    _foreignerEmailController.dispose();
+    _foreignerMobileController.dispose();
+    super.dispose();
+  }
+
+  bool get _isEgyptian => _accountType == SignupAccountType.egyptian;
+
+  Future<void> _pickNationality() async {
+    final chosen = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) {
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: Material(
+            color: AppColors.card,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+            clipBehavior: Clip.antiAlias,
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 36,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: AppColors.line,
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    const Text(
+                      AppStrings.nationality,
+                      style: AppTextStyle.h4,
+                    ),
+                    const SizedBox(height: 10),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight:
+                            MediaQuery.of(sheetContext).size.height * 0.45,
+                      ),
+                      child: ListView.builder(
+                        shrinkWrap: true,
+                        itemCount: AuthDummyData.nationalities.length,
+                        itemBuilder: (_, index) {
+                          final option = AuthDummyData.nationalities[index];
+                          final isSelected = option == _selectedNationality;
+                          return ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(
+                              option,
+                              style: isSelected
+                                  ? AppTextStyle.bodyBold.copyWith(
+                                      color: AppColors.primary,
+                                    )
+                                  : AppTextStyle.body,
+                            ),
+                            trailing: isSelected
+                                ? const Icon(
+                                    Icons.check_rounded,
+                                    color: AppColors.primary,
+                                  )
+                                : null,
+                            onTap: () => Navigator.of(sheetContext).pop(option),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
+    if (chosen != null && mounted) {
+      setState(() {
+        _selectedNationality = chosen;
+        _showNationalityError = false;
+      });
+    }
+  }
+
+  void _submitSignup() {
+    final isFormValid = _formKey.currentState?.validate() ?? false;
+    if (!_isEgyptian && _selectedNationality == null) {
+      setState(() {
+        _showNationalityError = true;
+      });
+      return;
+    }
+    if (!isFormValid || !_agreedTerms) return;
+
+    final targetEmail = _isEgyptian
+        ? _emailController.text.trim()
+        : _foreignerEmailController.text.trim();
+
+    context.push(
+      AppRoutes.otpVerification,
+      extra: OtpVerificationArgs(email: targetEmail),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AuthTopBar(
+                title: _isEgyptian
+                    ? AppStrings.signup
+                    : AppStrings.foreignerAccount,
+                onBackTap: () => context.pop(),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                child: AccountTypeToggle(
+                  selectedType: _accountType,
+                  onChanged: (type) {
+                    if (type == _accountType) return;
+                    _formKey.currentState?.reset();
+                    setState(() {
+                      _accountType = type;
+                      _showNationalityError = false;
+                    });
+                  },
+                ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (_isEgyptian)
+                          ..._buildEgyptianFields()
+                        else
+                          ..._buildForeignerFields(),
+                        const SizedBox(height: 14),
+                        InkWell(
+                          onTap: () {
+                            setState(() {
+                              _agreedTerms = !_agreedTerms;
+                            });
+                          },
+                          borderRadius: BorderRadius.circular(8),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: Row(
+                              children: [
+                                AnimatedContainer(
+                                  duration: const Duration(milliseconds: 150),
+                                  width: 22,
+                                  height: 22,
+                                  decoration: BoxDecoration(
+                                    color: _agreedTerms
+                                        ? AppColors.primary
+                                        : AppColors.card,
+                                    borderRadius: BorderRadius.circular(6),
+                                    border: Border.all(
+                                      color: _agreedTerms
+                                          ? AppColors.primary
+                                          : AppColors.line,
+                                      width: 1.5,
+                                    ),
+                                  ),
+                                  child: _agreedTerms
+                                      ? const Icon(
+                                          Icons.check_rounded,
+                                          size: 16,
+                                          color: Colors.white,
+                                        )
+                                      : null,
+                                ),
+                                const SizedBox(width: 10),
+                                const Text(
+                                  AppStrings.agreeTerms,
+                                  style: AppTextStyle.small,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        if (_isEgyptian) ...[
+                          const SizedBox(height: 10),
+                          const Text(
+                            AppStrings.egyptianBookingNote,
+                            style: AppTextStyle.caption,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    CustomButton(
+                      text: AppStrings.signup,
+                      height: 50,
+                      onPressed: _agreedTerms ? _submitSignup : null,
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text(
+                          AppStrings.alreadyHaveAccount,
+                          style: AppTextStyle.small,
+                        ),
+                        GestureDetector(
+                          onTap: () => context.pop(),
+                          child: Text(
+                            AppStrings.loginNow,
+                            style: AppTextStyle.bodyBold.copyWith(
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildEgyptianFields() {
+    return [
+      CustomTextField(
+        label: AppStrings.fullName,
+        hintText: AppStrings.fullNameHint,
+        controller: _nameController,
+        prefixIcon: const Icon(
+          Icons.person_outline_rounded,
+          size: 20,
+          color: AppColors.textMuted,
+        ),
+        validator: (value) {
+          if (value == null || value.trim().isEmpty) {
+            return AppStrings.enterRequiredField;
+          }
+          return null;
+        },
+      ),
+      const SizedBox(height: 12),
+      CustomTextField(
+        label: AppStrings.nationalId,
+        hintText: AppStrings.nationalIdHint,
+        controller: _nationalIdController,
+        keyboardType: TextInputType.number,
+        maxLength: 14,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        prefixIcon: const Icon(
+          Icons.badge_outlined,
+          size: 20,
+          color: AppColors.textMuted,
+        ),
+        validator: (value) {
+          if (value == null || value.trim().length != 14) {
+            return AppStrings.invalidNationalId;
+          }
+          return null;
+        },
+      ),
+      const SizedBox(height: 12),
+      CustomTextField(
+        label: AppStrings.email,
+        hintText: AppStrings.emailHint,
+        controller: _emailController,
+        keyboardType: TextInputType.emailAddress,
+        prefixIcon: const Icon(
+          Icons.mail_outline_rounded,
+          size: 20,
+          color: AppColors.textMuted,
+        ),
+        validator: (value) {
+          if (value == null || !AppRegex.isEmailValid(value.trim())) {
+            return AppStrings.invalidEmail;
+          }
+          return null;
+        },
+      ),
+      const SizedBox(height: 12),
+      CustomTextField(
+        label: AppStrings.mobile,
+        hintText: AppStrings.mobileHint,
+        controller: _mobileController,
+        keyboardType: TextInputType.phone,
+        maxLength: 11,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        prefixIcon: const Icon(
+          Icons.smartphone_rounded,
+          size: 20,
+          color: AppColors.textMuted,
+        ),
+        validator: (value) {
+          if (value == null || !AppRegex.isPhoneNumberValid(value.trim())) {
+            return AppStrings.invalidMobile;
+          }
+          return null;
+        },
+      ),
+      const SizedBox(height: 12),
+      CustomTextField(
+        label: AppStrings.password,
+        hintText: AppStrings.passwordMinHint,
+        controller: _passwordController,
+        obscureText: _obscurePassword,
+        prefixIcon: const Icon(
+          Icons.lock_outline_rounded,
+          size: 20,
+          color: AppColors.textMuted,
+        ),
+        suffixIcon: IconButton(
+          onPressed: () {
+            setState(() {
+              _obscurePassword = !_obscurePassword;
+            });
+          },
+          icon: Icon(
+            _obscurePassword
+                ? Icons.visibility_outlined
+                : Icons.visibility_off_outlined,
+            size: 20,
+            color: AppColors.textMuted,
+          ),
+        ),
+        validator: (value) {
+          if (value == null ||
+              !AppRegex.hasMinLength(value) ||
+              !AppRegex.hasNumber(value)) {
+            return AppStrings.invalidPassword;
+          }
+          return null;
+        },
+      ),
+    ];
+  }
+
+  List<Widget> _buildForeignerFields() {
+    return [
+      CustomTextField(
+        label: AppStrings.fullNamePassport,
+        hintText: AppStrings.asInPassportHint,
+        controller: _passportNameController,
+        prefixIcon: const Icon(
+          Icons.person_outline_rounded,
+          size: 20,
+          color: AppColors.textMuted,
+        ),
+        validator: (value) {
+          if (value == null || value.trim().isEmpty) {
+            return AppStrings.enterRequiredField;
+          }
+          return null;
+        },
+      ),
+      const SizedBox(height: 12),
+      CustomPickerField(
+        label: AppStrings.nationality,
+        value: _selectedNationality ?? AppStrings.selectNationality,
+        isPlaceholder: _selectedNationality == null,
+        onTap: _pickNationality,
+      ),
+      if (_showNationalityError) ...[
+        const SizedBox(height: 6),
+        Text(
+          AppStrings.selectNationalityError,
+          style: AppTextStyle.caption.copyWith(color: AppColors.error),
+        ),
+      ],
+      const SizedBox(height: 12),
+      CustomTextField(
+        label: AppStrings.passportNumber,
+        hintText: AppStrings.passportHint,
+        controller: _passportNumberController,
+        prefixIcon: const Icon(
+          Icons.badge_outlined,
+          size: 20,
+          color: AppColors.textMuted,
+        ),
+        validator: (value) {
+          if (value == null || value.trim().isEmpty) {
+            return AppStrings.enterRequiredField;
+          }
+          return null;
+        },
+      ),
+      const SizedBox(height: 12),
+      CustomTextField(
+        label: AppStrings.emailBilingual,
+        hintText: AppStrings.emailHint,
+        controller: _foreignerEmailController,
+        keyboardType: TextInputType.emailAddress,
+        prefixIcon: const Icon(
+          Icons.mail_outline_rounded,
+          size: 20,
+          color: AppColors.textMuted,
+        ),
+        validator: (value) {
+          if (value == null || !AppRegex.isEmailValid(value.trim())) {
+            return AppStrings.invalidEmail;
+          }
+          return null;
+        },
+      ),
+      const SizedBox(height: 12),
+      CustomTextField(
+        label: AppStrings.mobileBilingual,
+        hintText: AppStrings.mobileForeignHint,
+        controller: _foreignerMobileController,
+        keyboardType: TextInputType.phone,
+        prefixIcon: const Icon(
+          Icons.smartphone_rounded,
+          size: 20,
+          color: AppColors.textMuted,
+        ),
+        validator: (value) {
+          if (value == null || value.trim().length < 7) {
+            return AppStrings.enterRequiredField;
+          }
+          return null;
+        },
+      ),
+      const SizedBox(height: 14),
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: AppColors.sky,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Text(
+          AppStrings.passportNote,
+          style: AppTextStyle.smallSemiBold.copyWith(
+            color: AppColors.ink,
+          ),
+        ),
+      ),
+    ];
+  }
+}
