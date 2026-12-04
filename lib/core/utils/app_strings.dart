@@ -233,6 +233,9 @@ class AppStrings {
       'تذاكرك المحفوظة لسه متاحة، وتقدر تحاول تاني لما النت يرجع.';
   static const String retryConnection = 'إعادة المحاولة';
   static const String viewSavedTickets = 'عرض التذاكر المحفوظة';
+  static const String serverErrorTitle = 'في مشكلة في السيرفر';
+  static const String serverErrorBody =
+      'السيرفر مش متاح حاليًا، بنشتغل على حل المشكلة. جرب تحاول تاني بعد شوية.';
 
   static const String assistant = 'المساعد الذكي';
   static const String online = 'متصل الآن';

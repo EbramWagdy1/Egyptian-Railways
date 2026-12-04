@@ -42,6 +42,8 @@ dependencies:
   flutter_svg: ^2.5.1
   dio: ^5.11.1
   pretty_dio_logger: ^1.4.0
+  flutter_bloc: ^9.1.2
+  connectivity_plus: ^7.3.2
 
 dev_dependencies:
   flutter_test:
