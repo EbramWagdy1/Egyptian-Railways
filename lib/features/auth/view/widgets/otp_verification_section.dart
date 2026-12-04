@@ -17,16 +17,20 @@ class OtpVerificationSection extends StatefulWidget {
     required this.subtitle,
     required this.changeTargetLabel,
     required this.onConfirm,
+    this.onResend,
     this.onChangeTargetTap,
     this.heroIcon = Icons.mail_outline_rounded,
+    this.isLoading = false,
   });
 
   final String topBarTitle;
   final String subtitle;
   final String changeTargetLabel;
-  final VoidCallback onConfirm;
+  final ValueChanged<String> onConfirm;
+  final VoidCallback? onResend;
   final VoidCallback? onChangeTargetTap;
   final IconData heroIcon;
+  final bool isLoading;
 
   @override
   State<OtpVerificationSection> createState() => _OtpVerificationSectionState();
@@ -71,18 +75,22 @@ class _OtpVerificationSectionState extends State<OtpVerificationSection> {
   }
 
   void _resendCode() {
-    if (_secondsRemaining > 0) return;
+    if (_secondsRemaining > 0 || widget.isLoading) return;
     _startTimer();
     setState(() {});
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text(AppStrings.codeResentSuccess)),
-    );
+    if (widget.onResend != null) {
+      widget.onResend!();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text(AppStrings.codeResentSuccess)),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final formattedTime = '00:${_secondsRemaining.toString().padLeft(2, '0')}';
-    final canResend = _secondsRemaining == 0;
+    final canResend = _secondsRemaining == 0 && !widget.isLoading;
 
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -155,7 +163,10 @@ class _OtpVerificationSectionState extends State<OtpVerificationSection> {
                     CustomButton(
                       text: AppStrings.confirm,
                       height: 50,
-                      onPressed: _code.length == 6 ? widget.onConfirm : null,
+                      isLoading: widget.isLoading,
+                      onPressed: _code.length == 6
+                          ? () => widget.onConfirm(_code)
+                          : null,
                     ),
                     const SizedBox(height: 14),
                     Center(

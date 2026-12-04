@@ -2,6 +2,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:egyptianrailways/core/constants/api_endpoint.dart';
 import 'package:egyptianrailways/core/database/cache/cache_helper.dart';
+import 'package:egyptianrailways/core/database/secure_storage/token_storage.dart';
 import 'package:egyptianrailways/core/network/api_client.dart';
 
 class SplashRepository {
@@ -9,11 +10,13 @@ class SplashRepository {
     required this.apiClient,
     required this.connectivity,
     required this.cacheHelper,
+    required this.tokenStorage,
   });
 
   final ApiClient apiClient;
   final Connectivity connectivity;
   final CacheHelper cacheHelper;
+  final TokenStorage tokenStorage;
 
   static final Dio _internetCheckDio = Dio(
     BaseOptions(
@@ -66,4 +69,6 @@ class SplashRepository {
   bool isOnboardingVisited() {
     return (cacheHelper.getData(key: 'isFirstTime') as bool?) ?? false;
   }
+
+  Future<bool> isLoggedIn() => tokenStorage.hasTokens();
 }

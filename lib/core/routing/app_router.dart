@@ -73,7 +73,9 @@ class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.newPassword,
-        builder: (context, state) => const NewPasswordView(),
+        builder: (context, state) => NewPasswordView(
+          args: state.extra as ResetPasswordArgs?,
+        ),
       ),
       GoRoute(
         path: AppRoutes.selectStation,

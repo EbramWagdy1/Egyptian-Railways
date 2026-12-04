@@ -20,6 +20,10 @@ final class SplashNavigateToOnboarding extends SplashState {
   const SplashNavigateToOnboarding();
 }
 
+final class SplashNavigateToLogin extends SplashState {
+  const SplashNavigateToLogin();
+}
+
 final class SplashNavigateToHome extends SplashState {
   const SplashNavigateToHome();
 }

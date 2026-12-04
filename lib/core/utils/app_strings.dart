@@ -334,4 +334,13 @@ class AppStrings {
   static const String selectNationalityError = 'من فضلك اختار الجنسية';
   static const String egyptianBookingNote =
       'الحجز عن طريق التطبيق حاليًا للمصريين فقط';
+  static const String emailConfirmedSuccess =
+      'تم تأكيد البريد الإلكتروني بنجاح، سجّل دخولك الآن';
+  static const String passwordBilingual = 'كلمة السر · Password';
+  static const String logoutSuccess = 'تم تسجيل الخروج بنجاح';
+  static const String unexpectedError = 'حدث خطأ غير متوقع، حاول مرة أخرى';
+  static const String connectionTimeoutError =
+      'انتهت مهلة الاتصال، تأكد من الإنترنت وحاول تاني';
+  static const String noConnectionError =
+      'تعذر الاتصال بالسيرفر، تأكد من الإنترنت';
 }

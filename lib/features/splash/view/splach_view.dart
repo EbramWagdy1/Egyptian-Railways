@@ -35,6 +35,8 @@ class _SplashViewBody extends StatelessWidget {
       listener: (context, state) {
         if (state is SplashNavigateToHome) {
           context.go(AppRoutes.home);
+        } else if (state is SplashNavigateToLogin) {
+          context.go(AppRoutes.login);
         } else if (state is SplashNavigateToOnboarding) {
           context.go(AppRoutes.onBoarding);
         }

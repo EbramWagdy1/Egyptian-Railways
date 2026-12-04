@@ -31,10 +31,12 @@ class SplashCubit extends Cubit<SplashState> {
       return;
     }
 
-    if (_repository.isOnboardingVisited()) {
-      emit(const SplashNavigateToHome());
-    } else {
+    if (!_repository.isOnboardingVisited()) {
       emit(const SplashNavigateToOnboarding());
+    } else if (await _repository.isLoggedIn()) {
+      if (!isClosed) emit(const SplashNavigateToHome());
+    } else {
+      if (!isClosed) emit(const SplashNavigateToLogin());
     }
   }
 
