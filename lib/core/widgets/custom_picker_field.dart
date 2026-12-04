@@ -7,11 +7,13 @@ class CustomPickerField extends StatelessWidget {
     super.key,
     this.label,
     required this.value,
+    this.isPlaceholder = false,
     this.onTap,
   });
 
   final String? label;
   final String value;
+  final bool isPlaceholder;
   final VoidCallback? onTap;
 
   @override
@@ -33,7 +35,9 @@ class CustomPickerField extends StatelessWidget {
             children: [
               Text(
                 value,
-                style: AppTextStyle.bodySemiBold,
+                style: isPlaceholder
+                    ? AppTextStyle.hint
+                    : AppTextStyle.bodySemiBold,
               ),
               const SizedBox(width: 4),
               const Icon(

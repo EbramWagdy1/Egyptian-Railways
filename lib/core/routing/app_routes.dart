@@ -2,6 +2,11 @@ class AppRoutes {
   static const String splash = '/';
   static const String onBoarding = '/onboarding';
   static const String login = '/login';
+  static const String signup = '/signup';
+  static const String otpVerification = '/otp-verification';
+  static const String forgotPassword = '/forgot-password';
+  static const String resetCode = '/reset-code';
+  static const String newPassword = '/new-password';
   static const String home = '/home';
   static const String trips = '/trips';
   static const String track = '/track';

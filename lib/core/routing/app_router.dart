@@ -2,7 +2,13 @@ import 'package:egyptianrailways/core/routing/app_routes.dart';
 import 'package:egyptianrailways/core/widgets/main_shell_view.dart';
 import 'package:egyptianrailways/features/account/view/account_view.dart';
 import 'package:egyptianrailways/features/account/view/settings_view.dart';
+import 'package:egyptianrailways/features/auth/model/auth_models.dart';
+import 'package:egyptianrailways/features/auth/view/forgot_password_view.dart';
 import 'package:egyptianrailways/features/auth/view/login_view.dart';
+import 'package:egyptianrailways/features/auth/view/new_password_view.dart';
+import 'package:egyptianrailways/features/auth/view/otp_verification_view.dart';
+import 'package:egyptianrailways/features/auth/view/reset_code_view.dart';
+import 'package:egyptianrailways/features/auth/view/signup_view.dart';
 import 'package:egyptianrailways/features/booking/data/booking_dummy_data.dart';
 import 'package:egyptianrailways/features/booking/model/booking_models.dart';
 import 'package:egyptianrailways/features/booking/view/add_passenger_view.dart';
@@ -44,6 +50,32 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.login,
         builder: (context, state) => const LoginView(),
+      ),
+      GoRoute(
+        path: AppRoutes.signup,
+        builder: (context, state) => const SignupView(),
+      ),
+      GoRoute(
+        path: AppRoutes.otpVerification,
+        builder: (context, state) => OtpVerificationView(
+          args: state.extra as OtpVerificationArgs?,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (context, state) => const ForgotPasswordView(),
+      ),
+      GoRoute(
+        path: AppRoutes.resetCode,
+        builder: (context, state) => ResetCodeView(
+          args: state.extra as OtpVerificationArgs?,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.newPassword,
+        builder: (context, state) => NewPasswordView(
+          args: state.extra as ResetPasswordArgs?,
+        ),
       ),
       GoRoute(
         path: AppRoutes.selectStation,
