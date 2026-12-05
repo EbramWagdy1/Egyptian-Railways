@@ -10,8 +10,21 @@ class StationsDirectoryRepository {
 
   final ApiClient apiClient;
 
+  final Map<String, List<StationDirectoryModel>> _stationsCache = {};
   final Map<String, List<StationDepartureModel>> _nextDeparturesCache = {};
   final Map<String, StationNearestDeparture> _nearestDepartureCache = {};
+
+  String _stationsCacheKey({String? search, String? region}) {
+    final normalizedRegion = (region ?? '').trim().toLowerCase();
+    final normalizedSearch = (search ?? '').trim().toLowerCase();
+    return '$normalizedRegion|$normalizedSearch';
+  }
+
+  List<StationDirectoryModel>? getCachedStations({
+    String? search,
+    String? region,
+  }) =>
+      _stationsCache[_stationsCacheKey(search: search, region: region)];
 
   List<StationDepartureModel>? getCachedNextDepartures(String stationId) =>
       _nextDeparturesCache[stationId];
@@ -20,6 +33,12 @@ class StationsDirectoryRepository {
       _nearestDepartureCache[stationId];
 
   void clearNextDeparturesCache() {
+    _nextDeparturesCache.clear();
+    _nearestDepartureCache.clear();
+  }
+
+  void clearAllCache() {
+    _stationsCache.clear();
     _nextDeparturesCache.clear();
     _nearestDepartureCache.clear();
   }
@@ -41,7 +60,13 @@ class StationsDirectoryRepository {
   Future<List<StationDirectoryModel>> getStations({
     String? search,
     String? region,
+    bool forceRefresh = false,
   }) async {
+    final key = _stationsCacheKey(search: search, region: region);
+    if (!forceRefresh && _stationsCache.containsKey(key)) {
+      return _stationsCache[key]!;
+    }
+
     final params = <String, dynamic>{};
     final trimmedSearch = search?.trim() ?? '';
     if (trimmedSearch.isNotEmpty) {
@@ -59,10 +84,12 @@ class StationsDirectoryRepository {
     final map = _ensureSuccess(response);
     final data = map['data'];
     if (data is! List) return const [];
-    return data
+    final stations = data
         .whereType<Map>()
         .map((e) => StationDirectoryModel.fromJson(Map<String, dynamic>.from(e)))
         .toList();
+    _stationsCache[key] = stations;
+    return stations;
   }
 
   Future<List<StationDepartureModel>> getNextDepartures(

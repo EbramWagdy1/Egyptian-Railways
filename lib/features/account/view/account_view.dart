@@ -5,6 +5,7 @@ import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
 import 'package:egyptianrailways/core/widgets/custom_button.dart';
 import 'package:egyptianrailways/features/account/data/account_dummy_data.dart';
+import 'package:egyptianrailways/features/account/data/account_repository.dart';
 import 'package:egyptianrailways/features/account/model/account_model.dart';
 import 'package:egyptianrailways/features/account/view/widgets/account_menu_card.dart';
 import 'package:egyptianrailways/features/account/view/widgets/account_profile_card.dart';
@@ -65,11 +66,13 @@ class _AccountViewBody extends StatelessWidget {
     return BlocListener<AuthCubit, AuthState>(
       listener: (context, state) {
         if (state is AuthLogoutSuccess) {
+          getIt<AccountRepository>().clearCache();
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text(AppStrings.logoutSuccess)),
           );
           context.go(AppRoutes.login);
         } else if (state is AuthError) {
+          getIt<AccountRepository>().clearCache();
           context.go(AppRoutes.login);
         }
       },
@@ -140,7 +143,7 @@ class _AccountViewBody extends StatelessWidget {
                                   height: 46,
                                   onPressed: () => context
                                       .read<AccountCubit>()
-                                      .loadAccount(),
+                                      .loadAccount(forceRefresh: true),
                                 ),
                               ],
                             ),
@@ -155,8 +158,9 @@ class _AccountViewBody extends StatelessWidget {
 
                       return RefreshIndicator(
                         color: AppColors.primary,
-                        onRefresh: () =>
-                            context.read<AccountCubit>().loadAccount(),
+                        onRefresh: () => context
+                            .read<AccountCubit>()
+                            .loadAccount(forceRefresh: true),
                         child: SingleChildScrollView(
                           physics: const AlwaysScrollableScrollPhysics(),
                           padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),

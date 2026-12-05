@@ -8,9 +8,28 @@ import 'package:egyptianrailways/features/account/model/complaint_model.dart';
 import 'package:egyptianrailways/features/booking/model/booking_models.dart';
 
 class AccountRepository {
-  const AccountRepository({required this.apiClient});
+  AccountRepository({required this.apiClient});
 
   final ApiClient apiClient;
+
+  AccountUserModel? _cachedUser;
+  List<PassengerModel>? _cachedPassengers;
+
+  AccountUserModel? get cachedUser => _cachedUser;
+  List<PassengerModel>? get cachedPassengers => _cachedPassengers;
+
+  void updateCachedUser(AccountUserModel user) {
+    _cachedUser = user;
+  }
+
+  void updateCachedPassengers(List<PassengerModel> passengers) {
+    _cachedPassengers = List<PassengerModel>.unmodifiable(passengers);
+  }
+
+  void clearCache() {
+    _cachedUser = null;
+    _cachedPassengers = null;
+  }
 
   Map<String, dynamic> _ensureSuccess(Response<dynamic> response) {
     final data = response.data;
@@ -26,14 +45,19 @@ class AccountRepository {
     return const {};
   }
 
-  Future<AccountUserModel> getAccountSummary() async {
+  Future<AccountUserModel> getAccountSummary({bool forceRefresh = false}) async {
+    if (!forceRefresh && _cachedUser != null) {
+      return _cachedUser!;
+    }
     final response = await apiClient.dio.get(ApiEndpoint.accountsMe);
     final map = _ensureSuccess(response);
     final data = map['data'];
     if (data is! Map) {
       throw const ApiException(message: AppStrings.unexpectedError);
     }
-    return AccountUserModel.fromJson(Map<String, dynamic>.from(data));
+    final user = AccountUserModel.fromJson(Map<String, dynamic>.from(data));
+    _cachedUser = user;
+    return user;
   }
 
   Future<UpdateProfileResult> updateProfile({
@@ -57,15 +81,22 @@ class AccountRepository {
     return UpdateProfileResult.fromJson(Map<String, dynamic>.from(data));
   }
 
-  Future<List<PassengerModel>> getSavedPassengers() async {
+  Future<List<PassengerModel>> getSavedPassengers({
+    bool forceRefresh = false,
+  }) async {
+    if (!forceRefresh && _cachedPassengers != null) {
+      return _cachedPassengers!;
+    }
     final response = await apiClient.dio.get(ApiEndpoint.getTravelMePassengers);
     final map = _ensureSuccess(response);
     final data = map['data'];
     if (data is! List) return const [];
-    return data
+    final passengers = data
         .whereType<Map>()
         .map((e) => PassengerModel.fromJson(Map<String, dynamic>.from(e)))
         .toList();
+    _cachedPassengers = List<PassengerModel>.unmodifiable(passengers);
+    return passengers;
   }
 
   Future<PassengerModel> savePassenger(PassengerModel passenger) async {

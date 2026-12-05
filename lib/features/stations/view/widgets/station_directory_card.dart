@@ -108,28 +108,42 @@ class _StationRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  trailingText,
-                  style: AppTextStyle.sectionTitle.copyWith(
-                    color: hasTime && !station.isLoadingNextDeparture
-                        ? AppColors.ink
-                        : AppColors.textHint,
+            if (!station.isLoadingNextDeparture && !hasTime)
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: AppColors.background,
+                  borderRadius: BorderRadius.circular(99),
+                ),
+                child: const Text(
+                  AppStrings.noNearbyTrain,
+                  style: AppTextStyle.caption,
+                ),
+              )
+            else
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    trailingText,
+                    style: AppTextStyle.sectionTitle.copyWith(
+                      color: hasTime && !station.isLoadingNextDeparture
+                          ? AppColors.ink
+                          : AppColors.textHint,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  hasTime &&
-                          !station.isLoadingNextDeparture &&
-                          station.nearestTrainIsTomorrow
-                      ? AppStrings.nearestTrainTomorrow
-                      : AppStrings.nearestTrain,
-                  style: AppTextStyle.micro,
-                ),
-              ],
-            ),
+                  const SizedBox(height: 2),
+                  Text(
+                    hasTime &&
+                            !station.isLoadingNextDeparture &&
+                            station.nearestTrainIsTomorrow
+                        ? AppStrings.nearestTrainTomorrow
+                        : AppStrings.nearestTrain,
+                    style: AppTextStyle.micro,
+                  ),
+                ],
+              ),
           ],
         ),
       ),

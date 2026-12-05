@@ -25,7 +25,34 @@ class StationsDirectoryCubit extends Cubit<StationsDirectoryState> {
     final targetQuery = query ?? state.query;
 
     if (forceRefresh) {
-      repository.clearNextDeparturesCache();
+      repository.clearAllCache();
+    }
+
+    if (!forceRefresh) {
+      final cachedStations = repository.getCachedStations(
+        search: targetQuery,
+        region: targetArea.apiValue,
+      );
+      if (cachedStations != null) {
+        final hydrated = _hydrateStations(cachedStations);
+        if (!isClosed) {
+          emit(
+            state.copyWith(
+              stations: hydrated,
+              selectedArea: targetArea,
+              query: targetQuery,
+              isLoading: false,
+              clearError: true,
+            ),
+          );
+        }
+        await _loadNextDeparturesInBatches(
+          hydrated,
+          version,
+          forceRefresh: false,
+        );
+        return;
+      }
     }
 
     if (!isClosed) {
@@ -43,20 +70,11 @@ class StationsDirectoryCubit extends Cubit<StationsDirectoryState> {
       final rawStations = await repository.getStations(
         search: targetQuery,
         region: targetArea.apiValue,
+        forceRefresh: forceRefresh,
       );
       if (isClosed || version != _requestVersion) return;
 
-      final hydrated = rawStations.map((station) {
-        final cached = repository.getCachedNearestDeparture(station.id);
-        if (cached != null) {
-          return station.copyWith(
-            nearestTrainTime: cached.departure?.formattedTime,
-            nearestTrainIsTomorrow: cached.isTomorrow,
-            isLoadingNextDeparture: false,
-          );
-        }
-        return station.copyWith(isLoadingNextDeparture: true);
-      }).toList();
+      final hydrated = _hydrateStations(rawStations);
 
       emit(
         state.copyWith(
@@ -80,6 +98,22 @@ class StationsDirectoryCubit extends Cubit<StationsDirectoryState> {
         ),
       );
     }
+  }
+
+  List<StationDirectoryModel> _hydrateStations(
+    List<StationDirectoryModel> rawStations,
+  ) {
+    return rawStations.map((station) {
+      final cached = repository.getCachedNearestDeparture(station.id);
+      if (cached != null) {
+        return station.copyWith(
+          nearestTrainTime: cached.departure?.formattedTime,
+          nearestTrainIsTomorrow: cached.isTomorrow,
+          isLoadingNextDeparture: false,
+        );
+      }
+      return station.copyWith(isLoadingNextDeparture: true);
+    }).toList();
   }
 
   Future<void> _loadNextDeparturesInBatches(

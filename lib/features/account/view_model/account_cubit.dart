@@ -15,17 +15,36 @@ class AccountCubit extends Cubit<AccountState> {
   final AccountRepository repository;
   final SavedPassengersStore passengersStore;
 
-  Future<void> loadAccount() async {
+  Future<void> loadAccount({bool forceRefresh = false}) async {
+    if (!forceRefresh && repository.cachedUser != null) {
+      final cachedPassengers =
+          repository.cachedPassengers ?? passengersStore.value;
+      if (cachedPassengers.isNotEmpty) {
+        passengersStore.setPassengers(cachedPassengers);
+      }
+      if (!isClosed) {
+        emit(
+          AccountLoaded(
+            user: repository.cachedUser!,
+            savedPassengers: cachedPassengers,
+          ),
+        );
+      }
+      return;
+    }
+
     final current = state;
     if (current is! AccountLoaded && !isClosed) {
       emit(const AccountLoading());
     }
 
     try {
-      final user = await repository.getAccountSummary();
+      final user =
+          await repository.getAccountSummary(forceRefresh: forceRefresh);
       List<PassengerModel> passengers = passengersStore.value;
       try {
-        final remotePassengers = await repository.getSavedPassengers();
+        final remotePassengers =
+            await repository.getSavedPassengers(forceRefresh: forceRefresh);
         passengers = remotePassengers;
         if (remotePassengers.isNotEmpty) {
           passengersStore.setPassengers(remotePassengers);
@@ -75,12 +94,17 @@ class AccountCubit extends Cubit<AccountState> {
         email: email,
         phoneNumber: phoneNumber,
       );
-      final updatedUser = current.user.copyWith(
+      var updatedUser = current.user.copyWith(
         fullName: result.fullName.isNotEmpty ? result.fullName : fullName,
         email: result.email.isNotEmpty ? result.email : email,
         phoneNumber:
             result.phoneNumber.isNotEmpty ? result.phoneNumber : phoneNumber,
       );
+      try {
+        updatedUser = await repository.getAccountSummary(forceRefresh: true);
+      } catch (_) {
+        repository.updateCachedUser(updatedUser);
+      }
       if (!isClosed) {
         emit(
           current.copyWith(
@@ -123,6 +147,8 @@ class AccountCubit extends Cubit<AccountState> {
       final updatedUser = current.user.copyWith(
         savedPassengerCount: updatedList.length,
       );
+      repository.updateCachedUser(updatedUser);
+      repository.updateCachedPassengers(updatedList);
       if (!isClosed) {
         emit(
           current.copyWith(

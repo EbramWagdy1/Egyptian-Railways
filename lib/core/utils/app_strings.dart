@@ -378,5 +378,6 @@ class AppStrings {
   static const String noDeparturesFound = 'لا توجد رحلات مجدولة في هذا الوقت';
   static const String serviceAvailable = 'خدمة متاحة';
   static const String nearestTrainTomorrow = 'أقرب قطر (غدًا)';
+  static const String noNearbyTrain = 'لا يوجد قطر قريب';
   static String destinationTo(String destination) => 'إلى $destination';
 }
