@@ -314,13 +314,6 @@ class _SignupViewBodyState extends State<_SignupViewBody> {
                                 ),
                               ),
                             ),
-                            if (_isEgyptian) ...[
-                              const SizedBox(height: 10),
-                              const Text(
-                                AppStrings.egyptianBookingNote,
-                                style: AppTextStyle.caption,
-                              ),
-                            ],
                           ],
                         ),
                       ),

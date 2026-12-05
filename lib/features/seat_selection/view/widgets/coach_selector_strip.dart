@@ -5,12 +5,12 @@ import 'package:flutter/material.dart';
 class CoachSelectorStrip extends StatelessWidget {
   const CoachSelectorStrip({
     super.key,
-    required this.coachCount,
+    required this.carriageNumbers,
     required this.selectedCoach,
     required this.onCoachSelected,
   });
 
-  final int coachCount;
+  final List<int> carriageNumbers;
   final int selectedCoach;
   final ValueChanged<int> onCoachSelected;
 
@@ -20,10 +20,10 @@ class CoachSelectorStrip extends StatelessWidget {
       height: 34,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        itemCount: coachCount,
+        itemCount: carriageNumbers.length,
         separatorBuilder: (_, _) => const SizedBox(width: 7),
         itemBuilder: (context, index) {
-          final coach = index + 1;
+          final coach = carriageNumbers[index];
           final isSelected = coach == selectedCoach;
           return GestureDetector(
             onTap: () => onCoachSelected(coach),

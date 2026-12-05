@@ -46,7 +46,7 @@ class ApiErrorHandler {
 
   static String? extractServerMessage(dynamic data) {
     if (data is Map) {
-      final errors = data['errors'];
+      final errors = data['errors'] ?? data['Errors'];
       if (errors is List && errors.isNotEmpty) {
         final joined = errors
             .map((e) => e.toString().trim())
@@ -68,10 +68,10 @@ class ApiErrorHandler {
         if (messages.isNotEmpty) return messages.join('\n');
       }
 
-      final message = data['message']?.toString().trim();
+      final message = (data['message'] ?? data['Message'])?.toString().trim();
       if (message != null && message.isNotEmpty) return message;
 
-      final title = data['title']?.toString().trim();
+      final title = (data['title'] ?? data['Title'])?.toString().trim();
       if (title != null && title.isNotEmpty) return title;
     } else if (data is String && data.trim().isNotEmpty) {
       return data.trim();

@@ -1,4 +1,5 @@
 import 'package:egyptianrailways/core/routing/app_routes.dart';
+import 'package:egyptianrailways/core/services/service_locator.dart';
 import 'package:egyptianrailways/core/widgets/main_shell_view.dart';
 import 'package:egyptianrailways/features/account/view/account_view.dart';
 import 'package:egyptianrailways/features/account/view/settings_view.dart';
@@ -16,11 +17,12 @@ import 'package:egyptianrailways/features/booking/view/booking_confirmed_view.da
 import 'package:egyptianrailways/features/booking/view/cancel_ticket_view.dart';
 import 'package:egyptianrailways/features/booking/view/ticket_cancelled_view.dart';
 import 'package:egyptianrailways/features/booking/view/ticket_view.dart';
-import 'package:egyptianrailways/features/home/data/home_dummy_data.dart';
 import 'package:egyptianrailways/features/home/model/home_trip_model.dart';
 import 'package:egyptianrailways/features/home/view/home_view.dart';
 import 'package:egyptianrailways/features/home/view/select_date_view.dart';
 import 'package:egyptianrailways/features/home/view/select_station_view.dart';
+import 'package:egyptianrailways/features/home/view_model/home_cubit.dart';
+import 'package:egyptianrailways/features/home/view_model/stations_cubit.dart';
 import 'package:egyptianrailways/features/live_tracking/view/live_tracking_view.dart';
 import 'package:egyptianrailways/features/my_trips/data/my_trips_dummy_data.dart';
 import 'package:egyptianrailways/features/my_trips/model/my_trip_model.dart';
@@ -29,10 +31,13 @@ import 'package:egyptianrailways/features/my_trips/view/rate_trip_view.dart';
 import 'package:egyptianrailways/features/onboarding/view/on_boarding_view.dart';
 import 'package:egyptianrailways/features/results/model/train_result_model.dart';
 import 'package:egyptianrailways/features/results/view/results_view.dart';
+import 'package:egyptianrailways/features/results/view_model/results_cubit.dart';
 import 'package:egyptianrailways/features/seat_selection/model/seat_selection_model.dart';
 import 'package:egyptianrailways/features/seat_selection/view/seat_selection_view.dart';
+import 'package:egyptianrailways/features/seat_selection/view_model/seat_selection_cubit.dart';
 import 'package:egyptianrailways/features/splash/view/splach_view.dart';
 import 'package:egyptianrailways/features/stations/view/stations_view.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 class AppRouter {
@@ -79,8 +84,11 @@ class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.selectStation,
-        builder: (context, state) => SelectStationView(
-          selectedStation: state.extra as String?,
+        builder: (context, state) => BlocProvider(
+          create: (_) => getIt<StationsCubit>()..loadStations(),
+          child: SelectStationView(
+            selectedStation: state.extra as String?,
+          ),
         ),
       ),
       GoRoute(
@@ -91,15 +99,23 @@ class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.results,
-        builder: (context, state) => ResultsView(
-          args: state.extra as ResultsArgs,
-        ),
+        builder: (context, state) {
+          final args = state.extra as ResultsArgs;
+          return BlocProvider(
+            create: (_) => getIt<ResultsCubit>()..searchTrips(args: args),
+            child: ResultsView(args: args),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.seatSelection,
-        builder: (context, state) => SeatSelectionView(
-          args: state.extra as SeatSelectionArgs,
-        ),
+        builder: (context, state) {
+          final args = state.extra as SeatSelectionArgs;
+          return BlocProvider(
+            create: (_) => getIt<SeatSelectionCubit>()..loadInitial(args),
+            child: SeatSelectionView(args: args),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.rateTrip,
@@ -157,8 +173,9 @@ class AppRouter {
             routes: [
               GoRoute(
                 path: AppRoutes.home,
-                builder: (context, state) => const HomeView(
-                  bookedTrip: HomeDummyData.sampleBookedTrip,
+                builder: (context, state) => BlocProvider.value(
+                  value: getIt<HomeCubit>()..loadHome(),
+                  child: const HomeView(),
                 ),
               ),
             ],

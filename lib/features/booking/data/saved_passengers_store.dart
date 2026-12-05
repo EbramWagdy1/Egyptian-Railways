@@ -6,6 +6,31 @@ class SavedPassengersStore extends ValueNotifier<List<PassengerModel>> {
   SavedPassengersStore()
       : super(List.unmodifiable([BookingDummyData.defaultPassenger]));
 
+  void setDefaultPassengerName(String fullName) {
+    final trimmed = fullName.trim();
+    if (trimmed.isEmpty) return;
+    final current = List<PassengerModel>.from(value);
+    if (current.isEmpty) {
+      current.add(
+        PassengerModel(
+          fullName: trimmed,
+          nationalId: BookingDummyData.defaultPassenger.nationalId,
+          ticketType: BookingDummyData.defaultPassenger.ticketType,
+          relationship: BookingDummyData.defaultPassenger.relationship,
+        ),
+      );
+    } else if (current.first.fullName ==
+        BookingDummyData.defaultPassenger.fullName) {
+      current[0] = PassengerModel(
+        fullName: trimmed,
+        nationalId: current[0].nationalId,
+        ticketType: current[0].ticketType,
+        relationship: current[0].relationship,
+      );
+    }
+    value = List.unmodifiable(current);
+  }
+
   void addPassenger(PassengerModel passenger) {
     final current = List<PassengerModel>.from(value);
     final existingIndex = current.indexWhere(

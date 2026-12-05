@@ -10,12 +10,16 @@ import 'package:egyptianrailways/features/booking/data/saved_passengers_store.da
 import 'package:egyptianrailways/features/booking/model/booking_models.dart';
 import 'package:egyptianrailways/features/booking/view/widgets/booking_terms_bottom_sheet.dart';
 import 'package:egyptianrailways/features/booking/view/widgets/saved_passengers_picker_sheet.dart';
-import 'package:egyptianrailways/features/seat_selection/data/seat_selection_dummy_data.dart';
+import 'package:egyptianrailways/features/home/data/home_repository.dart';
+import 'package:egyptianrailways/features/seat_selection/data/seat_selection_repository.dart';
 import 'package:egyptianrailways/features/seat_selection/model/seat_selection_model.dart';
 import 'package:egyptianrailways/features/seat_selection/view/widgets/coach_seat_map.dart';
 import 'package:egyptianrailways/features/seat_selection/view/widgets/coach_selector_strip.dart';
 import 'package:egyptianrailways/features/seat_selection/view/widgets/seat_legend_row.dart';
+import 'package:egyptianrailways/features/seat_selection/view_model/seat_selection_cubit.dart';
+import 'package:egyptianrailways/features/seat_selection/view_model/seat_selection_state.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 class SeatSelectionView extends StatefulWidget {
@@ -57,25 +61,25 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
   ];
 
   final SavedPassengersStore _passengersStore = getIt<SavedPassengersStore>();
-  int _selectedCoach = 5;
   int? _selectedSeat;
-  late List<SeatModel> _seats;
   late PassengerModel _passenger;
 
   @override
   void initState() {
     super.initState();
-    _seats = SeatSelectionDummyData.generateSeatsForCoach(_selectedCoach);
+    final cachedName = getIt<HomeRepository>().getCachedUserName();
+    if (cachedName != null && cachedName.isNotEmpty) {
+      _passengersStore.setDefaultPassengerName(cachedName);
+    }
     _passenger = _passengersStore.value.first;
   }
 
-  void _onCoachSelected(int coach) {
-    if (coach == _selectedCoach) return;
+  void _onCoachSelected(int coach, int currentCoach) {
+    if (coach == currentCoach) return;
     setState(() {
-      _selectedCoach = coach;
       _selectedSeat = null;
-      _seats = SeatSelectionDummyData.generateSeatsForCoach(coach);
     });
+    context.read<SeatSelectionCubit>().selectCarriage(coach);
   }
 
   void _onSeatTap(int seatNumber) {
@@ -117,22 +121,43 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
     return '$weekday ${date.day} $month';
   }
 
-  Future<void> _confirmBooking() async {
-    if (_selectedSeat == null) return;
+  Future<void> _confirmBooking(SeatSelectionLoaded loaded) async {
+    if (_selectedSeat == null || loaded.isBooking) return;
+    final selectedModel = loaded.seats.firstWhere(
+      (s) => s.number == _selectedSeat,
+      orElse: () => SeatModel(number: _selectedSeat!, status: SeatStatus.available),
+    );
+
+    final depTime = widget.args.train.departureTime.isEmpty
+        ? '07:05'
+        : widget.args.train.departureTime;
+
+    final terms = await getIt<SeatSelectionRepository>().getBookingTerms();
+    if (!mounted) return;
+
+    final agreed = await showBookingTermsSheet(
+      context,
+      departureTime: depTime,
+      terms: terms,
+    );
+    if (agreed != true || !mounted) return;
+
+    context.read<SeatSelectionCubit>().confirmBooking(
+          seat: selectedModel,
+          passenger: _passenger,
+          termsVersion: terms.version,
+        );
+  }
+
+  void _navigateToConfirmed(BookingConfirmationResult booking) {
     final depTime = widget.args.train.departureTime.isEmpty
         ? '07:05'
         : widget.args.train.departureTime;
     final arrTime = widget.args.train.arrivalTime.isEmpty
         ? '13:05'
         : widget.args.train.arrivalTime;
-
-    final agreed = await showBookingTermsSheet(
-      context,
-      departureTime: depTime,
-    );
-    if (agreed != true || !mounted) return;
-
     final now = DateTime.now();
+
     final ticket = TicketDetailsModel(
       trainNumber: widget.args.train.trainNumber,
       fromStation: widget.args.fromStation,
@@ -140,11 +165,14 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
       dateLabel: _formatDateLabel(widget.args.departureDate),
       departureTime: depTime,
       arrivalTime: arrTime,
-      carNumber: '$_selectedCoach',
-      seatNumber: '$_selectedSeat',
+      carNumber: '${booking.carriageNumber}',
+      seatNumber: '${booking.seatNumber}',
       platform: '3',
-      passengerName: _passenger.fullName,
-      bookingNumber: 'ENR-48213907',
+      passengerName: booking.passengerName.isNotEmpty
+          ? booking.passengerName
+          : _passenger.fullName,
+      bookingNumber:
+          booking.reference.isNotEmpty ? booking.reference : 'ENR-BOOKED',
       bookingDateLabel: '${now.day} ${_arabicMonths[now.month - 1]} ${now.year}',
       activationDeadline: TicketDetailsModel.computeTimeOffset(
         depTime,
@@ -163,150 +191,255 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
       child: Scaffold(
         backgroundColor: AppColors.background,
         body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
+          child: BlocConsumer<SeatSelectionCubit, SeatSelectionState>(
+            listener: (context, state) {
+              if (state is! SeatSelectionLoaded) return;
+              if (state.confirmedBooking != null) {
+                final booking = state.confirmedBooking!;
+                context.read<SeatSelectionCubit>().clearConfirmedBooking();
+                _navigateToConfirmed(booking);
+              } else if (state.bookingErrorMessage != null) {
+                final msg = state.bookingErrorMessage!;
+                context.read<SeatSelectionCubit>().clearBookingError();
+                ScaffoldMessenger.of(context)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(SnackBar(content: Text(msg)));
+              }
+            },
+            builder: (context, state) {
+              final currentCoach =
+                  state is SeatSelectionLoaded ? state.selectedCarriage : 1;
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        CustomCircleIconButton(
-                          assetPath: AppAssets.iconBack,
-                          backgroundColor: AppColors.sky,
-                          iconColor: AppColors.ink,
-                          onTap: () => context.pop(),
-                        ),
-                        const SizedBox(width: 10),
-                        const Text(
-                          AppStrings.selectSeatTitle,
-                          style: AppTextStyle.h3,
-                        ),
-                      ],
-                    ),
-                    Text(
-                      'عربة $_selectedCoach · قطار ${widget.args.train.trainNumber}',
-                      style: AppTextStyle.caption,
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      CoachSelectorStrip(
-                        coachCount: SeatSelectionDummyData.coachCount,
-                        selectedCoach: _selectedCoach,
-                        onCoachSelected: _onCoachSelected,
-                      ),
-                      const SizedBox(height: 10),
-                      Expanded(
-                        child: CoachSeatMap(
-                          seats: _seats,
-                          selectedSeat: _selectedSeat,
-                          onSeatTap: _onSeatTap,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      const SeatLegendRow(),
-                      const SizedBox(height: 10),
-                      Container(
-                        decoration: BoxDecoration(
-                          color: AppColors.card,
-                          borderRadius: BorderRadius.circular(16),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: AppColors.shadow,
-                              blurRadius: 4,
-                              offset: Offset(0, 2),
+                        Row(
+                          children: [
+                            CustomCircleIconButton(
+                              assetPath: AppAssets.iconBack,
+                              backgroundColor: AppColors.sky,
+                              iconColor: AppColors.ink,
+                              onTap: () => context.pop(),
+                            ),
+                            const SizedBox(width: 10),
+                            const Text(
+                              AppStrings.selectSeatTitle,
+                              style: AppTextStyle.h3,
                             ),
                           ],
                         ),
-                        child: Material(
-                          color: Colors.transparent,
-                          borderRadius: BorderRadius.circular(16),
-                          clipBehavior: Clip.antiAlias,
-                          child: InkWell(
-                            onTap: _selectOrAddPassenger,
-                            child: Padding(
-                              padding: const EdgeInsets.all(12),
-                              child: ValueListenableBuilder<List<PassengerModel>>(
-                                valueListenable: _passengersStore,
-                                builder: (context, passengers, _) {
-                                  return Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            passengers.length > 1
-                                                ? '${AppStrings.passenger} (${passengers.length})'
-                                                : AppStrings.passenger,
-                                            style: AppTextStyle.caption,
-                                          ),
-                                          if (_selectedSeat != null)
-                                            Text(
-                                              AppStrings.carAndSeat(
-                                                '$_selectedCoach',
-                                                '$_selectedSeat',
-                                              ),
-                                              style: AppTextStyle.captionBold
-                                                  .copyWith(
-                                                color: AppColors.primary,
-                                              ),
-                                            ),
-                                        ],
-                                      ),
-                                      Row(
-                                        children: [
-                                          Text(
-                                            _passenger.fullName,
-                                            style: AppTextStyle.captionBold,
-                                          ),
-                                          const SizedBox(width: 4),
-                                          const Icon(
-                                            Icons.chevron_left_rounded,
-                                            size: 18,
-                                            color: AppColors.textMuted,
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  );
-                                },
-                              ),
-                            ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            'عربة $currentCoach · قطار ${widget.args.train.trainNumber}',
+                            style: AppTextStyle.caption,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      CustomButton(
-                        text: AppStrings.confirmBooking,
-                        height: 46,
-                        borderRadius: 12,
-                        fontSize: 13,
-                        onPressed:
-                            _selectedSeat != null ? _confirmBooking : null,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
+                  Expanded(
+                    child: _buildBody(context, state),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBody(BuildContext context, SeatSelectionState state) {
+    if (state is SeatSelectionInitial || state is SeatSelectionLoading) {
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
+      );
+    }
+
+    if (state is SeatSelectionError) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                state.message,
+                textAlign: TextAlign.center,
+                style: AppTextStyle.body,
+              ),
+              const SizedBox(height: 16),
+              CustomButton(
+                text: AppStrings.retryConnection,
+                onPressed: () =>
+                    context.read<SeatSelectionCubit>().loadInitial(widget.args),
               ),
             ],
           ),
         ),
+      );
+    }
+
+    final loaded = state as SeatSelectionLoaded;
+    if (loaded.carriages.isEmpty) {
+      return Center(
+        child: Text(
+          'لا توجد عربات متاحة لهذا القطار',
+          style: AppTextStyle.body.copyWith(color: AppColors.textMuted),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          CoachSelectorStrip(
+            carriageNumbers:
+                loaded.carriages.map((c) => c.carriageNumber).toList(),
+            selectedCoach: loaded.selectedCarriage,
+            onCoachSelected: (coach) =>
+                _onCoachSelected(coach, loaded.selectedCarriage),
+          ),
+          const SizedBox(height: 10),
+          Expanded(
+            child: _buildSeatsArea(context, loaded),
+          ),
+          const SizedBox(height: 10),
+          const SeatLegendRow(),
+          const SizedBox(height: 10),
+          Container(
+            decoration: BoxDecoration(
+              color: AppColors.card,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: const [
+                BoxShadow(
+                  color: AppColors.shadow,
+                  blurRadius: 4,
+                  offset: Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(16),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: _selectOrAddPassenger,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: ValueListenableBuilder<List<PassengerModel>>(
+                    valueListenable: _passengersStore,
+                    builder: (context, passengers, _) {
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                passengers.length > 1
+                                    ? '${AppStrings.passenger} (${passengers.length})'
+                                    : AppStrings.passenger,
+                                style: AppTextStyle.caption,
+                              ),
+                              if (_selectedSeat != null)
+                                Text(
+                                  AppStrings.carAndSeat(
+                                    '${loaded.selectedCarriage}',
+                                    '$_selectedSeat',
+                                  ),
+                                  style: AppTextStyle.captionBold.copyWith(
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                            ],
+                          ),
+                          Row(
+                            children: [
+                              Text(
+                                _passenger.fullName,
+                                style: AppTextStyle.captionBold,
+                              ),
+                              const SizedBox(width: 4),
+                              const Icon(
+                                Icons.chevron_left_rounded,
+                                size: 18,
+                                color: AppColors.textMuted,
+                              ),
+                            ],
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          CustomButton(
+            text: loaded.isBooking ? 'جاري تأكيد الحجز...' : AppStrings.confirmBooking,
+            height: 46,
+            borderRadius: 12,
+            fontSize: 13,
+            onPressed: (_selectedSeat != null && !loaded.isBooking)
+                ? () => _confirmBooking(loaded)
+                : null,
+          ),
+        ],
       ),
+    );
+  }
+
+  Widget _buildSeatsArea(BuildContext context, SeatSelectionLoaded loaded) {
+    if (loaded.isLoadingSeats) {
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
+      );
+    }
+
+    if (loaded.seatsErrorMessage != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                loaded.seatsErrorMessage!,
+                textAlign: TextAlign.center,
+                style: AppTextStyle.body,
+              ),
+              const SizedBox(height: 12),
+              CustomButton(
+                text: AppStrings.retryConnection,
+                onPressed: () => context
+                    .read<SeatSelectionCubit>()
+                    .selectCarriage(loaded.selectedCarriage),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return CoachSeatMap(
+      seats: loaded.seats,
+      selectedSeat: _selectedSeat,
+      onSeatTap: _onSeatTap,
     );
   }
 }

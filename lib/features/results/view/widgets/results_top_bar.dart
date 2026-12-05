@@ -25,21 +25,28 @@ class ResultsTopBar extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              CustomCircleIconButton(
-                assetPath: AppAssets.iconBack,
-                backgroundColor: AppColors.sky,
-                iconColor: AppColors.ink,
-                onTap: onBackTap,
-              ),
-              const SizedBox(width: 10),
-              Text(
-                '$fromStation ← $toStation',
-                style: AppTextStyle.h3,
-              ),
-            ],
+          Expanded(
+            child: Row(
+              children: [
+                CustomCircleIconButton(
+                  assetPath: AppAssets.iconBack,
+                  backgroundColor: AppColors.sky,
+                  iconColor: AppColors.ink,
+                  onTap: onBackTap,
+                ),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: Text(
+                    '$fromStation ← $toStation',
+                    style: AppTextStyle.h3,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
           ),
+          const SizedBox(width: 8),
           CustomCircleIconButton(
             assetPath: AppAssets.iconSliders,
             backgroundColor: AppColors.sky,
