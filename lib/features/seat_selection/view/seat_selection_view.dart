@@ -6,11 +6,15 @@ import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
 import 'package:egyptianrailways/core/widgets/custom_button.dart';
 import 'package:egyptianrailways/core/widgets/custom_circle_icon_button.dart';
+import 'package:egyptianrailways/features/booking/data/booking_dummy_data.dart';
 import 'package:egyptianrailways/features/booking/data/saved_passengers_store.dart';
 import 'package:egyptianrailways/features/booking/model/booking_models.dart';
 import 'package:egyptianrailways/features/booking/view/widgets/booking_terms_bottom_sheet.dart';
 import 'package:egyptianrailways/features/booking/view/widgets/saved_passengers_picker_sheet.dart';
 import 'package:egyptianrailways/features/home/data/home_repository.dart';
+import 'package:egyptianrailways/features/home/view_model/home_cubit.dart';
+import 'package:egyptianrailways/features/my_trips/data/tickets_repository.dart';
+import 'package:egyptianrailways/features/results/model/train_result_model.dart';
 import 'package:egyptianrailways/features/seat_selection/data/seat_selection_repository.dart';
 import 'package:egyptianrailways/features/seat_selection/model/seat_selection_model.dart';
 import 'package:egyptianrailways/features/seat_selection/view/widgets/coach_seat_map.dart';
@@ -67,11 +71,24 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
   @override
   void initState() {
     super.initState();
+    _passenger = _passengersStore.value.first;
     final cachedName = getIt<HomeRepository>().getCachedUserName();
     if (cachedName != null && cachedName.isNotEmpty) {
-      _passengersStore.setDefaultPassengerName(cachedName);
+      if (_passenger.fullName == BookingDummyData.defaultPassenger.fullName) {
+        _passenger = PassengerModel(
+          id: _passenger.id,
+          fullName: cachedName,
+          nationalId: _passenger.nationalId,
+          ticketType: _passenger.ticketType,
+          relationship: _passenger.relationship,
+        );
+      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _passengersStore.setDefaultPassengerName(cachedName);
+        }
+      });
     }
-    _passenger = _passengersStore.value.first;
   }
 
   void _onCoachSelected(int coach, int currentCoach) {
@@ -159,6 +176,9 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
     final now = DateTime.now();
 
     final ticket = TicketDetailsModel(
+      ticketId: booking.ticketId,
+      qrToken: booking.qrToken,
+      rawStatus: booking.status,
       trainNumber: widget.args.train.trainNumber,
       fromStation: widget.args.fromStation,
       toStation: widget.args.toStation,
@@ -181,7 +201,45 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
       ),
     );
 
-    context.push(AppRoutes.bookingConfirmed, extra: ticket);
+    getIt<TicketsRepository>().clearCache();
+    getIt<HomeCubit>().loadHome(isRefresh: true);
+
+    if (widget.args.isRoundTrip &&
+        !widget.args.isReturnLeg &&
+        widget.args.returnDate != null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text(AppStrings.outboundBookedSelectReturn),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      context.push(
+        AppRoutes.results,
+        extra: ResultsArgs(
+          fromStation: widget.args.toStation,
+          toStation: widget.args.fromStation,
+          fromStationId: widget.args.toStationId,
+          toStationId: widget.args.fromStationId,
+          departureDate: widget.args.returnDate!,
+          returnDate: widget.args.returnDate,
+          isRoundTrip: true,
+          isReturnLeg: true,
+          outboundTicket: ticket,
+        ),
+      );
+      return;
+    }
+
+    final tickets = (widget.args.isReturnLeg && widget.args.outboundTicket != null)
+        ? [widget.args.outboundTicket!, ticket]
+        : [ticket];
+
+    context.push(
+      AppRoutes.bookingConfirmed,
+      extra: BookingConfirmedArgs(tickets: tickets),
+    );
   }
 
   @override

@@ -21,6 +21,12 @@ class TicketCancelledView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lowerStatus = ticket.rawStatus.trim().toLowerCase();
+    final isAutoCancelled = lowerStatus.contains('autocancel') ||
+        lowerStatus.contains('expired') ||
+        (ticket.fineAmount != null && ticket.fineAmount! > 0);
+    final reasonText = ticket.cancellationReason?.trim();
+
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
@@ -72,40 +78,50 @@ class TicketCancelledView extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
-                        AppStrings.autoCancelledTitle,
+                      Text(
+                        isAutoCancelled
+                            ? AppStrings.autoCancelledTitle
+                            : AppStrings.ticketCancelledTitle,
                         textAlign: TextAlign.center,
                         style: AppTextStyle.h2,
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        AppStrings.autoCancelledReason(
-                          ticket.activationDeadline,
-                        ),
+                        (reasonText != null && reasonText.isNotEmpty)
+                            ? reasonText
+                            : isAutoCancelled
+                                ? AppStrings.autoCancelledReason(
+                                    ticket.activationDeadline,
+                                  )
+                                : AppStrings.ticketCancelledSuccess,
                         textAlign: TextAlign.center,
                         style: AppTextStyle.small,
                       ),
                       const SizedBox(height: 18),
                       CancelledTicketStatusCard(ticket: ticket),
-                      const SizedBox(height: 12),
-                      const FineDueCard(),
-                      const SizedBox(height: 12),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 12,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.sky,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Text(
-                          AppStrings.seatReleased,
-                          style: AppTextStyle.small.copyWith(
-                            color: AppColors.ink,
+                      if (isAutoCancelled) ...[
+                        const SizedBox(height: 12),
+                        const FineDueCard(),
+                      ],
+                      if (ticket.seatReleased) ...[
+                        const SizedBox(height: 12),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.sky,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Text(
+                            AppStrings.seatReleased,
+                            style: AppTextStyle.small.copyWith(
+                              color: AppColors.ink,
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),

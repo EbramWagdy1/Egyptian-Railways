@@ -1,46 +1,131 @@
 import 'package:egyptianrailways/core/routing/app_routes.dart';
+import 'package:egyptianrailways/core/services/service_locator.dart';
 import 'package:egyptianrailways/core/utils/app_assets.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
 import 'package:egyptianrailways/core/widgets/custom_circle_icon_button.dart';
 import 'package:egyptianrailways/features/booking/data/booking_dummy_data.dart';
+import 'package:egyptianrailways/features/booking/data/offline_tickets_storage.dart';
 import 'package:egyptianrailways/features/booking/model/booking_models.dart';
 import 'package:egyptianrailways/features/booking/view/widgets/ticket_actions_grid.dart';
 import 'package:egyptianrailways/features/booking/view/widgets/ticket_passenger_info_card.dart';
 import 'package:egyptianrailways/features/booking/view/widgets/ticket_qr_card.dart';
+import 'package:egyptianrailways/features/my_trips/data/tickets_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
-class TicketView extends StatelessWidget {
+class TicketView extends StatefulWidget {
   const TicketView({
     super.key,
-    this.ticket = BookingDummyData.sampleTicket,
+    this.ticket,
+    this.ticketId,
+    this.isOfflineMode = false,
   });
 
-  final TicketDetailsModel ticket;
+  final TicketDetailsModel? ticket;
+  final String? ticketId;
+  final bool isOfflineMode;
 
-  Future<void> _shareTicket(BuildContext context) async {
+  @override
+  State<TicketView> createState() => _TicketViewState();
+}
+
+class _TicketViewState extends State<TicketView> {
+  late TicketDetailsModel _ticket;
+  bool _isRefreshing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticket = widget.ticket ?? BookingDummyData.sampleTicket;
+    final id = (widget.ticketId?.isNotEmpty == true)
+        ? widget.ticketId!
+        : _ticket.ticketId;
+    if (!widget.isOfflineMode && id.isNotEmpty) {
+      _refreshFromBackend(id);
+    }
+  }
+
+  Future<void> _refreshFromBackend(String id) async {
+    setState(() => _isRefreshing = true);
+    try {
+      final fetched = await getIt<TicketsRepository>().getTicketDetails(
+        id,
+        fallbackArrivalTime:
+            _ticket.arrivalTime.isNotEmpty && _ticket.arrivalTime != '--:--'
+                ? _ticket.arrivalTime
+                : null,
+        fallbackPlatform: _ticket.platform,
+      );
+      if (!mounted) return;
+      setState(() {
+        _ticket = fetched;
+        _isRefreshing = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isRefreshing = false);
+    }
+  }
+
+  Future<void> _saveToPhone() async {
+    await getIt<OfflineTicketsStorage>().saveTicket(_ticket);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text(AppStrings.ticketSavedToPhone),
+          backgroundColor: AppColors.success,
+        ),
+      );
+  }
+
+  Future<void> _shareTicket() async {
+    String? shareUrl;
+    if (!widget.isOfflineMode && _ticket.ticketId.isNotEmpty) {
+      try {
+        shareUrl = await getIt<TicketsRepository>()
+            .createShareLink(_ticket.ticketId);
+      } catch (_) {
+        shareUrl = null;
+      }
+    }
+
     final summary =
-        '${AppStrings.train} ${ticket.trainNumber} · '
-        '${ticket.fromStation} ← ${ticket.toStation} · '
-        '${ticket.departureTime} ← ${ticket.arrivalTime} · '
-        '${AppStrings.carAndSeat(ticket.carNumber, ticket.seatNumber)} · '
-        '${AppStrings.bookingNumber}: ${ticket.bookingNumber}';
+        '${AppStrings.train} ${_ticket.trainNumber} · '
+        '${_ticket.fromStation} ← ${_ticket.toStation} · '
+        '${_ticket.departureTime} ← ${_ticket.arrivalTime} · '
+        '${AppStrings.carAndSeat(_ticket.carNumber, _ticket.seatNumber)} · '
+        '${AppStrings.bookingNumber}: ${_ticket.bookingNumber}'
+        '${shareUrl != null ? '\n$shareUrl' : ''}';
     await Clipboard.setData(ClipboardData(text: summary));
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text(AppStrings.ticketDetailsCopied)),
-    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            shareUrl != null
+                ? AppStrings.shareLinkCopied
+                : AppStrings.ticketDetailsCopied,
+          ),
+        ),
+      );
   }
 
   @override
   Widget build(BuildContext context) {
     final badgeBg =
-        ticket.isActivated ? AppColors.successBg : AppColors.warningBg;
+        _ticket.isActivated ? AppColors.successBg : AppColors.warningBg;
     final badgeColor =
-        ticket.isActivated ? AppColors.success : AppColors.warningText;
+        _ticket.isActivated ? AppColors.success : AppColors.warningText;
+    final lowerStatus = _ticket.rawStatus.trim().toLowerCase();
+    final isCancelled = lowerStatus.contains('cancel') ||
+        lowerStatus.contains('expired') ||
+        lowerStatus.contains('completed');
 
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -79,42 +164,46 @@ class TicketView extends StatelessWidget {
                         borderRadius: BorderRadius.circular(99),
                       ),
                       child: Text(
-                        ticket.statusLabel,
+                        _ticket.statusLabel,
                         style: AppTextStyle.badge.copyWith(color: badgeColor),
                       ),
                     ),
                   ],
                 ),
               ),
+              if (_isRefreshing)
+                const LinearProgressIndicator(
+                  minHeight: 2,
+                  color: AppColors.primary,
+                  backgroundColor: AppColors.line,
+                ),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      TicketQrCard(ticket: ticket),
+                      TicketQrCard(ticket: _ticket),
                       const SizedBox(height: 12),
-                      TicketPassengerInfoCard(ticket: ticket),
+                      TicketPassengerInfoCard(ticket: _ticket),
                       const SizedBox(height: 12),
                       TicketActionsGrid(
-                        onSaveTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(AppStrings.ticketSavedToPhone),
-                            ),
-                          );
-                        },
-                        onShareTap: () => _shareTicket(context),
+                        onSaveTap: _saveToPhone,
+                        onShareTap: _shareTicket,
                         onEditTap: () => context.pop(),
-                        onCancelTap: () => context.push(
-                          AppRoutes.cancelTicket,
-                          extra: ticket,
-                        ),
+                        onCancelTap: (widget.isOfflineMode ||
+                                isCancelled ||
+                                _ticket.ticketId.isEmpty)
+                            ? null
+                            : () => context.push(
+                                  AppRoutes.cancelTicket,
+                                  extra: _ticket,
+                                ),
                       ),
                       const SizedBox(height: 16),
                       Text(
                         AppStrings.activateBeforeNote(
-                          ticket.activationDeadline,
+                          _ticket.activationDeadline,
                         ),
                         textAlign: TextAlign.center,
                         style: AppTextStyle.small,

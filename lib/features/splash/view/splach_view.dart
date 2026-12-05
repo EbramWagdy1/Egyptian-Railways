@@ -45,7 +45,7 @@ class _SplashViewBody extends StatelessWidget {
         if (state is SplashNoInternet) {
           return OfflineView(
             onRetry: () => context.read<SplashCubit>().retry(),
-            onViewSavedTickets: () => context.push(AppRoutes.ticket),
+            onViewSavedTickets: () => context.push(AppRoutes.savedTickets),
           );
         }
 

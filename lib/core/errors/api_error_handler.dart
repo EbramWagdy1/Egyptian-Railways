@@ -2,10 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 
 class ApiException implements Exception {
-  const ApiException({
-    required this.message,
-    this.statusCode,
-  });
+  const ApiException({required this.message, this.statusCode});
 
   final String message;
   final int? statusCode;

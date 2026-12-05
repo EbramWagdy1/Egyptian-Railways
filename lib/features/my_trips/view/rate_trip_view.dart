@@ -1,9 +1,12 @@
+import 'package:egyptianrailways/core/errors/api_error_handler.dart';
+import 'package:egyptianrailways/core/services/service_locator.dart';
 import 'package:egyptianrailways/core/utils/app_assets.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
 import 'package:egyptianrailways/core/widgets/custom_button.dart';
 import 'package:egyptianrailways/core/widgets/custom_circle_icon_button.dart';
+import 'package:egyptianrailways/features/my_trips/data/tickets_repository.dart';
 import 'package:egyptianrailways/features/my_trips/model/my_trip_model.dart';
 import 'package:egyptianrailways/features/my_trips/view/widgets/rate_trip_notes_field.dart';
 import 'package:egyptianrailways/features/my_trips/view/widgets/rate_trip_stars_card.dart';
@@ -30,11 +33,51 @@ class _RateTripViewState extends State<RateTripView> {
   int _rating = 4;
   final Set<String> _selectedTags = {};
   final TextEditingController _notesController = TextEditingController();
+  bool _isSubmitting = false;
 
   @override
   void dispose() {
     _notesController.dispose();
     super.dispose();
+  }
+
+  Future<void> _submitRating() async {
+    if (_rating <= 0 || _isSubmitting) return;
+    if (widget.trip.ticketId.isEmpty) {
+      context.pop(_rating);
+      return;
+    }
+
+    setState(() => _isSubmitting = true);
+    try {
+      await getIt<TicketsRepository>().submitTicketRating(
+        ticketId: widget.trip.ticketId,
+        stars: _rating,
+        tags: _selectedTags.toList(),
+        comment: _notesController.text.trim(),
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text(AppStrings.ratingSubmittedSuccess),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      context.pop(_rating);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(ApiErrorHandler.parseError(error)),
+            backgroundColor: AppColors.error,
+          ),
+        );
+    }
   }
 
   void _toggleTag(String tag) {
@@ -116,8 +159,8 @@ class _RateTripViewState extends State<RateTripView> {
                       height: 50,
                       borderRadius: 14,
                       fontSize: 15,
-                      onPressed:
-                          _rating > 0 ? () => context.pop(_rating) : null,
+                      isLoading: _isSubmitting,
+                      onPressed: _rating > 0 ? _submitRating : null,
                     ),
                     const SizedBox(height: 14),
                     Center(

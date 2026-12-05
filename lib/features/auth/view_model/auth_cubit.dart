@@ -32,16 +32,35 @@ class AuthCubit extends Cubit<AuthState> {
 
   Future<void> register(RegisterRequestModel request) => _runAction(() async {
         await _repository.register(request);
-        if (!isClosed) emit(AuthRegisterSuccess(email: request.email));
+        if (!isClosed) {
+          emit(
+            AuthRegisterSuccess(
+              email: request.email,
+              password: request.password,
+            ),
+          );
+        }
       });
 
   Future<void> confirmEmail({
     required String email,
     required String code,
+    String? password,
   }) =>
       _runAction(() async {
         await _repository.confirmEmail(email: email, code: code);
-        if (!isClosed) emit(const AuthConfirmEmailSuccess());
+        var autoLoggedIn = false;
+        if (password != null && password.isNotEmpty) {
+          try {
+            await _repository.login(email: email, password: password);
+            autoLoggedIn = true;
+          } catch (_) {
+            autoLoggedIn = false;
+          }
+        }
+        if (!isClosed) {
+          emit(AuthConfirmEmailSuccess(autoLoggedIn: autoLoggedIn));
+        }
       });
 
   Future<void> resendConfirmationCode({required String email}) =>

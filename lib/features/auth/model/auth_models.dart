@@ -6,9 +6,27 @@ enum SignupAccountType {
 class OtpVerificationArgs {
   const OtpVerificationArgs({
     this.email = '',
+    this.password,
   });
 
   final String email;
+  final String? password;
+}
+
+class CountryCodeOption {
+  const CountryCodeOption({
+    required this.nameArabic,
+    required this.nameEnglish,
+    required this.flag,
+    required this.dialCode,
+  });
+
+  final String nameArabic;
+  final String nameEnglish;
+  final String flag;
+  final String dialCode;
+
+  String get displayNationality => '$nameArabic · $nameEnglish';
 }
 
 class ResetPasswordArgs {
