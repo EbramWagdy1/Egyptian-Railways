@@ -75,7 +75,7 @@ class CoachSeatMap extends StatelessWidget {
                         onTap: onSeatTap,
                       ),
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: 6),
                     Expanded(
                       child: _SeatTile(
                         seat: seatAt(1),
@@ -83,7 +83,11 @@ class CoachSeatMap extends StatelessWidget {
                         onTap: onSeatTap,
                       ),
                     ),
-                    const SizedBox(width: 16),
+                    const SizedBox(
+                      width: 24,
+                      height: 40,
+                      child: Center(child: _AisleDash()),
+                    ),
                     Expanded(
                       child: _SeatTile(
                         seat: seatAt(2),
@@ -91,7 +95,7 @@ class CoachSeatMap extends StatelessWidget {
                         onTap: onSeatTap,
                       ),
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: 6),
                     Expanded(
                       child: _SeatTile(
                         seat: seatAt(3),
@@ -105,6 +109,28 @@ class CoachSeatMap extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _AisleDash extends StatelessWidget {
+  const _AisleDash();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: List.generate(
+        3,
+        (_) => Container(
+          width: 1.5,
+          height: 6,
+          decoration: BoxDecoration(
+            color: AppColors.line,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
       ),
     );
   }
@@ -124,49 +150,112 @@ class _SeatTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (seat == null) {
-      return const SizedBox(height: 32);
+      return const SizedBox(height: 40);
     }
 
     final model = seat!;
-    final Color bgColor;
+    final Color bodyColor;
     final Color borderColor;
+    final Color armColor;
     final Color textColor;
 
     if (isSelected) {
-      bgColor = AppColors.primary;
+      bodyColor = AppColors.primary;
       borderColor = AppColors.primary;
+      armColor = AppColors.primary.withValues(alpha: 0.75);
       textColor = AppColors.textOnDark;
     } else if (model.isBooked) {
-      bgColor = AppColors.line;
+      bodyColor = AppColors.line;
       borderColor = AppColors.line;
+      armColor = AppColors.textMuted.withValues(alpha: 0.35);
       textColor = AppColors.textMuted;
-    } else if (model.isWindow) {
-      bgColor = AppColors.sky;
-      borderColor = AppColors.line;
-      textColor = AppColors.ink;
     } else {
-      bgColor = AppColors.card;
+      bodyColor = AppColors.card;
       borderColor = AppColors.line;
+      armColor = AppColors.line;
       textColor = AppColors.ink;
     }
 
     return GestureDetector(
       onTap: model.isBooked ? null : () => onTap(model.number),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 140),
-        height: 32,
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(7),
-          border: Border.all(color: borderColor),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          '${model.number}',
-          style: AppTextStyle.micro.copyWith(
-            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            color: textColor,
-          ),
+      child: SizedBox(
+        height: 40,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            // Top headrest / backrest curve
+            Positioned(
+              top: 0,
+              left: 8,
+              right: 8,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 140),
+                height: 6,
+                decoration: BoxDecoration(
+                  color: armColor,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(6),
+                  ),
+                ),
+              ),
+            ),
+            // Left & right armrests + seat body
+            Positioned(
+              top: 4,
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Right armrest (in RTL)
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 140),
+                    width: 5,
+                    margin: const EdgeInsets.symmetric(vertical: 4),
+                    decoration: BoxDecoration(
+                      color: armColor,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                  // Seat cushion body
+                  Expanded(
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 140),
+                      margin: const EdgeInsets.symmetric(horizontal: 2),
+                      decoration: BoxDecoration(
+                        color: bodyColor,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: borderColor, width: 1.2),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        '${model.number}',
+                        style: AppTextStyle.micro.copyWith(
+                          fontWeight:
+                              isSelected ? FontWeight.w700 : FontWeight.w600,
+                          color: textColor,
+                          decoration: model.isBooked
+                              ? TextDecoration.lineThrough
+                              : null,
+                        ),
+                      ),
+                    ),
+                  ),
+                  // Left armrest (in RTL)
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 140),
+                    width: 5,
+                    margin: const EdgeInsets.symmetric(vertical: 4),
+                    decoration: BoxDecoration(
+                      color: armColor,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

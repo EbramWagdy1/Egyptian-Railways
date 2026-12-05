@@ -109,10 +109,7 @@ class _SignupViewBodyState extends State<_SignupViewBody> {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    const Text(
-                      AppStrings.nationality,
-                      style: AppTextStyle.h4,
-                    ),
+                    const Text(AppStrings.nationality, style: AppTextStyle.h4),
                     const SizedBox(height: 10),
                     ConstrainedBox(
                       constraints: BoxConstraints(
@@ -276,13 +273,15 @@ class _SignupViewBodyState extends State<_SignupViewBody> {
                               },
                               borderRadius: BorderRadius.circular(8),
                               child: Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 4,
+                                ),
                                 child: Row(
                                   children: [
                                     AnimatedContainer(
-                                      duration:
-                                          const Duration(milliseconds: 150),
+                                      duration: const Duration(
+                                        milliseconds: 150,
+                                      ),
                                       width: 22,
                                       height: 22,
                                       decoration: BoxDecoration(
@@ -314,13 +313,6 @@ class _SignupViewBodyState extends State<_SignupViewBody> {
                                 ),
                               ),
                             ),
-                            if (_isEgyptian) ...[
-                              const SizedBox(height: 10),
-                              const Text(
-                                AppStrings.egyptianBookingNote,
-                                style: AppTextStyle.caption,
-                              ),
-                            ],
                           ],
                         ),
                       ),
@@ -611,9 +603,7 @@ class _SignupViewBodyState extends State<_SignupViewBody> {
         ),
         child: Text(
           AppStrings.passportNote,
-          style: AppTextStyle.smallSemiBold.copyWith(
-            color: AppColors.ink,
-          ),
+          style: AppTextStyle.smallSemiBold.copyWith(color: AppColors.ink),
         ),
       ),
     ];

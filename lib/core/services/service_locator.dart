@@ -5,6 +5,13 @@ import 'package:egyptianrailways/core/network/api_client.dart';
 import 'package:egyptianrailways/features/auth/data/auth_repository.dart';
 import 'package:egyptianrailways/features/auth/view_model/auth_cubit.dart';
 import 'package:egyptianrailways/features/booking/data/saved_passengers_store.dart';
+import 'package:egyptianrailways/features/home/data/home_repository.dart';
+import 'package:egyptianrailways/features/home/view_model/home_cubit.dart';
+import 'package:egyptianrailways/features/home/view_model/stations_cubit.dart';
+import 'package:egyptianrailways/features/results/data/results_repository.dart';
+import 'package:egyptianrailways/features/results/view_model/results_cubit.dart';
+import 'package:egyptianrailways/features/seat_selection/data/seat_selection_repository.dart';
+import 'package:egyptianrailways/features/seat_selection/view_model/seat_selection_cubit.dart';
 import 'package:egyptianrailways/features/splash/data/splash_repository.dart';
 import 'package:get_it/get_it.dart';
 
@@ -31,8 +38,36 @@ void setupServiceLocator() {
       tokenStorage: getIt<TokenStorage>(),
     ),
   );
-  getIt.registerFactory<AuthCubit>(
-    () => AuthCubit(getIt<AuthRepository>()),
+  getIt.registerFactory<AuthCubit>(() => AuthCubit(getIt<AuthRepository>()));
+  getIt.registerLazySingleton<HomeRepository>(
+    () => HomeRepository(
+      apiClient: getIt<ApiClient>(),
+      cacheHelper: getIt<CacheHelper>(),
+    ),
+  );
+  getIt.registerLazySingleton<HomeCubit>(
+    () => HomeCubit(getIt<HomeRepository>()),
+  );
+  getIt.registerFactory<StationsCubit>(
+    () => StationsCubit(getIt<HomeRepository>()),
+  );
+  getIt.registerLazySingleton<ResultsRepository>(
+    () => ResultsRepository(
+      apiClient: getIt<ApiClient>(),
+      homeRepository: getIt<HomeRepository>(),
+    ),
+  );
+  getIt.registerFactory<ResultsCubit>(
+    () => ResultsCubit(getIt<ResultsRepository>()),
+  );
+  getIt.registerLazySingleton<SeatSelectionRepository>(
+    () => SeatSelectionRepository(
+      apiClient: getIt<ApiClient>(),
+      homeRepository: getIt<HomeRepository>(),
+    ),
+  );
+  getIt.registerFactory<SeatSelectionCubit>(
+    () => SeatSelectionCubit(getIt<SeatSelectionRepository>()),
   );
   getIt.registerSingleton<SavedPassengersStore>(SavedPassengersStore());
 }
