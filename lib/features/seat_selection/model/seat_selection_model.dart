@@ -1,3 +1,4 @@
+import 'package:egyptianrailways/features/booking/model/booking_models.dart';
 import 'package:egyptianrailways/features/results/model/train_result_model.dart';
 
 enum SeatStatus {
@@ -164,6 +165,10 @@ class SeatSelectionArgs {
     required this.departureDate,
     this.fromStationId,
     this.toStationId,
+    this.isRoundTrip = false,
+    this.returnDate,
+    this.isReturnLeg = false,
+    this.outboundTicket,
   });
 
   final TrainResultModel train;
@@ -172,4 +177,8 @@ class SeatSelectionArgs {
   final DateTime departureDate;
   final String? fromStationId;
   final String? toStationId;
+  final bool isRoundTrip;
+  final DateTime? returnDate;
+  final bool isReturnLeg;
+  final TicketDetailsModel? outboundTicket;
 }

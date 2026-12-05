@@ -50,14 +50,14 @@ class ApiEndpoint {
   // Tickets
   static const String ticketsBookings = "tickets/bookings";
   static const String ticketsMeFines = "tickets/me/fines";
-  static String ticketsTicketsByTicketId(String ticketId) => "tickets/tickets/${ticketId}";
+  static String ticketsTicketsByTicketId(String ticketId) => "tickets/$ticketId";
   static String ticketsByTicketIdCancelPreview(String ticketId) => "tickets/${ticketId}/cancel-preview";
   static String postTicketsByTicketIdCancel(String ticketId) => "tickets/${ticketId}/cancel";
-  static String getTicketsTicketsByTicketIdRating(String ticketId) => "tickets/tickets/${ticketId}/rating";
-  static String postTicketsTicketsByTicketIdRating(String ticketId) => "tickets/tickets/${ticketId}/rating";
-  static String postTicketsTicketsByTicketIdShareLink(String ticketId) => "tickets/tickets/${ticketId}/share-link";
-  static String ticketsTicketsSharedByToken(String token) => "tickets/tickets/shared/${token}";
-  static String putTicketsTicketsByTicketIdSeat(String ticketId) => "tickets/tickets/${ticketId}/seat";
+  static String getTicketsTicketsByTicketIdRating(String ticketId) => "tickets/$ticketId/rating";
+  static String postTicketsTicketsByTicketIdRating(String ticketId) => "tickets/$ticketId/rating";
+  static String postTicketsTicketsByTicketIdShareLink(String ticketId) => "tickets/$ticketId/share-link";
+  static String ticketsTicketsSharedByToken(String token) => "tickets/shared/$token";
+  static String putTicketsTicketsByTicketIdSeat(String ticketId) => "tickets/$ticketId/seat";
   static String postTicketsTripRunsByTripRunIdSeatAlerts(String tripRunId) => "tickets/trip-runs/${tripRunId}/seat-alerts";
   static String deleteTicketsTripRunsByTripRunIdSeatAlerts(String tripRunId) => "tickets/trip-runs/${tripRunId}/seat-alerts";
 

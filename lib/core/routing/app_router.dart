@@ -16,6 +16,7 @@ import 'package:egyptianrailways/features/booking/model/booking_models.dart';
 import 'package:egyptianrailways/features/booking/view/add_passenger_view.dart';
 import 'package:egyptianrailways/features/booking/view/booking_confirmed_view.dart';
 import 'package:egyptianrailways/features/booking/view/cancel_ticket_view.dart';
+import 'package:egyptianrailways/features/booking/view/saved_tickets_view.dart';
 import 'package:egyptianrailways/features/booking/view/ticket_cancelled_view.dart';
 import 'package:egyptianrailways/features/booking/view/ticket_view.dart';
 import 'package:egyptianrailways/features/home/model/home_trip_model.dart';
@@ -25,7 +26,6 @@ import 'package:egyptianrailways/features/home/view/select_station_view.dart';
 import 'package:egyptianrailways/features/home/view_model/home_cubit.dart';
 import 'package:egyptianrailways/features/home/view_model/stations_cubit.dart';
 import 'package:egyptianrailways/features/live_tracking/view/live_tracking_view.dart';
-import 'package:egyptianrailways/features/my_trips/data/my_trips_dummy_data.dart';
 import 'package:egyptianrailways/features/my_trips/model/my_trip_model.dart';
 import 'package:egyptianrailways/features/my_trips/view/my_trips_view.dart';
 import 'package:egyptianrailways/features/my_trips/view/rate_trip_view.dart';
@@ -136,16 +136,36 @@ class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.bookingConfirmed,
-        builder: (context, state) => BookingConfirmedView(
-          ticket: state.extra as TicketDetailsModel,
-        ),
+        builder: (context, state) {
+          final extra = state.extra;
+          if (extra is BookingConfirmedArgs) {
+            return BookingConfirmedView(tickets: extra.tickets);
+          }
+          return BookingConfirmedView(
+            tickets: [extra as TicketDetailsModel],
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.ticket,
-        builder: (context, state) => TicketView(
-          ticket: (state.extra as TicketDetailsModel?) ??
-              BookingDummyData.sampleTicket,
-        ),
+        builder: (context, state) {
+          final extra = state.extra;
+          if (extra is TicketViewArgs) {
+            return TicketView(
+              ticket: extra.ticket,
+              ticketId: extra.ticketId,
+              isOfflineMode: extra.isOfflineMode,
+            );
+          }
+          if (extra is TicketDetailsModel) {
+            return TicketView(ticket: extra, ticketId: extra.ticketId);
+          }
+          return TicketView(ticket: BookingDummyData.sampleTicket);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.savedTickets,
+        builder: (context, state) => const SavedTicketsView(),
       ),
       GoRoute(
         path: AppRoutes.cancelTicket,
@@ -189,9 +209,7 @@ class AppRouter {
             routes: [
               GoRoute(
                 path: AppRoutes.trips,
-                builder: (context, state) => const MyTripsView(
-                  fineMessage: MyTripsDummyData.sampleFineMessage,
-                ),
+                builder: (context, state) => const MyTripsView(),
               ),
             ],
           ),

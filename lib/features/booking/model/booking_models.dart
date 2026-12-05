@@ -41,6 +41,12 @@ class PassengerModel {
 
 class TicketDetailsModel {
   const TicketDetailsModel({
+    this.ticketId = '',
+    this.qrToken = '',
+    this.rawStatus = '',
+    this.cancellationReason,
+    this.seatReleased = false,
+    this.fineAmount,
     required this.trainNumber,
     required this.fromStation,
     required this.toStation,
@@ -57,6 +63,12 @@ class TicketDetailsModel {
     this.isActivated = false,
   });
 
+  final String ticketId;
+  final String qrToken;
+  final String rawStatus;
+  final String? cancellationReason;
+  final bool seatReleased;
+  final double? fineAmount;
   final String trainNumber;
   final String fromStation;
   final String toStation;
@@ -75,6 +87,229 @@ class TicketDetailsModel {
   String get statusLabel =>
       isActivated ? AppStrings.activated : AppStrings.pendingActivation;
 
+  String get storageKey => ticketId.isNotEmpty
+      ? ticketId
+      : '${bookingNumber}_${carNumber}_$seatNumber';
+
+  TicketDetailsModel copyWith({
+    String? ticketId,
+    String? qrToken,
+    String? rawStatus,
+    String? cancellationReason,
+    bool? seatReleased,
+    double? fineAmount,
+    String? trainNumber,
+    String? fromStation,
+    String? toStation,
+    String? dateLabel,
+    String? departureTime,
+    String? arrivalTime,
+    String? carNumber,
+    String? seatNumber,
+    String? platform,
+    String? passengerName,
+    String? bookingNumber,
+    String? bookingDateLabel,
+    String? activationDeadline,
+    bool? isActivated,
+  }) {
+    return TicketDetailsModel(
+      ticketId: ticketId ?? this.ticketId,
+      qrToken: qrToken ?? this.qrToken,
+      rawStatus: rawStatus ?? this.rawStatus,
+      cancellationReason: cancellationReason ?? this.cancellationReason,
+      seatReleased: seatReleased ?? this.seatReleased,
+      fineAmount: fineAmount ?? this.fineAmount,
+      trainNumber: trainNumber ?? this.trainNumber,
+      fromStation: fromStation ?? this.fromStation,
+      toStation: toStation ?? this.toStation,
+      dateLabel: dateLabel ?? this.dateLabel,
+      departureTime: departureTime ?? this.departureTime,
+      arrivalTime: arrivalTime ?? this.arrivalTime,
+      carNumber: carNumber ?? this.carNumber,
+      seatNumber: seatNumber ?? this.seatNumber,
+      platform: platform ?? this.platform,
+      passengerName: passengerName ?? this.passengerName,
+      bookingNumber: bookingNumber ?? this.bookingNumber,
+      bookingDateLabel: bookingDateLabel ?? this.bookingDateLabel,
+      activationDeadline: activationDeadline ?? this.activationDeadline,
+      isActivated: isActivated ?? this.isActivated,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'ticketId': ticketId,
+      'qrToken': qrToken,
+      'rawStatus': rawStatus,
+      'cancellationReason': cancellationReason,
+      'seatReleased': seatReleased,
+      'fineAmount': fineAmount,
+      'trainNumber': trainNumber,
+      'fromStation': fromStation,
+      'toStation': toStation,
+      'dateLabel': dateLabel,
+      'departureTime': departureTime,
+      'arrivalTime': arrivalTime,
+      'carNumber': carNumber,
+      'seatNumber': seatNumber,
+      'platform': platform,
+      'passengerName': passengerName,
+      'bookingNumber': bookingNumber,
+      'bookingDateLabel': bookingDateLabel,
+      'activationDeadline': activationDeadline,
+      'isActivated': isActivated,
+    };
+  }
+
+  factory TicketDetailsModel.fromJson(Map<String, dynamic> json) {
+    return TicketDetailsModel(
+      ticketId: (json['ticketId'] ?? '').toString(),
+      qrToken: (json['qrToken'] ?? '').toString(),
+      rawStatus: (json['rawStatus'] ?? '').toString(),
+      cancellationReason: json['cancellationReason']?.toString(),
+      seatReleased: json['seatReleased'] == true,
+      fineAmount: json['fineAmount'] is num
+          ? (json['fineAmount'] as num).toDouble()
+          : double.tryParse(json['fineAmount']?.toString() ?? ''),
+      trainNumber: (json['trainNumber'] ?? '').toString(),
+      fromStation: (json['fromStation'] ?? '').toString(),
+      toStation: (json['toStation'] ?? '').toString(),
+      dateLabel: (json['dateLabel'] ?? '').toString(),
+      departureTime: (json['departureTime'] ?? '').toString(),
+      arrivalTime: (json['arrivalTime'] ?? '').toString(),
+      carNumber: (json['carNumber'] ?? '').toString(),
+      seatNumber: (json['seatNumber'] ?? '').toString(),
+      platform: (json['platform'] ?? '3').toString(),
+      passengerName: (json['passengerName'] ?? '').toString(),
+      bookingNumber: (json['bookingNumber'] ?? '').toString(),
+      bookingDateLabel: (json['bookingDateLabel'] ?? '').toString(),
+      activationDeadline: (json['activationDeadline'] ?? '').toString(),
+      isActivated: json['isActivated'] == true,
+    );
+  }
+
+  factory TicketDetailsModel.fromTicketDetailsDto(
+    Map<String, dynamic> json, {
+    String? fallbackArrivalTime,
+    String? fallbackPlatform,
+  }) {
+    final depDt =
+        DateTime.tryParse((json['departure'] ?? '').toString())?.toLocal();
+    final cutoffDt =
+        DateTime.tryParse((json['activationCutoff'] ?? '').toString())
+            ?.toLocal();
+    final rawTrain = (json['trainNumber'] ?? '').toString();
+    final trainNumber =
+        rawTrain.replaceFirst(RegExp(r'^DEMO-', caseSensitive: false), '').trim();
+    final rawStatus = (json['status'] ?? '').toString();
+    final lowerStatus = rawStatus.trim().toLowerCase();
+    final isActivated = lowerStatus == 'activated' ||
+        lowerStatus == 'checked' ||
+        lowerStatus == 'completed';
+
+    final depHm = depDt != null ? _formatHm(depDt) : '--:--';
+    final arrHm = (fallbackArrivalTime != null && fallbackArrivalTime.isNotEmpty)
+        ? fallbackArrivalTime
+        : depHm;
+    final cutoffHm = cutoffDt != null
+        ? _formatHm(cutoffDt)
+        : computeTimeOffset(depHm, -30, fallback: depHm);
+
+    final dateStr = depDt != null ? _formatArabicDate(depDt) : '';
+    final now = DateTime.now();
+    final bookingDateStr = '${now.day} ${_arabicMonths[now.month - 1]} ${now.year}';
+
+    return TicketDetailsModel(
+      ticketId: (json['ticketId'] ?? '').toString(),
+      qrToken: (json['qrToken'] ?? '').toString(),
+      rawStatus: rawStatus,
+      trainNumber: trainNumber,
+      fromStation: localizeStationName((json['fromStation'] ?? '').toString()),
+      toStation: localizeStationName((json['toStation'] ?? '').toString()),
+      dateLabel: dateStr,
+      departureTime: depHm,
+      arrivalTime: arrHm,
+      carNumber: (json['carriageNumber'] ?? '-').toString(),
+      seatNumber: (json['seatNumber'] ?? '-').toString(),
+      platform: (fallbackPlatform != null && fallbackPlatform.isNotEmpty)
+          ? fallbackPlatform
+          : '3',
+      passengerName: (json['passengerName'] ?? '').toString(),
+      bookingNumber: (json['bookingReference'] ?? '').toString(),
+      bookingDateLabel: bookingDateStr,
+      activationDeadline: cutoffHm,
+      isActivated: isActivated,
+    );
+  }
+
+  static const List<String> _arabicWeekdays = [
+    'الإثنين',
+    'الثلاثاء',
+    'الأربعاء',
+    'الخميس',
+    'الجمعة',
+    'السبت',
+    'الأحد',
+  ];
+
+  static const List<String> _arabicMonths = [
+    'يناير',
+    'فبراير',
+    'مارس',
+    'أبريل',
+    'مايو',
+    'يونيو',
+    'يوليو',
+    'أغسطس',
+    'سبتمبر',
+    'أكتوبر',
+    'نوفمبر',
+    'ديسمبر',
+  ];
+
+  static String _formatHm(DateTime dt) {
+    final h = dt.hour.toString().padLeft(2, '0');
+    final m = dt.minute.toString().padLeft(2, '0');
+    return '$h:$m';
+  }
+
+  static String _formatArabicDate(DateTime dt) {
+    final weekday = _arabicWeekdays[dt.weekday - 1];
+    final month = _arabicMonths[dt.month - 1];
+    return '$weekday ${dt.day} $month';
+  }
+
+  static String localizeStationName(String raw) {
+    final s = raw.trim();
+    if (s.isEmpty) return s;
+    const map = <String, String>{
+      'cairo station': 'القاهرة',
+      'upper egypt railway station': 'بشتيل',
+      'alexandria station': 'الأسكندرية',
+      'sidi gaber railway station': 'سيدي جابر',
+      'assiut station': 'أسيوط',
+      'aswan station': 'أسوان',
+      'luxor station': 'الأقصر',
+      'sohag station': 'سوهاج',
+      'minya station': 'المنيا',
+      'qena station': 'قنا',
+      'beni suef station': 'بني سويف',
+      'fayoum station': 'الفيوم',
+      'tanta station': 'طنطا',
+      'banha station': 'بنها',
+      'mansoura station': 'المنصورة',
+      'zagazig station': 'الزقازيق',
+      'ismailia station': 'الإسماعيلية',
+      'port said station': 'بورسعيد',
+      'suez station': 'السويس',
+      'damanhour station': 'دمنهور',
+      'shebin el-kom station': 'شبين الكوم',
+      'marsa matrouh station': 'مرسى مطروح',
+    };
+    return map[s.toLowerCase()] ?? s;
+  }
+
   /// Computes a `HH:mm` time shifted by [deltaMinutes] (e.g. -60 or -30).
   static String computeTimeOffset(
     String hhmm,
@@ -92,4 +327,22 @@ class TicketDetailsModel {
     final m = (normalized % 60).toString().padLeft(2, '0');
     return '$h:$m';
   }
+}
+
+class BookingConfirmedArgs {
+  const BookingConfirmedArgs({required this.tickets});
+
+  final List<TicketDetailsModel> tickets;
+}
+
+class TicketViewArgs {
+  const TicketViewArgs({
+    this.ticket,
+    this.ticketId,
+    this.isOfflineMode = false,
+  });
+
+  final TicketDetailsModel? ticket;
+  final String? ticketId;
+  final bool isOfflineMode;
 }

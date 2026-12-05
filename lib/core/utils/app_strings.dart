@@ -380,4 +380,23 @@ class AppStrings {
   static const String nearestTrainTomorrow = 'أقرب قطر (غدًا)';
   static const String noNearbyTrain = 'لا يوجد قطر قريب';
   static String destinationTo(String destination) => 'إلى $destination';
+
+  static const String outboundStepBanner = 'الخطوة 1 من 2 · اختر قطار الذهاب';
+  static const String returnStepBanner = 'الخطوة 2 من 2 · اختر قطار العودة';
+  static const String outboundBookedSelectReturn =
+      'تم حجز تذكرة الذهاب بنجاح، اختر الآن قطار العودة';
+  static const String outboundTicketLabel = 'تذكرة الذهاب';
+  static const String returnTicketLabel = 'تذكرة العودة';
+  static const String saveTicketsOnPhone = 'حفظ التذاكر في الموبايل';
+  static const String ticketsSavedToPhone = 'تم حفظ التذاكر في الموبايل';
+  static const String savedTicketsTitle = 'التذاكر المحفوظة';
+  static const String noSavedTicketsYet = 'لم تحفظ أي تذاكر على الموبايل بعد';
+  static const String ticketRemovedFromSaved = 'تم حذف التذكرة من المحفوظات';
+  static const String ticketCancelledTitle = 'تم إلغاء التذكرة';
+  static const String ticketCancelledSuccess = 'تم إلغاء تذكرتك بنجاح';
+  static const String shareLinkCopied = 'تم نسخ رابط مشاركة التذكرة';
+  static const String ratingSubmittedSuccess = 'تم إرسال تقييمك بنجاح، شكرًا لك';
+  static const String cannotCancelTicket = 'لا يمكن إلغاء هذه التذكرة حاليًا';
+  static String outstandingFineMessage(String amount) =>
+      'عليك غرامة مستحقة بقيمة $amount جنيه، هتتدفع مع تذكرتك الجاية في الشباك.';
 }

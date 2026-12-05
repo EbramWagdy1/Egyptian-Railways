@@ -18,6 +18,7 @@ import 'package:egyptianrailways/features/auth/model/auth_models.dart';
 import 'package:egyptianrailways/features/auth/view_model/auth_cubit.dart';
 import 'package:egyptianrailways/features/auth/view_model/auth_state.dart';
 import 'package:egyptianrailways/features/booking/model/booking_models.dart';
+import 'package:egyptianrailways/features/my_trips/data/tickets_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -67,12 +68,14 @@ class _AccountViewBody extends StatelessWidget {
       listener: (context, state) {
         if (state is AuthLogoutSuccess) {
           getIt<AccountRepository>().clearCache();
+          getIt<TicketsRepository>().clearCache(notify: false);
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text(AppStrings.logoutSuccess)),
           );
           context.go(AppRoutes.login);
         } else if (state is AuthError) {
           getIt<AccountRepository>().clearCache();
+          getIt<TicketsRepository>().clearCache(notify: false);
           context.go(AppRoutes.login);
         }
       },

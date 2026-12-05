@@ -111,6 +111,39 @@ class _ResultsViewState extends State<ResultsView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          if (widget.args.isRoundTrip) ...[
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 9,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.sky,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.swap_horiz_rounded,
+                                    size: 18,
+                                    color: AppColors.ink,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      widget.args.isReturnLeg
+                                          ? AppStrings.returnStepBanner
+                                          : AppStrings.outboundStepBanner,
+                                      style: AppTextStyle.captionBold.copyWith(
+                                        color: AppColors.ink,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                          ],
                           ResultsDaysSelector(
                             days: _dayStrip,
                             selectedDate: _selectedDate,
@@ -213,6 +246,10 @@ class _ResultsViewState extends State<ResultsView> {
                   departureDate: _selectedDate,
                   fromStationId: widget.args.fromStationId,
                   toStationId: widget.args.toStationId,
+                  isRoundTrip: widget.args.isRoundTrip,
+                  returnDate: widget.args.returnDate,
+                  isReturnLeg: widget.args.isReturnLeg,
+                  outboundTicket: widget.args.outboundTicket,
                 ),
               );
             },

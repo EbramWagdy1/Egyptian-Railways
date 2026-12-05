@@ -1,8 +1,10 @@
 import 'package:egyptianrailways/core/routing/app_routes.dart';
+import 'package:egyptianrailways/core/services/service_locator.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
 import 'package:egyptianrailways/core/widgets/custom_button.dart';
+import 'package:egyptianrailways/features/booking/data/offline_tickets_storage.dart';
 import 'package:egyptianrailways/features/booking/model/booking_models.dart';
 import 'package:egyptianrailways/features/booking/view/widgets/booking_confirmed_ticket_card.dart';
 import 'package:flutter/material.dart';
@@ -11,13 +13,33 @@ import 'package:go_router/go_router.dart';
 class BookingConfirmedView extends StatelessWidget {
   const BookingConfirmedView({
     super.key,
-    required this.ticket,
+    required this.tickets,
   });
 
-  final TicketDetailsModel ticket;
+  final List<TicketDetailsModel> tickets;
+
+  Future<void> _saveTickets(BuildContext context) async {
+    await getIt<OfflineTicketsStorage>().saveTickets(tickets);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            tickets.length > 1
+                ? AppStrings.ticketsSavedToPhone
+                : AppStrings.ticketSavedToPhone,
+          ),
+          backgroundColor: AppColors.success,
+        ),
+      );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final primaryTicket = tickets.first;
+    final hasReturn = tickets.length > 1;
+
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
@@ -69,7 +91,30 @@ class BookingConfirmedView extends StatelessWidget {
                         style: AppTextStyle.small,
                       ),
                       const SizedBox(height: 20),
-                      BookingConfirmedTicketCard(ticket: ticket),
+                      for (int i = 0; i < tickets.length; i++) ...[
+                        if (hasReturn) ...[
+                          Text(
+                            i == 0
+                                ? AppStrings.outboundTicketLabel
+                                : AppStrings.returnTicketLabel,
+                            style: AppTextStyle.captionBold.copyWith(
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                        ],
+                        GestureDetector(
+                          onTap: () => context.push(
+                            AppRoutes.ticket,
+                            extra: TicketViewArgs(
+                              ticket: tickets[i],
+                              ticketId: tickets[i].ticketId,
+                            ),
+                          ),
+                          child: BookingConfirmedTicketCard(ticket: tickets[i]),
+                        ),
+                        if (i < tickets.length - 1) const SizedBox(height: 14),
+                      ],
                       const SizedBox(height: 14),
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -82,7 +127,7 @@ class BookingConfirmedView extends StatelessWidget {
                         ),
                         child: Text(
                           AppStrings.activationDeadlineNote(
-                            ticket.activationDeadline,
+                            primaryTicket.activationDeadline,
                           ),
                           textAlign: TextAlign.center,
                           style: AppTextStyle.smallSemiBold.copyWith(
@@ -104,22 +149,24 @@ class BookingConfirmedView extends StatelessWidget {
                       text: AppStrings.viewTicket,
                       height: 50,
                       onPressed: () {
-                        context.push(AppRoutes.ticket, extra: ticket);
+                        context.push(
+                          AppRoutes.ticket,
+                          extra: TicketViewArgs(
+                            ticket: primaryTicket,
+                            ticketId: primaryTicket.ticketId,
+                          ),
+                        );
                       },
                     ),
                     const SizedBox(height: 10),
                     CustomButton(
-                      text: AppStrings.saveOnPhone,
+                      text: hasReturn
+                          ? AppStrings.saveTicketsOnPhone
+                          : AppStrings.saveOnPhone,
                       height: 50,
                       backgroundColor: AppColors.sky,
                       textColor: AppColors.ink,
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(AppStrings.ticketSavedToPhone),
-                          ),
-                        );
-                      },
+                      onPressed: () => _saveTickets(context),
                     ),
                     const SizedBox(height: 14),
                     Center(

@@ -130,7 +130,11 @@ class TicketQrCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: CustomPaint(
-                  painter: _TicketQrPainter(seed: ticket.bookingNumber),
+                  painter: _TicketQrPainter(
+                    seed: ticket.qrToken.isNotEmpty
+                        ? ticket.qrToken
+                        : ticket.bookingNumber,
+                  ),
                 ),
               ),
             ),

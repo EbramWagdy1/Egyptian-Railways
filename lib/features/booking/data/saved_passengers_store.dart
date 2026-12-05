@@ -10,6 +10,7 @@ class SavedPassengersStore extends ValueNotifier<List<PassengerModel>> {
     final trimmed = fullName.trim();
     if (trimmed.isEmpty) return;
     final current = List<PassengerModel>.from(value);
+    var changed = false;
     if (current.isEmpty) {
       current.add(
         PassengerModel(
@@ -19,8 +20,10 @@ class SavedPassengersStore extends ValueNotifier<List<PassengerModel>> {
           relationship: BookingDummyData.defaultPassenger.relationship,
         ),
       );
+      changed = true;
     } else if (current.first.fullName ==
-        BookingDummyData.defaultPassenger.fullName) {
+            BookingDummyData.defaultPassenger.fullName &&
+        trimmed != BookingDummyData.defaultPassenger.fullName) {
       current[0] = PassengerModel(
         id: current[0].id,
         fullName: trimmed,
@@ -28,8 +31,11 @@ class SavedPassengersStore extends ValueNotifier<List<PassengerModel>> {
         ticketType: current[0].ticketType,
         relationship: current[0].relationship,
       );
+      changed = true;
     }
-    value = List.unmodifiable(current);
+    if (changed) {
+      value = List.unmodifiable(current);
+    }
   }
 
   void setPassengers(List<PassengerModel> passengers) {

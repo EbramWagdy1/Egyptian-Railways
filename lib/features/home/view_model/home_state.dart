@@ -18,6 +18,7 @@ final class HomeLoaded extends HomeState {
   const HomeLoaded({
     required this.userName,
     this.bookedTrip,
+    this.upcomingTrips = const [],
     this.frequentRoutes = const [],
     this.isQuickBookLoading = false,
     this.quickBookResult,
@@ -26,6 +27,7 @@ final class HomeLoaded extends HomeState {
 
   final String userName;
   final BookedTripModel? bookedTrip;
+  final List<BookedTripModel> upcomingTrips;
   final List<FrequentRouteModel> frequentRoutes;
   final bool isQuickBookLoading;
   final QuickBookModel? quickBookResult;
@@ -35,6 +37,7 @@ final class HomeLoaded extends HomeState {
     String? userName,
     BookedTripModel? bookedTrip,
     bool clearBookedTrip = false,
+    List<BookedTripModel>? upcomingTrips,
     List<FrequentRouteModel>? frequentRoutes,
     bool? isQuickBookLoading,
     QuickBookModel? quickBookResult,
@@ -45,6 +48,7 @@ final class HomeLoaded extends HomeState {
     return HomeLoaded(
       userName: userName ?? this.userName,
       bookedTrip: clearBookedTrip ? null : (bookedTrip ?? this.bookedTrip),
+      upcomingTrips: upcomingTrips ?? this.upcomingTrips,
       frequentRoutes: frequentRoutes ?? this.frequentRoutes,
       isQuickBookLoading: isQuickBookLoading ?? this.isQuickBookLoading,
       quickBookResult: clearQuickBookResult
