@@ -1,13 +1,18 @@
 import 'package:egyptianrailways/core/routing/app_routes.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
-import 'package:egyptianrailways/features/results/data/results_dummy_data.dart';
+import 'package:egyptianrailways/core/utils/app_strings.dart';
+import 'package:egyptianrailways/core/utils/app_text_style.dart';
+import 'package:egyptianrailways/core/widgets/custom_button.dart';
 import 'package:egyptianrailways/features/results/model/train_result_model.dart';
 import 'package:egyptianrailways/features/results/view/widgets/results_days_selector.dart';
 import 'package:egyptianrailways/features/results/view/widgets/results_filter_chips.dart';
 import 'package:egyptianrailways/features/results/view/widgets/results_top_bar.dart';
 import 'package:egyptianrailways/features/results/view/widgets/train_result_card.dart';
+import 'package:egyptianrailways/features/results/view_model/results_cubit.dart';
+import 'package:egyptianrailways/features/results/view_model/results_state.dart';
 import 'package:egyptianrailways/features/seat_selection/model/seat_selection_model.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 class ResultsView extends StatefulWidget {
@@ -26,7 +31,6 @@ class _ResultsViewState extends State<ResultsView> {
   late DateTime _selectedDate;
   late List<DateTime> _dayStrip;
   TrainFilter _selectedFilter = TrainFilter.all;
-  final Set<String> _notifiedTrains = {};
 
   @override
   void initState() {
@@ -48,8 +52,8 @@ class _ResultsViewState extends State<ResultsView> {
     );
   }
 
-  List<TrainResultModel> get _filteredTrains {
-    final list = List<TrainResultModel>.from(ResultsDummyData.trains);
+  List<TrainResultModel> _filterTrains(List<TrainResultModel> source) {
+    final list = List<TrainResultModel>.from(source);
     switch (_selectedFilter) {
       case TrainFilter.all:
         return list;
@@ -64,10 +68,11 @@ class _ResultsViewState extends State<ResultsView> {
     }
   }
 
+  String _alertKey(TrainResultModel train) =>
+      train.tripRunId.isNotEmpty ? train.tripRunId : train.trainNumber;
+
   @override
   Widget build(BuildContext context) {
-    final trains = _filteredTrains;
-
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
@@ -89,67 +94,134 @@ class _ResultsViewState extends State<ResultsView> {
                 },
               ),
               Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      ResultsDaysSelector(
-                        days: _dayStrip,
-                        selectedDate: _selectedDate,
-                        onDaySelected: (day) {
-                          setState(() {
-                            _selectedDate = day;
-                          });
-                        },
+                child: BlocConsumer<ResultsCubit, ResultsState>(
+                  listener: (context, state) {
+                    if (state is ResultsLoaded &&
+                        state.actionErrorMessage != null) {
+                      final msg = state.actionErrorMessage!;
+                      context.read<ResultsCubit>().clearActionError();
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(SnackBar(content: Text(msg)));
+                    }
+                  },
+                  builder: (context, state) {
+                    return SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ResultsDaysSelector(
+                            days: _dayStrip,
+                            selectedDate: _selectedDate,
+                            onDaySelected: (day) {
+                              if (day == _selectedDate) return;
+                              setState(() {
+                                _selectedDate = day;
+                              });
+                              context.read<ResultsCubit>().searchTrips(
+                                    args: widget.args,
+                                    overrideDate: day,
+                                  );
+                            },
+                          ),
+                          const SizedBox(height: 8),
+                          ResultsFilterChips(
+                            selectedFilter: _selectedFilter,
+                            onFilterChanged: (filter) {
+                              setState(() {
+                                _selectedFilter = filter;
+                              });
+                            },
+                          ),
+                          const SizedBox(height: 8),
+                          _buildResultsBody(context, state),
+                        ],
                       ),
-                      const SizedBox(height: 8),
-                      ResultsFilterChips(
-                        selectedFilter: _selectedFilter,
-                        onFilterChanged: (filter) {
-                          setState(() {
-                            _selectedFilter = filter;
-                          });
-                        },
-                      ),
-                      const SizedBox(height: 8),
-                      for (int i = 0; i < trains.length; i++) ...[
-                        TrainResultCard(
-                          train: trains[i],
-                          isNotified:
-                              _notifiedTrains.contains(trains[i].trainNumber),
-                          onTap: () {
-                            context.push(
-                              AppRoutes.seatSelection,
-                              extra: SeatSelectionArgs(
-                                train: trains[i],
-                                fromStation: widget.args.fromStation,
-                                toStation: widget.args.toStation,
-                                departureDate: _selectedDate,
-                              ),
-                            );
-                          },
-                          onNotifyTap: () {
-                            setState(() {
-                              final id = trains[i].trainNumber;
-                              if (_notifiedTrains.contains(id)) {
-                                _notifiedTrains.remove(id);
-                              } else {
-                                _notifiedTrains.add(id);
-                              }
-                            });
-                          },
-                        ),
-                        if (i < trains.length - 1) const SizedBox(height: 8),
-                      ],
-                    ],
-                  ),
+                    );
+                  },
                 ),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildResultsBody(BuildContext context, ResultsState state) {
+    if (state is ResultsInitial || state is ResultsLoading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 48),
+        child: Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
+      );
+    }
+
+    if (state is ResultsError) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
+        child: Column(
+          children: [
+            Text(
+              state.message,
+              textAlign: TextAlign.center,
+              style: AppTextStyle.body,
+            ),
+            const SizedBox(height: 16),
+            CustomButton(
+              text: AppStrings.retryConnection,
+              onPressed: () => context.read<ResultsCubit>().searchTrips(
+                    args: widget.args,
+                    overrideDate: _selectedDate,
+                  ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final loaded = state as ResultsLoaded;
+    final trains = _filterTrains(loaded.trains);
+
+    if (trains.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
+        child: Text(
+          'لا توجد قطارات متاحة في هذا اليوم',
+          textAlign: TextAlign.center,
+          style: AppTextStyle.body.copyWith(color: AppColors.textMuted),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (int i = 0; i < trains.length; i++) ...[
+          TrainResultCard(
+            train: trains[i],
+            isNotified: loaded.notifiedIds.contains(_alertKey(trains[i])),
+            onTap: () {
+              context.push(
+                AppRoutes.seatSelection,
+                extra: SeatSelectionArgs(
+                  train: trains[i],
+                  fromStation: widget.args.fromStation,
+                  toStation: widget.args.toStation,
+                  departureDate: _selectedDate,
+                  fromStationId: widget.args.fromStationId,
+                  toStationId: widget.args.toStationId,
+                ),
+              );
+            },
+            onNotifyTap: () =>
+                context.read<ResultsCubit>().toggleSeatAlert(trains[i]),
+          ),
+          if (i < trains.length - 1) const SizedBox(height: 8),
+        ],
+      ],
     );
   }
 }

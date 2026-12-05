@@ -332,8 +332,6 @@ class AppStrings {
       'الرقم القومي يجب أن يتكون من 14 رقمًا';
   static const String invalidMobile = 'أدخل رقم موبايل مصري صحيح';
   static const String selectNationalityError = 'من فضلك اختار الجنسية';
-  static const String egyptianBookingNote =
-      'الحجز عن طريق التطبيق حاليًا للمصريين فقط';
   static const String emailConfirmedSuccess =
       'تم تأكيد البريد الإلكتروني بنجاح، سجّل دخولك الآن';
   static const String passwordBilingual = 'كلمة السر · Password';

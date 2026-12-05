@@ -3,11 +3,13 @@ import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
 import 'package:egyptianrailways/core/widgets/custom_button.dart';
 import 'package:egyptianrailways/features/booking/model/booking_models.dart';
+import 'package:egyptianrailways/features/seat_selection/model/seat_selection_model.dart';
 import 'package:flutter/material.dart';
 
 Future<bool?> showBookingTermsSheet(
   BuildContext context, {
   required String departureTime,
+  BookingTermsModel terms = const BookingTermsModel(),
 }) {
   return showModalBottomSheet<bool>(
     context: context,
@@ -19,6 +21,7 @@ Future<bool?> showBookingTermsSheet(
         textDirection: TextDirection.rtl,
         child: BookingTermsBottomSheet(
           departureTime: departureTime,
+          terms: terms,
         ),
       );
     },
@@ -29,9 +32,11 @@ class BookingTermsBottomSheet extends StatefulWidget {
   const BookingTermsBottomSheet({
     super.key,
     required this.departureTime,
+    this.terms = const BookingTermsModel(),
   });
 
   final String departureTime;
+  final BookingTermsModel terms;
 
   @override
   State<BookingTermsBottomSheet> createState() =>
@@ -47,14 +52,18 @@ class _BookingTermsBottomSheetState extends State<BookingTermsBottomSheet> {
         widget.departureTime.isEmpty ? '07:05' : widget.departureTime;
     final arriveTime = TicketDetailsModel.computeTimeOffset(
       depTime,
-      -60,
+      -widget.terms.arriveAtStationMinutesBefore,
       fallback: '06:05',
     );
     final deadlineTime = TicketDetailsModel.computeTimeOffset(
       depTime,
-      -30,
+      -widget.terms.activationCutoffMinutesBefore,
       fallback: '06:35',
     );
+    final finePercent = widget.terms.finePercentOfTicket;
+    final fineLabel = finePercent == 12.5
+        ? 'ثمن التذكرة (1/8 · 12.5%)'
+        : '${finePercent.toStringAsFixed(finePercent % 1 == 0 ? 0 : 1)}% من قيمة التذكرة';
 
     return Material(
       color: AppColors.card,
@@ -160,12 +169,35 @@ class _BookingTermsBottomSheetState extends State<BookingTermsBottomSheet> {
                   color: AppColors.errorBg,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Text(
-                  AppStrings.activationFineNote,
-                  style: AppTextStyle.smallSemiBold.copyWith(
-                    color: AppColors.errorText,
-                    height: 1.5,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'في حالة عدم التفعيل: هتتحسب عليك غرامة بقيمة $fineLabel، وبتتدفع مع تذكرتك الجاية في الشباك.',
+                      style: AppTextStyle.smallSemiBold.copyWith(
+                        color: AppColors.errorText,
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Divider(height: 1, color: Color(0xFFF3C6C6)),
+                    const SizedBox(height: 8),
+                    Text(
+                      'غرامات إلغاء / إرجاع التذاكر:',
+                      style: AppTextStyle.captionBold.copyWith(
+                        color: AppColors.errorText,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '• قبل السفر بـ 48 ساعة: خصم 25% من قيمة التذكرة.\n'
+                      '• قبل السفر بـ 24 ساعة: خصم 50% من قيمة التذكرة.',
+                      style: AppTextStyle.caption.copyWith(
+                        color: AppColors.errorText,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 14),

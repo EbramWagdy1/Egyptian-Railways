@@ -10,7 +10,7 @@ class SeatLegendRow extends StatelessWidget {
     return const Padding(
       padding: EdgeInsets.symmetric(horizontal: 6),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           _LegendItem(
             label: 'متاح',
@@ -27,12 +27,6 @@ class SeatLegendRow extends StatelessWidget {
             label: 'محجوز',
             color: AppColors.line,
             textColor: AppColors.textMuted,
-          ),
-          _LegendItem(
-            label: 'شباك',
-            color: AppColors.sky,
-            borderColor: AppColors.line,
-            textColor: Color(0xFF3E6FA8),
           ),
         ],
       ),

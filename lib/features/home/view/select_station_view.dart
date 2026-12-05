@@ -2,10 +2,13 @@ import 'package:egyptianrailways/core/utils/app_assets.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
+import 'package:egyptianrailways/core/widgets/custom_button.dart';
 import 'package:egyptianrailways/core/widgets/custom_circle_icon_button.dart';
-import 'package:egyptianrailways/features/home/data/home_dummy_data.dart';
 import 'package:egyptianrailways/features/home/model/station_model.dart';
+import 'package:egyptianrailways/features/home/view_model/stations_cubit.dart';
+import 'package:egyptianrailways/features/home/view_model/stations_state.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
@@ -32,8 +35,8 @@ class _SelectStationViewState extends State<SelectStationView> {
     super.dispose();
   }
 
-  List<StationModel> get _filteredStations {
-    return HomeDummyData.popularStations.where((station) {
+  List<StationModel> _filterStations(List<StationModel> source) {
+    return source.where((station) {
       final matchesArea =
           _selectedArea == StationArea.all || station.area == _selectedArea;
       final trimmed = _query.trim();
@@ -47,8 +50,6 @@ class _SelectStationViewState extends State<SelectStationView> {
 
   @override
   Widget build(BuildContext context) {
-    final stations = _filteredStations;
-
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
@@ -141,56 +142,102 @@ class _SelectStationViewState extends State<SelectStationView> {
                         style: AppTextStyle.sectionTitle,
                       ),
                       const SizedBox(height: 10),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.card,
-                          borderRadius: BorderRadius.circular(16),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: AppColors.shadow,
-                              blurRadius: 4,
-                              offset: Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: stations.isEmpty
-                            ? Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 20,
+                      BlocBuilder<StationsCubit, StationsState>(
+                        builder: (context, state) {
+                          if (state is StationsInitial ||
+                              state is StationsLoading) {
+                            return const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 32),
+                              child: Center(
+                                child: CircularProgressIndicator(
+                                  color: AppColors.primary,
                                 ),
-                                child: Text(
-                                  'لا توجد محطات مطابقة',
-                                  textAlign: TextAlign.center,
-                                  style: AppTextStyle.small,
-                                ),
-                              )
-                            : Column(
+                              ),
+                            );
+                          }
+
+                          if (state is StationsError) {
+                            return Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: AppColors.card,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Column(
                                 children: [
-                                  for (int i = 0; i < stations.length; i++) ...[
-                                    _StationRow(
-                                      station: stations[i],
-                                      isSelected:
-                                          widget.selectedStation ==
-                                              stations[i].shortName ||
-                                          widget.selectedStation ==
-                                              stations[i].displayName,
-                                      onTap: () => context.pop(
-                                        stations[i].shortName,
-                                      ),
-                                    ),
-                                    if (i < stations.length - 1)
-                                      const Divider(
-                                        height: 1,
-                                        thickness: 1,
-                                        color: AppColors.line,
-                                      ),
-                                  ],
+                                  Text(
+                                    state.message,
+                                    textAlign: TextAlign.center,
+                                    style: AppTextStyle.body,
+                                  ),
+                                  const SizedBox(height: 12),
+                                  CustomButton(
+                                    text: AppStrings.retryConnection,
+                                    onPressed: () => context
+                                        .read<StationsCubit>()
+                                        .loadStations(),
+                                  ),
                                 ],
                               ),
+                            );
+                          }
+
+                          final loaded = state as StationsLoaded;
+                          final stations = _filterStations(loaded.stations);
+
+                          return Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.card,
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: AppColors.shadow,
+                                  blurRadius: 4,
+                                  offset: Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: stations.isEmpty
+                                ? Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 20,
+                                    ),
+                                    child: Text(
+                                      'لا توجد محطات مطابقة',
+                                      textAlign: TextAlign.center,
+                                      style: AppTextStyle.small,
+                                    ),
+                                  )
+                                : Column(
+                                    children: [
+                                      for (int i = 0;
+                                          i < stations.length;
+                                          i++) ...[
+                                        _StationRow(
+                                          station: stations[i],
+                                          isSelected: widget.selectedStation ==
+                                                  stations[i].shortName ||
+                                              widget.selectedStation ==
+                                                  stations[i].displayName,
+                                          onTap: () => context.pop(
+                                            stations[i].shortName,
+                                          ),
+                                        ),
+                                        if (i < stations.length - 1)
+                                          const Divider(
+                                            height: 1,
+                                            thickness: 1,
+                                            color: AppColors.line,
+                                          ),
+                                      ],
+                                    ],
+                                  ),
+                          );
+                        },
                       ),
                     ],
                   ),
