@@ -16,6 +16,8 @@ import 'package:egyptianrailways/features/results/view_model/results_cubit.dart'
 import 'package:egyptianrailways/features/seat_selection/data/seat_selection_repository.dart';
 import 'package:egyptianrailways/features/seat_selection/view_model/seat_selection_cubit.dart';
 import 'package:egyptianrailways/features/splash/data/splash_repository.dart';
+import 'package:egyptianrailways/features/stations/data/stations_repository.dart';
+import 'package:egyptianrailways/features/stations/view_model/stations_directory_cubit.dart';
 import 'package:get_it/get_it.dart';
 
 final getIt = GetIt.instance;
@@ -84,5 +86,13 @@ void setupServiceLocator() {
   );
   getIt.registerFactory<ComplaintsCubit>(
     () => ComplaintsCubit(repository: getIt<AccountRepository>()),
+  );
+  getIt.registerLazySingleton<StationsDirectoryRepository>(
+    () => StationsDirectoryRepository(apiClient: getIt<ApiClient>()),
+  );
+  getIt.registerFactory<StationsDirectoryCubit>(
+    () => StationsDirectoryCubit(
+      repository: getIt<StationsDirectoryRepository>(),
+    ),
   );
 }

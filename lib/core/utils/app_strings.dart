@@ -369,4 +369,14 @@ class AppStrings {
   static const String complaintStatusInProgress = 'جاري المعالجة';
   static const String complaintStatusResolved = 'تم الحل';
   static const String complaintStatusRejected = 'مرفوضة';
+
+  static const String stationDeparturesTitle = 'مواعيد القطارات';
+  static const String nextDeparturesTab = 'الأقرب الآن';
+  static const String todayDeparturesTab = 'اليوم';
+  static const String tomorrowDeparturesTab = 'غدًا';
+  static const String pickDateTab = 'تاريخ آخر';
+  static const String noDeparturesFound = 'لا توجد رحلات مجدولة في هذا الوقت';
+  static const String serviceAvailable = 'خدمة متاحة';
+  static const String nearestTrainTomorrow = 'أقرب قطر (غدًا)';
+  static String destinationTo(String destination) => 'إلى $destination';
 }
