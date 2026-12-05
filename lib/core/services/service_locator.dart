@@ -2,6 +2,9 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:egyptianrailways/core/database/cache/cache_helper.dart';
 import 'package:egyptianrailways/core/database/secure_storage/token_storage.dart';
 import 'package:egyptianrailways/core/network/api_client.dart';
+import 'package:egyptianrailways/features/account/data/account_repository.dart';
+import 'package:egyptianrailways/features/account/view_model/account_cubit.dart';
+import 'package:egyptianrailways/features/account/view_model/complaints_cubit.dart';
 import 'package:egyptianrailways/features/auth/data/auth_repository.dart';
 import 'package:egyptianrailways/features/auth/view_model/auth_cubit.dart';
 import 'package:egyptianrailways/features/booking/data/saved_passengers_store.dart';
@@ -70,4 +73,16 @@ void setupServiceLocator() {
     () => SeatSelectionCubit(getIt<SeatSelectionRepository>()),
   );
   getIt.registerSingleton<SavedPassengersStore>(SavedPassengersStore());
+  getIt.registerLazySingleton<AccountRepository>(
+    () => AccountRepository(apiClient: getIt<ApiClient>()),
+  );
+  getIt.registerFactory<AccountCubit>(
+    () => AccountCubit(
+      repository: getIt<AccountRepository>(),
+      passengersStore: getIt<SavedPassengersStore>(),
+    ),
+  );
+  getIt.registerFactory<ComplaintsCubit>(
+    () => ComplaintsCubit(repository: getIt<AccountRepository>()),
+  );
 }

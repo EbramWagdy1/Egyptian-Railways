@@ -1,3 +1,4 @@
+import 'package:egyptianrailways/core/routing/app_routes.dart';
 import 'package:egyptianrailways/core/utils/app_assets.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
@@ -19,7 +20,6 @@ class _SettingsViewState extends State<SettingsView> {
   late String _language;
   late String _theme;
   late String _fontSize;
-  late bool _biometricEnabled;
   late bool _delayAlertsEnabled;
   late bool _preTripReminderEnabled;
   late bool _stationNewsEnabled;
@@ -31,7 +31,6 @@ class _SettingsViewState extends State<SettingsView> {
     _language = defaults.language;
     _theme = defaults.theme;
     _fontSize = defaults.fontSize;
-    _biometricEnabled = defaults.biometricEnabled;
     _delayAlertsEnabled = defaults.delayAlertsEnabled;
     _preTripReminderEnabled = defaults.preTripReminderEnabled;
     _stationNewsEnabled = defaults.stationNewsEnabled;
@@ -197,20 +196,9 @@ class _SettingsViewState extends State<SettingsView> {
                         sectionTitle: AppStrings.security,
                         items: [
                           SettingsRowItem(
-                            title: AppStrings.loginWithBiometric,
-                            toggleValue: _biometricEnabled,
-                            onToggleChanged: (v) =>
-                                setState(() => _biometricEnabled = v),
-                          ),
-                          SettingsRowItem(
-                            title: AppStrings.changePin,
-                            showChevron: true,
-                            onTap: () {},
-                          ),
-                          SettingsRowItem(
                             title: AppStrings.changePassword,
                             showChevron: true,
-                            onTap: () {},
+                            onTap: () => context.push(AppRoutes.forgotPassword),
                           ),
                         ],
                       ),

@@ -68,4 +68,8 @@ class ApiEndpoint {
   static const String notifications = "notifications";
   static String postNotificationsByIdRead(String id) => "notifications/${id}/read";
   static const String postNotificationsReadAll = "notifications/read-all";
+
+  // Support
+  static const String getSupportComplaints = "support/complaints";
+  static const String postSupportComplaints = "support/complaints";
 }

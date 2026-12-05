@@ -7,7 +7,6 @@ class AccountMenuCard extends StatelessWidget {
   const AccountMenuCard({
     super.key,
     required this.savedPassengersCount,
-    required this.biometricEnabled,
     required this.language,
     required this.fontSize,
     this.onSavedPassengersTap,
@@ -17,7 +16,6 @@ class AccountMenuCard extends StatelessWidget {
   });
 
   final int savedPassengersCount;
-  final bool biometricEnabled;
   final String language;
   final String fontSize;
   final VoidCallback? onSavedPassengersTap;
@@ -46,12 +44,6 @@ class AccountMenuCard extends StatelessWidget {
             title: AppStrings.savedPassengers,
             trailingText: '$savedPassengersCount ‹',
             onTap: onSavedPassengersTap,
-          ),
-          _MenuRow(
-            title: AppStrings.loginWithBiometric,
-            trailingText:
-                biometricEnabled ? AppStrings.enabled : AppStrings.disabled,
-            onTap: onSettingsTap,
           ),
           _MenuRow(
             title: AppStrings.language,

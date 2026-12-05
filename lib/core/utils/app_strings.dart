@@ -341,4 +341,32 @@ class AppStrings {
       'انتهت مهلة الاتصال، تأكد من الإنترنت وحاول تاني';
   static const String noConnectionError =
       'تعذر الاتصال بالسيرفر، تأكد من الإنترنت';
+  static const String confirmPasswordBilingual =
+      'تأكيد كلمة السر · Confirm password';
+  static const String selectCountryCode = 'اختار كود الدولة · Country code';
+  static const String egyptianMobileHint = '10xxxxxxxx';
+  static const String foreignMobileHint = '7xxxxxxxxx';
+  static const String editProfile = 'تعديل البيانات';
+  static const String saveChanges = 'حفظ التعديلات';
+  static const String profileUpdatedSuccess = 'تم تحديث بيانات الحساب بنجاح';
+
+  static const String complaintsSubtitle =
+      'شاركنا اقتراحك أو شكواك وسنتابع معك في أقرب وقت';
+  static const String complaintTypeLabel = 'النوع';
+  static const String complaintMessageLabel = 'التفاصيل';
+  static const String complaintMessageHint =
+      'اكتب تفاصيل الاقتراح أو الشكوى هنا...';
+  static const String complaintMessageMinError = 'يرجى كتابة حرفين على الأقل';
+  static const String sendComplaint = 'إرسال';
+  static const String complaintSubmittedSuccess =
+      'تم إرسال رسالتك بنجاح، شكرًا لتواصلك معنا';
+  static const String previousComplaintsTitle = 'الشكاوى والاقتراحات السابقة';
+  static const String noComplaintsYet = 'لم ترسل أي اقتراحات أو شكاوى بعد';
+  static const String supportResponseLabel = 'رد خدمة العملاء';
+  static const String complaintTypeSuggestion = 'اقتراح';
+  static const String complaintTypeComplaint = 'شكوى';
+  static const String complaintStatusOpen = 'قيد المراجعة';
+  static const String complaintStatusInProgress = 'جاري المعالجة';
+  static const String complaintStatusResolved = 'تم الحل';
+  static const String complaintStatusRejected = 'مرفوضة';
 }

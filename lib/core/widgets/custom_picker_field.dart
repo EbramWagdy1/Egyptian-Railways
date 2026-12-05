@@ -32,18 +32,22 @@ class CustomPickerField extends StatelessWidget {
             border: Border.all(color: AppColors.line),
           ),
           child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                value,
-                style: isPlaceholder
-                    ? AppTextStyle.hint
-                    : AppTextStyle.bodySemiBold,
+              Expanded(
+                child: Text(
+                  value,
+                  overflow: TextOverflow.ellipsis,
+                  style: isPlaceholder
+                      ? AppTextStyle.hint
+                      : AppTextStyle.bodySemiBold,
+                ),
               ),
-              const SizedBox(width: 4),
-              const Icon(
+              const SizedBox(width: 8),
+              Icon(
                 Icons.chevron_left_rounded,
-                size: 18,
-                color: AppColors.ink,
+                size: 20,
+                color: isPlaceholder ? AppColors.textMuted : AppColors.ink,
               ),
             ],
           ),

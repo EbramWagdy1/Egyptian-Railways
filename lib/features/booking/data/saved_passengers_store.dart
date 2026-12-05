@@ -22,6 +22,7 @@ class SavedPassengersStore extends ValueNotifier<List<PassengerModel>> {
     } else if (current.first.fullName ==
         BookingDummyData.defaultPassenger.fullName) {
       current[0] = PassengerModel(
+        id: current[0].id,
         fullName: trimmed,
         nationalId: current[0].nationalId,
         ticketType: current[0].ticketType,
@@ -31,12 +32,18 @@ class SavedPassengersStore extends ValueNotifier<List<PassengerModel>> {
     value = List.unmodifiable(current);
   }
 
+  void setPassengers(List<PassengerModel> passengers) {
+    if (passengers.isEmpty) return;
+    value = List.unmodifiable(passengers);
+  }
+
   void addPassenger(PassengerModel passenger) {
     final current = List<PassengerModel>.from(value);
     final existingIndex = current.indexWhere(
       (item) =>
-          item.fullName == passenger.fullName &&
-          item.nationalId == passenger.nationalId,
+          (item.id != null && item.id == passenger.id) ||
+          (item.fullName == passenger.fullName &&
+              item.nationalId == passenger.nationalId),
     );
     if (existingIndex >= 0) {
       current[existingIndex] = passenger;

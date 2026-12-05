@@ -15,13 +15,19 @@ final class AuthLoginSuccess extends AuthState {
 }
 
 final class AuthRegisterSuccess extends AuthState {
-  const AuthRegisterSuccess({required this.email});
+  const AuthRegisterSuccess({
+    required this.email,
+    required this.password,
+  });
 
   final String email;
+  final String password;
 }
 
 final class AuthConfirmEmailSuccess extends AuthState {
-  const AuthConfirmEmailSuccess();
+  const AuthConfirmEmailSuccess({this.autoLoggedIn = false});
+
+  final bool autoLoggedIn;
 }
 
 final class AuthResendCodeSuccess extends AuthState {

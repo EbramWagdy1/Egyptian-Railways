@@ -2,6 +2,7 @@ import 'package:egyptianrailways/core/routing/app_routes.dart';
 import 'package:egyptianrailways/core/services/service_locator.dart';
 import 'package:egyptianrailways/core/widgets/main_shell_view.dart';
 import 'package:egyptianrailways/features/account/view/account_view.dart';
+import 'package:egyptianrailways/features/account/view/complaints_view.dart';
 import 'package:egyptianrailways/features/account/view/settings_view.dart';
 import 'package:egyptianrailways/features/auth/model/auth_models.dart';
 import 'package:egyptianrailways/features/auth/view/forgot_password_view.dart';
@@ -163,6 +164,10 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.settings,
         builder: (context, state) => const SettingsView(),
+      ),
+      GoRoute(
+        path: AppRoutes.complaints,
+        builder: (context, state) => const ComplaintsView(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

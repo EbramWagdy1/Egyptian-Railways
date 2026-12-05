@@ -2,16 +2,41 @@ import 'package:egyptianrailways/core/utils/app_strings.dart';
 
 class PassengerModel {
   const PassengerModel({
+    this.id,
     required this.fullName,
     required this.nationalId,
     required this.ticketType,
     required this.relationship,
   });
 
+  final String? id;
   final String fullName;
   final String nationalId;
   final String ticketType;
   final String relationship;
+
+  factory PassengerModel.fromJson(Map<String, dynamic> json) {
+    return PassengerModel(
+      id: json['id']?.toString(),
+      fullName: json['fullName']?.toString() ?? '',
+      nationalId: json['nationalId']?.toString() ??
+          json['passportNumber']?.toString() ??
+          '',
+      ticketType: json['passengerType']?.toString() ?? 'عادي',
+      relationship: json['relationship']?.toString() ?? 'أسرة / صديق',
+    );
+  }
+
+  Map<String, dynamic> toApiJson() {
+    return {
+      'fullName': fullName,
+      'passengerType': ticketType,
+      'nationalId': nationalId.isEmpty ? null : nationalId,
+      'passportNumber': null,
+      'nationality': 'مصر',
+      'relationship': relationship,
+    };
+  }
 }
 
 class TicketDetailsModel {
