@@ -1,3 +1,5 @@
+import 'package:egyptianrailways/features/booking/model/booking_models.dart';
+
 enum TrainStatus {
   onTime,
   delayed,
@@ -22,6 +24,8 @@ class ResultsArgs {
     required this.departureDate,
     this.returnDate,
     this.isRoundTrip = false,
+    this.isReturnLeg = false,
+    this.outboundTicket,
     this.fromStationId,
     this.toStationId,
   });
@@ -31,6 +35,8 @@ class ResultsArgs {
   final DateTime departureDate;
   final DateTime? returnDate;
   final bool isRoundTrip;
+  final bool isReturnLeg;
+  final TicketDetailsModel? outboundTicket;
   final String? fromStationId;
   final String? toStationId;
 }

@@ -8,7 +8,6 @@ import 'package:egyptianrailways/core/widgets/custom_picker_field.dart';
 import 'package:egyptianrailways/core/widgets/custom_text_field.dart';
 import 'package:egyptianrailways/features/booking/data/booking_dummy_data.dart';
 import 'package:egyptianrailways/features/booking/model/booking_models.dart';
-import 'package:egyptianrailways/features/booking/view/widgets/scan_id_camera_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -175,22 +174,6 @@ class _AddPassengerViewState extends State<AddPassengerView> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        ScanIdCameraButton(
-                          onTap: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(AppStrings.cameraScanSoon),
-                              ),
-                            );
-                          },
-                        ),
-                        const SizedBox(height: 14),
-                        const Text(
-                          AppStrings.orEnterManually,
-                          textAlign: TextAlign.center,
-                          style: AppTextStyle.caption,
-                        ),
-                        const SizedBox(height: 14),
                         CustomTextField(
                           label: AppStrings.fullName,
                           hintText: AppStrings.passengerNameHint,

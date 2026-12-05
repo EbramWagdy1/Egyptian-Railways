@@ -3,7 +3,6 @@ import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
 import 'package:egyptianrailways/core/widgets/custom_button.dart';
-import 'package:egyptianrailways/features/booking/data/booking_dummy_data.dart';
 import 'package:egyptianrailways/features/home/model/home_trip_model.dart';
 import 'package:egyptianrailways/features/home/view/widgets/booking_search_card.dart';
 import 'package:egyptianrailways/features/home/view/widgets/frequent_routes_card.dart';
@@ -16,6 +15,7 @@ import 'package:egyptianrailways/features/results/model/train_result_model.dart'
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
@@ -25,11 +25,18 @@ class HomeView extends StatefulWidget {
 }
 
 class _HomeViewState extends State<HomeView> {
+  final PageController _tripsPageController = PageController();
   String _fromStation = 'أسيوط';
   String _toStation = 'القاهرة';
   bool _isRoundTrip = false;
   DateTime? _departureDate;
   DateTime? _returnDate;
+
+  @override
+  void dispose() {
+    _tripsPageController.dispose();
+    super.dispose();
+  }
 
   static const List<String> _arabicMonths = [
     'يناير',
@@ -244,9 +251,42 @@ class _HomeViewState extends State<HomeView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (loaded.bookedTrip != null) ...[
+            if (loaded.upcomingTrips.length > 1) ...[
+              SizedBox(
+                height: 168,
+                child: PageView.builder(
+                  controller: _tripsPageController,
+                  itemCount: loaded.upcomingTrips.length,
+                  itemBuilder: (context, index) => Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: NextTripTicketCard(
+                      trip: loaded.upcomingTrips[index],
+                      onTap: () => context.go(AppRoutes.trips),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Center(
+                child: SmoothPageIndicator(
+                  controller: _tripsPageController,
+                  count: loaded.upcomingTrips.length,
+                  effect: const ExpandingDotsEffect(
+                    dotHeight: 6,
+                    dotWidth: 6,
+                    expansionFactor: 3,
+                    activeDotColor: AppColors.primary,
+                    dotColor: AppColors.line,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+            ] else if (loaded.bookedTrip != null ||
+                loaded.upcomingTrips.isNotEmpty) ...[
               NextTripTicketCard(
-                trip: loaded.bookedTrip!,
+                trip: loaded.upcomingTrips.isNotEmpty
+                    ? loaded.upcomingTrips.first
+                    : loaded.bookedTrip!,
                 onTap: () => context.go(AppRoutes.trips),
               ),
               const SizedBox(height: 20),
@@ -276,16 +316,13 @@ class _HomeViewState extends State<HomeView> {
                   context.read<HomeCubit>().triggerQuickBook(),
               onTrackTrainTap: () => context.go(AppRoutes.track),
               onStationsTap: () => context.push(AppRoutes.stations),
-              onMyTicketsTap: () => context.push(
-                AppRoutes.ticket,
-                extra: BookingDummyData.sampleTicket,
-              ),
+              onMyTicketsTap: () => context.go(AppRoutes.trips),
             ),
             if (loaded.frequentRoutes.isNotEmpty) ...[
               const SizedBox(height: 20),
               FrequentRoutesCard(
                 routes: loaded.frequentRoutes,
-                onViewAllTap: () {},
+                onViewAllTap: () => context.go(AppRoutes.trips),
                 onRouteTap: (route) {
                   setState(() {
                     _fromStation = route.fromStation;

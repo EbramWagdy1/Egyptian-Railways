@@ -14,6 +14,13 @@ class CancelledTicketStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lowerStatus = ticket.rawStatus.trim().toLowerCase();
+    final isAutoCancelled = lowerStatus.contains('autocancel') ||
+        lowerStatus.contains('expired') ||
+        (ticket.fineAmount != null && ticket.fineAmount! > 0);
+    final badgeLabel =
+        isAutoCancelled ? AppStrings.autoCancelled : AppStrings.tripsCancelled;
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -47,7 +54,7 @@ class CancelledTicketStatusCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(99),
                 ),
                 child: Text(
-                  AppStrings.autoCancelled,
+                  badgeLabel,
                   style: AppTextStyle.badge.copyWith(
                     color: AppColors.errorText,
                   ),

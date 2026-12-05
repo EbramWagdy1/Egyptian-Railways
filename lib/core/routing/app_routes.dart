@@ -23,4 +23,6 @@ class AppRoutes {
   static const String cancelTicket = '/cancel-ticket';
   static const String ticketCancelled = '/ticket-cancelled';
   static const String settings = '/settings';
+  static const String complaints = '/complaints';
+  static const String savedTickets = '/saved-tickets';
 }

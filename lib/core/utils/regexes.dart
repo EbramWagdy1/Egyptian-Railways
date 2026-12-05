@@ -11,6 +11,10 @@ class AppRegex {
     return RegExp(r'^(010|011|012|015)[0-9]{8}$').hasMatch(phoneNumber);
   }
 
+  static bool isEgyptianLocalMobileValid(String phone) {
+    return RegExp(r'^0?(10|11|12|15)[0-9]{8}$').hasMatch(phone);
+  }
+
   static bool hasLowerCase(String password) {
     return RegExp('^(?=.*[a-z])').hasMatch(password);
   }

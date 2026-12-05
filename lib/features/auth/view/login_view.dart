@@ -177,22 +177,6 @@ class _LoginViewBodyState extends State<_LoginViewBody> {
                               isLoading: isLoading,
                               onPressed: () => _submitLogin(context),
                             ),
-                            const SizedBox(height: 14),
-                            const Text(
-                              AppStrings.or,
-                              textAlign: TextAlign.center,
-                              style: AppTextStyle.small,
-                            ),
-                            const SizedBox(height: 14),
-                            CustomButton(
-                              text: AppStrings.loginWithBiometric,
-                              height: 50,
-                              backgroundColor: AppColors.sky,
-                              textColor: AppColors.ink,
-                              onPressed: isLoading
-                                  ? null
-                                  : () => context.go(AppRoutes.home),
-                            ),
                           ],
                         ),
                       ),

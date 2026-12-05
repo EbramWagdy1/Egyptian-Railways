@@ -5,6 +5,7 @@ import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
 import 'package:egyptianrailways/core/utils/regexes.dart';
 import 'package:egyptianrailways/core/widgets/custom_button.dart';
+import 'package:egyptianrailways/core/widgets/custom_phone_field.dart';
 import 'package:egyptianrailways/core/widgets/custom_picker_field.dart';
 import 'package:egyptianrailways/core/widgets/custom_text_field.dart';
 import 'package:egyptianrailways/features/auth/data/auth_dummy_data.dart';
@@ -42,9 +43,12 @@ class _SignupViewBodyState extends State<_SignupViewBody> {
 
   SignupAccountType _accountType = SignupAccountType.egyptian;
   bool _obscurePassword = true;
+  bool _obscureConfirmPassword = true;
   bool _obscureForeignerPassword = true;
+  bool _obscureForeignerConfirmPassword = true;
   bool _agreedTerms = true;
-  String? _selectedNationality;
+  CountryCodeOption? _selectedNationalityCountry;
+  CountryCodeOption _selectedPhoneCountry = AuthDummyData.countries.first;
   bool _showNationalityError = false;
 
   // Egyptian controllers
@@ -53,6 +57,7 @@ class _SignupViewBodyState extends State<_SignupViewBody> {
   final _emailController = TextEditingController();
   final _mobileController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
 
   // Foreigner controllers
   final _passportNameController = TextEditingController();
@@ -60,6 +65,7 @@ class _SignupViewBodyState extends State<_SignupViewBody> {
   final _foreignerEmailController = TextEditingController();
   final _foreignerMobileController = TextEditingController();
   final _foreignerPasswordController = TextEditingController();
+  final _foreignerConfirmPasswordController = TextEditingController();
 
   @override
   void dispose() {
@@ -68,18 +74,32 @@ class _SignupViewBodyState extends State<_SignupViewBody> {
     _emailController.dispose();
     _mobileController.dispose();
     _passwordController.dispose();
+    _confirmPasswordController.dispose();
     _passportNameController.dispose();
     _passportNumberController.dispose();
     _foreignerEmailController.dispose();
     _foreignerMobileController.dispose();
     _foreignerPasswordController.dispose();
+    _foreignerConfirmPasswordController.dispose();
     super.dispose();
   }
 
   bool get _isEgyptian => _accountType == SignupAccountType.egyptian;
 
-  Future<void> _pickNationality() async {
-    final chosen = await showModalBottomSheet<String>(
+  String _normalizePhoneNumber(String dialCode, String localInput) {
+    final trimmed = localInput.trim();
+    final withoutLeadingZero =
+        trimmed.startsWith('0') ? trimmed.substring(1) : trimmed;
+    return '$dialCode$withoutLeadingZero';
+  }
+
+  Future<CountryCodeOption?> _showCountryPickerSheet({
+    required String title,
+    required List<CountryCodeOption> options,
+    required CountryCodeOption? selected,
+    required bool showDialCode,
+  }) {
+    return showModalBottomSheet<CountryCodeOption>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -109,10 +129,7 @@ class _SignupViewBodyState extends State<_SignupViewBody> {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    const Text(
-                      AppStrings.nationality,
-                      style: AppTextStyle.h4,
-                    ),
+                    Text(title, style: AppTextStyle.h4),
                     const SizedBox(height: 10),
                     ConstrainedBox(
                       constraints: BoxConstraints(
@@ -121,26 +138,49 @@ class _SignupViewBodyState extends State<_SignupViewBody> {
                       ),
                       child: ListView.builder(
                         shrinkWrap: true,
-                        itemCount: AuthDummyData.nationalities.length,
+                        itemCount: options.length,
                         itemBuilder: (_, index) {
-                          final option = AuthDummyData.nationalities[index];
-                          final isSelected = option == _selectedNationality;
+                          final option = options[index];
+                          final isSelected =
+                              selected?.nameEnglish == option.nameEnglish;
                           return ListTile(
                             contentPadding: EdgeInsets.zero,
+                            leading: Text(
+                              option.flag,
+                              style: const TextStyle(fontSize: 22),
+                            ),
                             title: Text(
-                              option,
+                              option.displayNationality,
                               style: isSelected
                                   ? AppTextStyle.bodyBold.copyWith(
                                       color: AppColors.primary,
                                     )
                                   : AppTextStyle.body,
                             ),
-                            trailing: isSelected
-                                ? const Icon(
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (showDialCode)
+                                  Directionality(
+                                    textDirection: TextDirection.ltr,
+                                    child: Text(
+                                      option.dialCode,
+                                      style: AppTextStyle.captionBold.copyWith(
+                                        color: isSelected
+                                            ? AppColors.primary
+                                            : AppColors.textMuted,
+                                      ),
+                                    ),
+                                  ),
+                                if (isSelected) ...[
+                                  const SizedBox(width: 8),
+                                  const Icon(
                                     Icons.check_rounded,
                                     color: AppColors.primary,
-                                  )
-                                : null,
+                                  ),
+                                ],
+                              ],
+                            ),
                             onTap: () => Navigator.of(sheetContext).pop(option),
                           );
                         },
@@ -154,18 +194,43 @@ class _SignupViewBodyState extends State<_SignupViewBody> {
         );
       },
     );
+  }
 
+  Future<void> _pickNationality() async {
+    final options =
+        AuthDummyData.countries.where((c) => c.dialCode != '+20').toList();
+    final chosen = await _showCountryPickerSheet(
+      title: AppStrings.nationality,
+      options: options,
+      selected: _selectedNationalityCountry,
+      showDialCode: false,
+    );
     if (chosen != null && mounted) {
       setState(() {
-        _selectedNationality = chosen;
+        _selectedNationalityCountry = chosen;
+        _selectedPhoneCountry = chosen;
         _showNationalityError = false;
+      });
+    }
+  }
+
+  Future<void> _pickPhoneCountry() async {
+    final chosen = await _showCountryPickerSheet(
+      title: AppStrings.selectCountryCode,
+      options: AuthDummyData.countries,
+      selected: _selectedPhoneCountry,
+      showDialCode: true,
+    );
+    if (chosen != null && mounted) {
+      setState(() {
+        _selectedPhoneCountry = chosen;
       });
     }
   }
 
   void _submitSignup(BuildContext context) {
     final isFormValid = _formKey.currentState?.validate() ?? false;
-    if (!_isEgyptian && _selectedNationality == null) {
+    if (!_isEgyptian && _selectedNationalityCountry == null) {
       setState(() {
         _showNationalityError = true;
       });
@@ -178,26 +243,30 @@ class _SignupViewBodyState extends State<_SignupViewBody> {
       request = RegisterRequestModel(
         fullName: _nameController.text.trim(),
         email: _emailController.text.trim(),
-        phoneNumber: _mobileController.text.trim(),
+        phoneNumber: _normalizePhoneNumber(
+          AuthDummyData.egyptCountry.dialCode,
+          _mobileController.text,
+        ),
         password: _passwordController.text,
         isForeigner: false,
-        nationalityArabic: 'مصر',
-        nationalityEnglish: 'Egypt',
+        nationalityArabic: AuthDummyData.egyptCountry.nameArabic,
+        nationalityEnglish: AuthDummyData.egyptCountry.nameEnglish,
         nationalIdNumber: _nationalIdController.text.trim(),
         passportNumber: null,
       );
     } else {
-      final parts = _selectedNationality!.split('·');
-      final ar = parts.first.trim();
-      final en = parts.length > 1 ? parts.last.trim() : ar;
+      final nationality = _selectedNationalityCountry!;
       request = RegisterRequestModel(
         fullName: _passportNameController.text.trim(),
         email: _foreignerEmailController.text.trim(),
-        phoneNumber: _foreignerMobileController.text.trim(),
+        phoneNumber: _normalizePhoneNumber(
+          _selectedPhoneCountry.dialCode,
+          _foreignerMobileController.text,
+        ),
         password: _foreignerPasswordController.text,
         isForeigner: true,
-        nationalityArabic: ar,
-        nationalityEnglish: en,
+        nationalityArabic: nationality.nameArabic,
+        nationalityEnglish: nationality.nameEnglish,
         nationalIdNumber: null,
         passportNumber: _passportNumberController.text.trim(),
       );
@@ -213,7 +282,10 @@ class _SignupViewBodyState extends State<_SignupViewBody> {
         if (state is AuthRegisterSuccess) {
           context.push(
             AppRoutes.otpVerification,
-            extra: OtpVerificationArgs(email: state.email),
+            extra: OtpVerificationArgs(
+              email: state.email,
+              password: state.password,
+            ),
           );
         } else if (state is AuthError) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -420,20 +492,16 @@ class _SignupViewBodyState extends State<_SignupViewBody> {
         },
       ),
       const SizedBox(height: 12),
-      CustomTextField(
+      CustomPhoneField(
         label: AppStrings.mobile,
-        hintText: AppStrings.mobileHint,
         controller: _mobileController,
-        keyboardType: TextInputType.phone,
+        flag: AuthDummyData.egyptCountry.flag,
+        dialCode: AuthDummyData.egyptCountry.dialCode,
+        hintText: AppStrings.egyptianMobileHint,
         maxLength: 11,
-        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        prefixIcon: const Icon(
-          Icons.smartphone_rounded,
-          size: 20,
-          color: AppColors.textMuted,
-        ),
         validator: (value) {
-          if (value == null || !AppRegex.isPhoneNumberValid(value.trim())) {
+          if (value == null ||
+              !AppRegex.isEgyptianLocalMobileValid(value.trim())) {
             return AppStrings.invalidMobile;
           }
           return null;
@@ -473,6 +541,38 @@ class _SignupViewBodyState extends State<_SignupViewBody> {
           return null;
         },
       ),
+      const SizedBox(height: 12),
+      CustomTextField(
+        label: AppStrings.confirmPassword,
+        hintText: AppStrings.passwordDotsHint,
+        controller: _confirmPasswordController,
+        obscureText: _obscureConfirmPassword,
+        prefixIcon: const Icon(
+          Icons.lock_outline_rounded,
+          size: 20,
+          color: AppColors.textMuted,
+        ),
+        suffixIcon: IconButton(
+          onPressed: () {
+            setState(() {
+              _obscureConfirmPassword = !_obscureConfirmPassword;
+            });
+          },
+          icon: Icon(
+            _obscureConfirmPassword
+                ? Icons.visibility_outlined
+                : Icons.visibility_off_outlined,
+            size: 20,
+            color: AppColors.textMuted,
+          ),
+        ),
+        validator: (value) {
+          if (value == null || value != _passwordController.text) {
+            return AppStrings.passwordsDoNotMatch;
+          }
+          return null;
+        },
+      ),
     ];
   }
 
@@ -497,8 +597,10 @@ class _SignupViewBodyState extends State<_SignupViewBody> {
       const SizedBox(height: 12),
       CustomPickerField(
         label: AppStrings.nationality,
-        value: _selectedNationality ?? AppStrings.selectNationality,
-        isPlaceholder: _selectedNationality == null,
+        value: _selectedNationalityCountry != null
+            ? '${_selectedNationalityCountry!.flag}  ${_selectedNationalityCountry!.displayNationality}'
+            : AppStrings.selectNationality,
+        isPlaceholder: _selectedNationalityCountry == null,
         onTap: _pickNationality,
       ),
       if (_showNationalityError) ...[
@@ -544,18 +646,16 @@ class _SignupViewBodyState extends State<_SignupViewBody> {
         },
       ),
       const SizedBox(height: 12),
-      CustomTextField(
+      CustomPhoneField(
         label: AppStrings.mobileBilingual,
-        hintText: AppStrings.mobileForeignHint,
         controller: _foreignerMobileController,
-        keyboardType: TextInputType.phone,
-        prefixIcon: const Icon(
-          Icons.smartphone_rounded,
-          size: 20,
-          color: AppColors.textMuted,
-        ),
+        flag: _selectedPhoneCountry.flag,
+        dialCode: _selectedPhoneCountry.dialCode,
+        hintText: AppStrings.foreignMobileHint,
+        maxLength: 15,
+        onCountryTap: _pickPhoneCountry,
         validator: (value) {
-          if (value == null || value.trim().length < 7) {
+          if (value == null || value.trim().length < 6) {
             return AppStrings.enterRequiredField;
           }
           return null;
@@ -591,6 +691,39 @@ class _SignupViewBodyState extends State<_SignupViewBody> {
               !AppRegex.hasMinLength(value) ||
               !AppRegex.hasNumber(value)) {
             return AppStrings.invalidPassword;
+          }
+          return null;
+        },
+      ),
+      const SizedBox(height: 12),
+      CustomTextField(
+        label: AppStrings.confirmPasswordBilingual,
+        hintText: AppStrings.passwordDotsHint,
+        controller: _foreignerConfirmPasswordController,
+        obscureText: _obscureForeignerConfirmPassword,
+        prefixIcon: const Icon(
+          Icons.lock_outline_rounded,
+          size: 20,
+          color: AppColors.textMuted,
+        ),
+        suffixIcon: IconButton(
+          onPressed: () {
+            setState(() {
+              _obscureForeignerConfirmPassword =
+                  !_obscureForeignerConfirmPassword;
+            });
+          },
+          icon: Icon(
+            _obscureForeignerConfirmPassword
+                ? Icons.visibility_outlined
+                : Icons.visibility_off_outlined,
+            size: 20,
+            color: AppColors.textMuted,
+          ),
+        ),
+        validator: (value) {
+          if (value == null || value != _foreignerPasswordController.text) {
+            return AppStrings.passwordsDoNotMatch;
           }
           return null;
         },

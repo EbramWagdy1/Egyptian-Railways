@@ -9,9 +9,11 @@ class AccountProfileCard extends StatelessWidget {
   const AccountProfileCard({
     super.key,
     required this.user,
+    this.onEditTap,
   });
 
   final AccountUserModel user;
+  final VoidCallback? onEditTap;
 
   @override
   Widget build(BuildContext context) {
@@ -67,9 +69,30 @@ class AccountProfileCard extends StatelessWidget {
                     color: AppColors.textOnDarkMuted,
                   ),
                 ),
+                if (user.phoneNumber.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Text(
+                      user.phoneNumber,
+                      style: AppTextStyle.micro.copyWith(
+                        color: AppColors.textOnDarkMuted,
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
+          if (onEditTap != null)
+            IconButton(
+              onPressed: onEditTap,
+              icon: const Icon(
+                Icons.edit_outlined,
+                size: 18,
+                color: AppColors.textOnDarkMuted,
+              ),
+            ),
         ],
       ),
     );
