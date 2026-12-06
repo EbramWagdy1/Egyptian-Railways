@@ -19,7 +19,8 @@ class PassengerModel {
     return PassengerModel(
       id: json['id']?.toString(),
       fullName: json['fullName']?.toString() ?? '',
-      nationalId: json['nationalId']?.toString() ??
+      nationalId:
+          json['nationalId']?.toString() ??
           json['passportNumber']?.toString() ??
           '',
       ticketType: json['passengerType']?.toString() ?? 'عادي',
@@ -194,22 +195,25 @@ class TicketDetailsModel {
     String? fallbackArrivalTime,
     String? fallbackPlatform,
   }) {
-    final depDt =
-        DateTime.tryParse((json['departure'] ?? '').toString())?.toLocal();
-    final cutoffDt =
-        DateTime.tryParse((json['activationCutoff'] ?? '').toString())
-            ?.toLocal();
+    final depDt = DateTime.tryParse((json['departure'] ?? '').toString())
+        ?.toLocal();
+    final cutoffDt = DateTime.tryParse(
+      (json['activationCutoff'] ?? '').toString(),
+    )?.toLocal();
     final rawTrain = (json['trainNumber'] ?? '').toString();
-    final trainNumber =
-        rawTrain.replaceFirst(RegExp(r'^DEMO-', caseSensitive: false), '').trim();
+    final trainNumber = rawTrain
+        .replaceFirst(RegExp(r'^DEMO-', caseSensitive: false), '')
+        .trim();
     final rawStatus = (json['status'] ?? '').toString();
     final lowerStatus = rawStatus.trim().toLowerCase();
-    final isActivated = lowerStatus == 'activated' ||
+    final isActivated =
+        lowerStatus == 'activated' ||
         lowerStatus == 'checked' ||
         lowerStatus == 'completed';
 
     final depHm = depDt != null ? _formatHm(depDt) : '--:--';
-    final arrHm = (fallbackArrivalTime != null && fallbackArrivalTime.isNotEmpty)
+    final arrHm =
+        (fallbackArrivalTime != null && fallbackArrivalTime.isNotEmpty)
         ? fallbackArrivalTime
         : depHm;
     final cutoffHm = cutoffDt != null
@@ -218,7 +222,8 @@ class TicketDetailsModel {
 
     final dateStr = depDt != null ? _formatArabicDate(depDt) : '';
     final now = DateTime.now();
-    final bookingDateStr = '${now.day} ${_arabicMonths[now.month - 1]} ${now.year}';
+    final bookingDateStr =
+        '${now.day} ${_arabicMonths[now.month - 1]} ${now.year}';
 
     return TicketDetailsModel(
       ticketId: (json['ticketId'] ?? '').toString(),

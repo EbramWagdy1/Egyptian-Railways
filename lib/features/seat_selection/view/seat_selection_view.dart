@@ -39,31 +39,6 @@ class SeatSelectionView extends StatefulWidget {
 }
 
 class _SeatSelectionViewState extends State<SeatSelectionView> {
-  static const List<String> _arabicWeekdays = [
-    'الإثنين',
-    'الثلاثاء',
-    'الأربعاء',
-    'الخميس',
-    'الجمعة',
-    'السبت',
-    'الأحد',
-  ];
-
-  static const List<String> _arabicMonths = [
-    'يناير',
-    'فبراير',
-    'مارس',
-    'أبريل',
-    'مايو',
-    'يونيو',
-    'يوليو',
-    'أغسطس',
-    'سبتمبر',
-    'أكتوبر',
-    'نوفمبر',
-    'ديسمبر',
-  ];
-
   final SavedPassengersStore _passengersStore = getIt<SavedPassengersStore>();
   int? _selectedSeat;
   late PassengerModel _passenger;
@@ -130,12 +105,6 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
         _passenger = created;
       });
     }
-  }
-
-  String _formatDateLabel(DateTime date) {
-    final weekday = _arabicWeekdays[date.weekday - 1];
-    final month = _arabicMonths[date.month - 1];
-    return '$weekday ${date.day} $month';
   }
 
   Future<void> _confirmBooking(SeatSelectionLoaded loaded) async {

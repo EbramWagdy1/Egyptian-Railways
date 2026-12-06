@@ -9,10 +9,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ResultsCubit extends Cubit<ResultsState> {
   ResultsCubit(
-    this._repository, {
-    SeatSelectionRepository? seatSelectionRepository,
-  })  : _seatSelectionRepository = seatSelectionRepository,
-        super(const ResultsInitial());
+    this._repository, [
+    this._seatSelectionRepository,
+  ]) : super(const ResultsInitial());
 
   final ResultsRepository _repository;
   final SeatSelectionRepository? _seatSelectionRepository;
