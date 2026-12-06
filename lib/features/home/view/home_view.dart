@@ -155,9 +155,14 @@ class _HomeViewState extends State<HomeView> {
       extra: ResultsArgs(
         fromStation: from,
         toStation: to,
+        fromStationId:
+            quickBook.fromStation.isNotEmpty ? quickBook.fromStationId : null,
+        toStationId:
+            quickBook.toStation.isNotEmpty ? quickBook.toStationId : null,
         departureDate: quickBook.departureDate ?? _departureDate ?? DateTime.now(),
         returnDate: _returnDate,
         isRoundTrip: quickBook.isRoundTrip,
+        isQuickBook: true,
       ),
     );
   }
@@ -323,7 +328,12 @@ class _HomeViewState extends State<HomeView> {
               FrequentRoutesCard(
                 routes: loaded.frequentRoutes,
                 onViewAllTap: () => context.go(AppRoutes.trips),
-                onRouteTap: (_) => context.go(AppRoutes.trips),
+                onRouteTap: (route) {
+                  setState(() {
+                    _fromStation = route.fromStation;
+                    _toStation = route.toStation;
+                  });
+                },
               ),
             ],
           ],

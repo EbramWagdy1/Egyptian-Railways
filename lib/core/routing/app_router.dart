@@ -26,6 +26,7 @@ import 'package:egyptianrailways/features/home/view/select_station_view.dart';
 import 'package:egyptianrailways/features/home/view_model/home_cubit.dart';
 import 'package:egyptianrailways/features/home/view_model/stations_cubit.dart';
 import 'package:egyptianrailways/features/live_tracking/view/live_tracking_view.dart';
+import 'package:egyptianrailways/features/live_tracking/view_model/live_tracking_cubit.dart';
 import 'package:egyptianrailways/features/my_trips/model/my_trip_model.dart';
 import 'package:egyptianrailways/features/my_trips/view/my_trips_view.dart';
 import 'package:egyptianrailways/features/my_trips/view/rate_trip_view.dart';
@@ -217,7 +218,10 @@ class AppRouter {
             routes: [
               GoRoute(
                 path: AppRoutes.track,
-                builder: (context, state) => const LiveTrackingView(),
+                builder: (context, state) => BlocProvider.value(
+                  value: getIt<LiveTrackingCubit>()..loadBookedTrains(),
+                  child: const LiveTrackingView(),
+                ),
               ),
             ],
           ),
