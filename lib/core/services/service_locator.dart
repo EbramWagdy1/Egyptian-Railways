@@ -12,6 +12,8 @@ import 'package:egyptianrailways/features/booking/data/saved_passengers_store.da
 import 'package:egyptianrailways/features/home/data/home_repository.dart';
 import 'package:egyptianrailways/features/home/view_model/home_cubit.dart';
 import 'package:egyptianrailways/features/home/view_model/stations_cubit.dart';
+import 'package:egyptianrailways/features/live_tracking/data/live_tracking_repository.dart';
+import 'package:egyptianrailways/features/live_tracking/view_model/live_tracking_cubit.dart';
 import 'package:egyptianrailways/features/my_trips/data/tickets_repository.dart';
 import 'package:egyptianrailways/features/my_trips/view_model/my_trips_cubit.dart';
 import 'package:egyptianrailways/features/results/data/results_repository.dart';
@@ -67,6 +69,15 @@ void setupServiceLocator() {
   );
   getIt.registerFactory<MyTripsCubit>(
     () => MyTripsCubit(repository: getIt<TicketsRepository>()),
+  );
+  getIt.registerLazySingleton<LiveTrackingRepository>(
+    () => LiveTrackingRepository(apiClient: getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton<LiveTrackingCubit>(
+    () => LiveTrackingCubit(
+      trackingRepository: getIt<LiveTrackingRepository>(),
+      ticketsRepository: getIt<TicketsRepository>(),
+    ),
   );
   getIt.registerLazySingleton<OfflineTicketsStorage>(
     () => OfflineTicketsStorage(cacheHelper: getIt<CacheHelper>()),

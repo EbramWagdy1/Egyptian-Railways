@@ -63,6 +63,8 @@ class ApiEndpoint {
 
   // Tracking
   static String tripRunsByTripRunIdTracking(String tripRunId) => "trip-runs/${tripRunId}/tracking";
+  static String postTripRunsByTripRunIdTrackingLocation(String tripRunId) => "trip-runs/${tripRunId}/tracking/location";
+  static String postTripRunsByTripRunIdTrackingReport(String tripRunId) => "trip-runs/${tripRunId}/tracking/report";
 
   // Notifications
   static const String notifications = "notifications";
