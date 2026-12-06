@@ -88,6 +88,9 @@ class AccountCubit extends Cubit<AccountState> {
       ),
     );
 
+    final emailChanged =
+        email.trim().toLowerCase() != current.user.email.trim().toLowerCase();
+
     try {
       final result = await repository.updateProfile(
         fullName: fullName,
@@ -111,7 +114,8 @@ class AccountCubit extends Cubit<AccountState> {
             user: updatedUser,
             isActionLoading: false,
             successMessage: AppStrings.profileUpdatedSuccess,
-            emailConfirmationRequired: result.emailConfirmationRequired,
+            emailConfirmationRequired:
+                result.emailConfirmationRequired || emailChanged,
           ),
         );
       }
@@ -168,6 +172,15 @@ class AccountCubit extends Cubit<AccountState> {
           ),
         );
       }
+    }
+  }
+
+  void clearEmailConfirmation() {
+    final current = state;
+    if (current is AccountLoaded &&
+        current.emailConfirmationRequired &&
+        !isClosed) {
+      emit(current.copyWith(emailConfirmationRequired: false));
     }
   }
 }

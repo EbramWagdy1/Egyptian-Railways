@@ -7,10 +7,12 @@ class OtpVerificationArgs {
   const OtpVerificationArgs({
     this.email = '',
     this.password,
+    this.isProfileUpdate = false,
   });
 
   final String email;
   final String? password;
+  final bool isProfileUpdate;
 }
 
 class CountryCodeOption {

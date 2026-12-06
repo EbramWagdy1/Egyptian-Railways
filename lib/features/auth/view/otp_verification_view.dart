@@ -30,7 +30,15 @@ class OtpVerificationView extends StatelessWidget {
       child: BlocConsumer<AuthCubit, AuthState>(
         listener: (context, state) {
           if (state is AuthConfirmEmailSuccess) {
-            if (state.autoLoggedIn) {
+            if (args?.isProfileUpdate == true) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(AppStrings.emailConfirmedSuccess),
+                  backgroundColor: AppColors.success,
+                ),
+              );
+              context.pop(true);
+            } else if (state.autoLoggedIn) {
               context.go(AppRoutes.home);
             } else {
               ScaffoldMessenger.of(context).showSnackBar(

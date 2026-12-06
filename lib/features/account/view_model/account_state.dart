@@ -48,8 +48,8 @@ final class AccountLoaded extends AccountState {
       successMessage:
           clearMessages ? null : (successMessage ?? this.successMessage),
       errorMessage: clearMessages ? null : (errorMessage ?? this.errorMessage),
-      emailConfirmationRequired:
-          emailConfirmationRequired ?? this.emailConfirmationRequired,
+      emailConfirmationRequired: emailConfirmationRequired ??
+          (clearMessages ? false : this.emailConfirmationRequired),
     );
   }
 }

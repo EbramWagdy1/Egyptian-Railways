@@ -111,10 +111,21 @@ class _AccountViewBody extends StatelessWidget {
                           );
                         }
                         if (state.emailConfirmationRequired) {
-                          context.push(
+                          final cubit = context.read<AccountCubit>();
+                          cubit.clearEmailConfirmation();
+                          context
+                              .push<bool>(
                             AppRoutes.otpVerification,
-                            extra: OtpVerificationArgs(email: state.user.email),
-                          );
+                            extra: OtpVerificationArgs(
+                              email: state.user.email,
+                              isProfileUpdate: true,
+                            ),
+                          )
+                              .then((confirmed) {
+                            if (confirmed == true && context.mounted) {
+                              cubit.loadAccount(forceRefresh: true);
+                            }
+                          });
                         }
                       }
                     },
