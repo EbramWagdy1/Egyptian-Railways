@@ -14,7 +14,6 @@ import 'package:egyptianrailways/features/live_tracking/view/widgets/train_speed
 import 'package:egyptianrailways/features/live_tracking/view/widgets/trip_progress_card.dart';
 import 'package:egyptianrailways/features/live_tracking/view_model/live_tracking_cubit.dart';
 import 'package:egyptianrailways/features/live_tracking/view_model/live_tracking_state.dart';
-import 'package:egyptianrailways/features/my_trips/data/tickets_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -47,18 +46,10 @@ class LiveTrackingView extends StatelessWidget {
     LiveTrackingState state,
     LiveTrackingModel tracking,
   ) async {
-    final cubit = context.read<LiveTrackingCubit>();
-    final choice = await ShareTrainLocationSheet.show(
-      context,
-      currentMode: state.locationShareMode,
-    );
+    final choice = await ShareTrainLocationSheet.show(context);
     if (choice == null || !context.mounted) return;
 
     switch (choice) {
-      case ShareTrainLocationChoice.continuous:
-        await cubit.startContinuousLocationSharing();
-      case ShareTrainLocationChoice.once:
-        await cubit.shareLocationOnce();
       case ShareTrainLocationChoice.manual:
         await _openManualReport(context, tracking.stations);
       case ShareTrainLocationChoice.copySummary:
@@ -204,8 +195,6 @@ class LiveTrackingView extends StatelessWidget {
       );
     }
 
-    final cubit = context.read<LiveTrackingCubit>();
-
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
@@ -223,13 +212,6 @@ class LiveTrackingView extends StatelessWidget {
             remainingDistance: tracking.remainingDistanceLabel,
             expectedArrival: tracking.expectedArrivalTime,
           ),
-          if (state.locationShareMode == LocationShareMode.continuous) ...[
-            const SizedBox(height: 12),
-            _ActiveSharingBanner(
-              lastSentAt: state.lastLocationSentAt,
-              onStopTap: cubit.stopLocationSharing,
-            ),
-          ],
           if (tracking.stations.isNotEmpty) ...[
             const SizedBox(height: 12),
             RouteStationsTimelineCard(
@@ -240,57 +222,6 @@ class LiveTrackingView extends StatelessWidget {
           TrainSpeedShareCard(
             currentSpeed: tracking.currentSpeedLabel,
             onShareTap: () => _onShareTap(context, state, tracking),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ActiveSharingBanner extends StatelessWidget {
-  const _ActiveSharingBanner({
-    required this.lastSentAt,
-    required this.onStopTap,
-  });
-
-  final DateTime? lastSentAt;
-  final VoidCallback onStopTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppColors.successBg,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        children: [
-          const Icon(
-            Icons.podcasts_rounded,
-            size: 18,
-            color: AppColors.success,
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              lastSentAt != null
-                  ? 'مشاركة الموقع التلقائية شغّالة · آخر تحديث ${TicketsRepository.formatHm(lastSentAt!)}'
-                  : 'مشاركة الموقع التلقائية شغّالة طوال الرحلة',
-              style: AppTextStyle.captionBold.copyWith(
-                color: AppColors.success,
-              ),
-            ),
-          ),
-          TextButton(
-            onPressed: onStopTap,
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.primary,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-            child: const Text('إيقاف'),
           ),
         ],
       ),

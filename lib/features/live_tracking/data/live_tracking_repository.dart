@@ -3,6 +3,7 @@ import 'package:egyptianrailways/core/constants/api_endpoint.dart';
 import 'package:egyptianrailways/core/errors/api_error_handler.dart';
 import 'package:egyptianrailways/core/network/api_client.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
+import 'package:egyptianrailways/features/account/model/complaint_model.dart';
 import 'package:egyptianrailways/features/live_tracking/model/live_tracking_model.dart';
 
 class LiveTrackingRepository {
@@ -43,47 +44,44 @@ class LiveTrackingRepository {
     );
   }
 
-  Future<void> sendLocationUpdate({
-    required String tripRunId,
-    required double latitude,
-    required double longitude,
-    double? speedKmh,
-    double? accuracyMeters,
-    required bool isContinuous,
-  }) async {
-    final response = await apiClient.dio.post(
-      ApiEndpoint.postTripRunsByTripRunIdTrackingLocation(tripRunId),
-      data: {
-        'latitude': latitude,
-        'longitude': longitude,
-        if (speedKmh != null) 'speedKmh': speedKmh,
-        if (accuracyMeters != null) 'accuracyMeters': accuracyMeters,
-        'mode': isContinuous ? 'continuous' : 'once',
-        'recordedAt': DateTime.now().toUtc().toIso8601String(),
-      },
-    );
-    _ensureSuccess(response);
-  }
-
   Future<void> sendManualReport({
     required String tripRunId,
+    String? ticketId,
+    String? trainNumber,
     String? stationId,
     String? stationName,
     required String status,
     int? delayMinutes,
     String? note,
   }) async {
+    final statusLabel = switch (status) {
+      'on_time' => 'في الميعاد',
+      'delayed' =>
+        delayMinutes != null ? 'متأخر $delayMinutes دقيقة' : 'متأخر',
+      'stopped' => 'متوقف',
+      _ => status,
+    };
+
+    final parts = <String>[
+      if (trainNumber != null && trainNumber.trim().isNotEmpty)
+        'بلاغ تتبع قطار $trainNumber'
+      else
+        'بلاغ تتبع رحلة ($tripRunId)',
+      if (stationName != null && stationName.trim().isNotEmpty)
+        'المحطة: ${stationName.trim()}',
+      'الحالة: $statusLabel',
+      if (note != null && note.trim().isNotEmpty) 'ملاحظة: ${note.trim()}',
+    ];
+
+    final request = SubmitComplaintRequest(
+      ticketId: ticketId,
+      type: 'Complaint',
+      message: parts.join(' - '),
+    );
+
     final response = await apiClient.dio.post(
-      ApiEndpoint.postTripRunsByTripRunIdTrackingReport(tripRunId),
-      data: {
-        if (stationId != null && stationId.isNotEmpty) 'stationId': stationId,
-        if (stationName != null && stationName.isNotEmpty)
-          'stationName': stationName,
-        'status': status,
-        if (delayMinutes != null) 'delayMinutes': delayMinutes,
-        if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
-        'reportedAt': DateTime.now().toUtc().toIso8601String(),
-      },
+      ApiEndpoint.postSupportComplaints,
+      data: request.toJson(),
     );
     _ensureSuccess(response);
   }

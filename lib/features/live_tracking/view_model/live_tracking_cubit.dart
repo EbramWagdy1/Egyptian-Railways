@@ -6,7 +6,6 @@ import 'package:egyptianrailways/features/live_tracking/model/live_tracking_mode
 import 'package:egyptianrailways/features/live_tracking/view_model/live_tracking_state.dart';
 import 'package:egyptianrailways/features/my_trips/data/tickets_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:geolocator/geolocator.dart';
 
 class LiveTrackingCubit extends Cubit<LiveTrackingState> {
   LiveTrackingCubit({
@@ -19,9 +18,9 @@ class LiveTrackingCubit extends Cubit<LiveTrackingState> {
   final LiveTrackingRepository trackingRepository;
   final TicketsRepository ticketsRepository;
 
-  StreamSubscription<Position>? _positionSubscription;
   Timer? _pollingTimer;
-  DateTime? _lastContinuousUploadAt;
+  LiveTrackingModel? _baseTracking;
+  final Map<String, _ManualReportOverride> _manualOverrides = {};
 
   void _onBookingsChanged() {
     if (!isClosed) {
@@ -32,7 +31,6 @@ class LiveTrackingCubit extends Cubit<LiveTrackingState> {
   @override
   Future<void> close() async {
     ticketsRepository.dataRevision.removeListener(_onBookingsChanged);
-    await _positionSubscription?.cancel();
     _pollingTimer?.cancel();
     return super.close();
   }
@@ -85,7 +83,6 @@ class LiveTrackingCubit extends Cubit<LiveTrackingState> {
 
       if (trains.isEmpty) {
         _pollingTimer?.cancel();
-        await stopLocationSharing(silent: true);
         if (isClosed) return;
         emit(
           state.copyWith(
@@ -137,9 +134,6 @@ class LiveTrackingCubit extends Cubit<LiveTrackingState> {
 
   Future<void> selectTrain(String tripRunId) async {
     if (isClosed || tripRunId == state.selectedTripRunId) return;
-    if (state.locationShareMode == LocationShareMode.continuous) {
-      await stopLocationSharing(silent: true);
-    }
     emit(
       state.copyWith(
         selectedTripRunId: tripRunId,
@@ -165,10 +159,24 @@ class LiveTrackingCubit extends Cubit<LiveTrackingState> {
     }
 
     try {
-      final tracking = await trackingRepository.getTripTracking(
+      final rawTracking = await trackingRepository.getTripTracking(
         selected.tripRunId,
         fallbackTrainNumber: selected.trainNumber,
       );
+      var tracking = rawTracking.sliceToBookingSegment(
+        fromStation: selected.fromStation,
+        toStation: selected.toStation,
+      );
+      _baseTracking = tracking;
+      final override = _manualOverrides[selected.tripRunId];
+      if (override != null) {
+        tracking = tracking.applyManualReport(
+          stationId: override.stationId,
+          stationName: override.stationName,
+          status: override.status,
+          delayMinutes: override.delayMinutes,
+        );
+      }
       if (isClosed) return;
       emit(
         state.copyWith(
@@ -197,208 +205,6 @@ class LiveTrackingCubit extends Cubit<LiveTrackingState> {
     );
   }
 
-  Future<bool> _ensureLocationPermission() async {
-    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      if (!isClosed) {
-        emit(
-          state.copyWith(
-            feedbackMessage: 'من فضلك فعّل خدمة تحديد الموقع (GPS) من إعدادات الجهاز',
-            feedbackIsError: true,
-          ),
-        );
-      }
-      return false;
-    }
-
-    var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-    }
-
-    if (permission == LocationPermission.denied ||
-        permission == LocationPermission.deniedForever) {
-      if (!isClosed) {
-        emit(
-          state.copyWith(
-            feedbackMessage:
-                'يجب السماح للتطبيق بالوصول إلى الموقع لمشاركة موقع القطر',
-            feedbackIsError: true,
-          ),
-        );
-      }
-      return false;
-    }
-
-    return true;
-  }
-
-  Future<void> shareLocationOnce() async {
-    final selected = state.selectedTrain;
-    if (isClosed || selected == null || state.isSubmittingLocation) return;
-
-    emit(state.copyWith(isSubmittingLocation: true, clearFeedback: true));
-    try {
-      final hasPermission = await _ensureLocationPermission();
-      if (!hasPermission) {
-        if (!isClosed) emit(state.copyWith(isSubmittingLocation: false));
-        return;
-      }
-
-      final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          timeLimit: Duration(seconds: 15),
-        ),
-      );
-
-      final speedKmh = position.speed > 0 ? position.speed * 3.6 : null;
-      await trackingRepository.sendLocationUpdate(
-        tripRunId: selected.tripRunId,
-        latitude: position.latitude,
-        longitude: position.longitude,
-        speedKmh: speedKmh,
-        accuracyMeters: position.accuracy,
-        isContinuous: false,
-      );
-
-      if (isClosed) return;
-      emit(
-        state.copyWith(
-          isSubmittingLocation: false,
-          locationShareMode:
-              state.locationShareMode == LocationShareMode.continuous
-                  ? LocationShareMode.continuous
-                  : LocationShareMode.once,
-          lastLocationSentAt: DateTime.now(),
-          feedbackMessage: 'تم إرسال موقعك الحالي بنجاح',
-          feedbackIsError: false,
-        ),
-      );
-      await fetchTrackingForSelectedTrain(silent: true);
-    } catch (e) {
-      if (isClosed) return;
-      emit(
-        state.copyWith(
-          isSubmittingLocation: false,
-          feedbackMessage: e is ApiException
-              ? e.message
-              : 'تعذر تحديد أو إرسال الموقع حالياً، حاول مرة أخرى',
-          feedbackIsError: true,
-        ),
-      );
-    }
-  }
-
-  Future<void> startContinuousLocationSharing() async {
-    final selected = state.selectedTrain;
-    if (isClosed || selected == null) return;
-
-    if (state.locationShareMode == LocationShareMode.continuous) {
-      await stopLocationSharing();
-      return;
-    }
-
-    emit(state.copyWith(isSubmittingLocation: true, clearFeedback: true));
-    final hasPermission = await _ensureLocationPermission();
-    if (!hasPermission) {
-      if (!isClosed) emit(state.copyWith(isSubmittingLocation: false));
-      return;
-    }
-
-    try {
-      final initial = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          timeLimit: Duration(seconds: 15),
-        ),
-      );
-      await _uploadStreamPosition(selected.tripRunId, initial);
-    } catch (_) {
-      // Stream will still deliver subsequent fixes.
-    }
-
-    await _positionSubscription?.cancel();
-    _positionSubscription = Geolocator.getPositionStream(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.high,
-        distanceFilter: 150,
-      ),
-    ).listen(
-      (position) {
-        final now = DateTime.now();
-        if (_lastContinuousUploadAt != null &&
-            now.difference(_lastContinuousUploadAt!) <
-                const Duration(seconds: 15)) {
-          return;
-        }
-        final activeTripRunId = state.selectedTrain?.tripRunId;
-        if (activeTripRunId != null) {
-          _uploadStreamPosition(activeTripRunId, position);
-        }
-      },
-      onError: (_) {
-        if (!isClosed) {
-          emit(
-            state.copyWith(
-              locationShareMode: LocationShareMode.none,
-              feedbackMessage: 'توقفت مشاركة الموقع بسبب تعذر الوصول للـ GPS',
-              feedbackIsError: true,
-            ),
-          );
-        }
-      },
-    );
-
-    if (isClosed) return;
-    emit(
-      state.copyWith(
-        isSubmittingLocation: false,
-        locationShareMode: LocationShareMode.continuous,
-        feedbackMessage: 'تم تفعيل مشاركة الموقع طوال فترة الرحلة',
-        feedbackIsError: false,
-      ),
-    );
-  }
-
-  Future<void> _uploadStreamPosition(
-    String tripRunId,
-    Position position,
-  ) async {
-    _lastContinuousUploadAt = DateTime.now();
-    try {
-      final speedKmh = position.speed > 0 ? position.speed * 3.6 : null;
-      await trackingRepository.sendLocationUpdate(
-        tripRunId: tripRunId,
-        latitude: position.latitude,
-        longitude: position.longitude,
-        speedKmh: speedKmh,
-        accuracyMeters: position.accuracy,
-        isContinuous: true,
-      );
-      if (!isClosed) {
-        emit(state.copyWith(lastLocationSentAt: DateTime.now()));
-      }
-    } catch (_) {
-      // Keep stream alive; next update will retry.
-    }
-  }
-
-  Future<void> stopLocationSharing({bool silent = false}) async {
-    await _positionSubscription?.cancel();
-    _positionSubscription = null;
-    _lastContinuousUploadAt = null;
-    if (isClosed) return;
-    emit(
-      state.copyWith(
-        locationShareMode: LocationShareMode.none,
-        feedbackMessage: silent ? null : 'تم إيقاف مشاركة الموقع التلقائية',
-        feedbackIsError: false,
-        clearFeedback: silent,
-      ),
-    );
-  }
-
   Future<bool> submitManualReport({
     String? stationId,
     String? stationName,
@@ -415,6 +221,8 @@ class LiveTrackingCubit extends Cubit<LiveTrackingState> {
     try {
       await trackingRepository.sendManualReport(
         tripRunId: selected.tripRunId,
+        ticketId: selected.ticketId,
+        trainNumber: selected.trainNumber,
         stationId: stationId,
         stationName: stationName,
         status: status,
@@ -422,14 +230,29 @@ class LiveTrackingCubit extends Cubit<LiveTrackingState> {
         note: note,
       );
       if (isClosed) return false;
+      _manualOverrides[selected.tripRunId] = _ManualReportOverride(
+        stationId: stationId,
+        stationName: stationName,
+        status: status,
+        delayMinutes: delayMinutes,
+      );
+      final base = (_baseTracking?.tripRunId == selected.tripRunId)
+          ? _baseTracking
+          : state.tracking;
+      final updatedTracking = base?.applyManualReport(
+        stationId: stationId,
+        stationName: stationName,
+        status: status,
+        delayMinutes: delayMinutes,
+      );
       emit(
         state.copyWith(
           isSubmittingLocation: false,
+          tracking: updatedTracking,
           feedbackMessage: 'تم إرسال البلاغ بنجاح، شكراً لمساهمتك',
           feedbackIsError: false,
         ),
       );
-      await fetchTrackingForSelectedTrain(silent: true);
       return true;
     } catch (e) {
       if (isClosed) return false;
@@ -443,4 +266,18 @@ class LiveTrackingCubit extends Cubit<LiveTrackingState> {
       return false;
     }
   }
+}
+
+class _ManualReportOverride {
+  const _ManualReportOverride({
+    this.stationId,
+    this.stationName,
+    required this.status,
+    this.delayMinutes,
+  });
+
+  final String? stationId;
+  final String? stationName;
+  final String status;
+  final int? delayMinutes;
 }

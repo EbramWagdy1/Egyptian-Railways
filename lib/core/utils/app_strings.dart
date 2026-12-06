@@ -184,7 +184,7 @@ class AppStrings {
   static const String remainingDistance = 'المسافة المتبقية';
   static const String expectedArrival = 'الوصول المتوقع';
   static const String currentSpeed = 'السرعة الحالية';
-  static const String shareMyTrip = 'شارك رحلتي';
+  static const String shareMyTrip = 'أنا في القطر الآن - شارك مكانه';
   static const String tripShareCopied = 'تم نسخ تفاصيل الرحلة للمشاركة';
   static const String notifications = 'الإشعارات';
   static const String ticketActivated = 'تم تفعيل تذكرتك';

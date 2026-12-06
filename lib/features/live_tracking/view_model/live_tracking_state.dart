@@ -8,8 +8,6 @@ class LiveTrackingState {
     this.bookedTrains = const [],
     this.selectedTripRunId,
     this.tracking,
-    this.locationShareMode = LocationShareMode.none,
-    this.lastLocationSentAt,
     this.errorMessage,
     this.feedbackMessage,
     this.feedbackIsError = false,
@@ -21,8 +19,6 @@ class LiveTrackingState {
   final List<TrackableTrainModel> bookedTrains;
   final String? selectedTripRunId;
   final LiveTrackingModel? tracking;
-  final LocationShareMode locationShareMode;
-  final DateTime? lastLocationSentAt;
   final String? errorMessage;
   final String? feedbackMessage;
   final bool feedbackIsError;
@@ -50,8 +46,6 @@ class LiveTrackingState {
     String? selectedTripRunId,
     LiveTrackingModel? tracking,
     bool clearTracking = false,
-    LocationShareMode? locationShareMode,
-    DateTime? lastLocationSentAt,
     String? errorMessage,
     bool clearError = false,
     String? feedbackMessage,
@@ -65,8 +59,6 @@ class LiveTrackingState {
       bookedTrains: bookedTrains ?? this.bookedTrains,
       selectedTripRunId: selectedTripRunId ?? this.selectedTripRunId,
       tracking: clearTracking ? null : (tracking ?? this.tracking),
-      locationShareMode: locationShareMode ?? this.locationShareMode,
-      lastLocationSentAt: lastLocationSentAt ?? this.lastLocationSentAt,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       feedbackMessage:
           clearFeedback ? null : (feedbackMessage ?? this.feedbackMessage),

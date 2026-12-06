@@ -25,6 +25,7 @@ class BookedTrainSwitcher extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         itemCount: trains.length,
+        // ignore: unnecessary_underscores
         separatorBuilder: (_, __) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final train = trains[index];

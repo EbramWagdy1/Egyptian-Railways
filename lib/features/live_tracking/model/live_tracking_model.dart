@@ -9,12 +9,6 @@ enum TrackingStationStatus {
   upcoming,
 }
 
-enum LocationShareMode {
-  none,
-  once,
-  continuous,
-}
-
 class TrackableTrainModel {
   const TrackableTrainModel({
     required this.tripRunId,
@@ -25,6 +19,7 @@ class TrackableTrainModel {
     required this.isActivated,
     this.departure,
     this.arrival,
+    this.ticketId,
   });
 
   final String tripRunId;
@@ -35,6 +30,7 @@ class TrackableTrainModel {
   final bool isActivated;
   final DateTime? departure;
   final DateTime? arrival;
+  final String? ticketId;
 
   bool get isCurrentlyInTripWindow {
     final now = DateTime.now();
@@ -51,6 +47,9 @@ class TrackableTrainModel {
   /// User is considered actually onboard if their ticket is activated
   /// and the trip is within the active travel window (or departure has passed).
   bool get isLikelyOnTrain => isActivated && isCurrentlyInTripWindow;
+
+  bool get hasDeparted =>
+      departure == null || !DateTime.now().isBefore(departure!);
 
   String get routeLabel => '$fromStation ← $toStation';
 
@@ -79,6 +78,9 @@ class TrackableTrainModel {
       isActivated: hasActivatedTicket || bookingActivated,
       departure: booking.departure,
       arrival: booking.arrival,
+      ticketId: booking.tickets.isNotEmpty
+          ? booking.tickets.first.ticketId
+          : null,
     );
   }
 }
@@ -97,6 +99,22 @@ class TrackingStationModel {
   final TrackingStationStatus status;
   final String? stationId;
   final String? platform;
+
+  TrackingStationModel copyWith({
+    String? name,
+    String? timeLabel,
+    TrackingStationStatus? status,
+    String? stationId,
+    String? platform,
+  }) {
+    return TrackingStationModel(
+      name: name ?? this.name,
+      timeLabel: timeLabel ?? this.timeLabel,
+      status: status ?? this.status,
+      stationId: stationId ?? this.stationId,
+      platform: platform ?? this.platform,
+    );
+  }
 
   factory TrackingStationModel.fromJson(Map<String, dynamic> json) {
     final nestedStation = json['station'] is Map
@@ -397,6 +415,200 @@ class LiveTrackingModel {
       stations: stations,
       isOnTrain: isOnTrain,
     );
+  }
+
+  /// Slices the full train route to the passenger's booked segment
+  /// ([fromStation] -> [toStation]) when both endpoints exist in [stations].
+  LiveTrackingModel sliceToBookingSegment({
+    required String fromStation,
+    required String toStation,
+  }) {
+    if (stations.isEmpty) return this;
+    final normFrom = _normalizeStationName(fromStation);
+    final normTo = _normalizeStationName(toStation);
+    if (normFrom.isEmpty || normTo.isEmpty) return this;
+
+    final fromIndex = stations.indexWhere(
+      (s) => _normalizeStationName(s.name) == normFrom,
+    );
+    if (fromIndex < 0) return this;
+
+    final toIndex = stations.indexWhere(
+      (s) => _normalizeStationName(s.name) == normTo,
+      fromIndex,
+    );
+    if (toIndex < fromIndex) return this;
+
+    final sliced = stations.sublist(fromIndex, toIndex + 1);
+    final normNext = _normalizeStationName(nextStationName);
+    final nextInSlice = sliced.any(
+      (s) => _normalizeStationName(s.name) == normNext,
+    );
+
+    String resolvedNextName = nextStationName;
+    String resolvedNextTime = nextStationTime;
+    String resolvedNextEta = nextStationEta;
+
+    if (!nextInSlice && sliced.isNotEmpty) {
+      final firstActive = sliced.firstWhere(
+        (s) => s.status != TrackingStationStatus.passed,
+        orElse: () => sliced.first,
+      );
+      resolvedNextName = firstActive.name;
+      resolvedNextTime = firstActive.timeLabel.split(' · ').firstOrNull ?? '--:--';
+      resolvedNextEta = '';
+    }
+
+    return LiveTrackingModel(
+      tripRunId: tripRunId,
+      trainNumber: trainNumber,
+      isOnTime: isOnTime,
+      statusLabel: statusLabel,
+      nextStationName: resolvedNextName,
+      nextStationTime: resolvedNextTime,
+      nextStationEta: resolvedNextEta,
+      progress: progress,
+      remainingDistanceLabel: remainingDistanceLabel,
+      expectedArrivalTime: expectedArrivalTime,
+      currentSpeedLabel: currentSpeedLabel,
+      stations: sliced,
+      isOnTrain: isOnTrain,
+    );
+  }
+
+  /// Applies a user-submitted manual report to the displayed tracking state.
+  LiveTrackingModel applyManualReport({
+    String? stationId,
+    String? stationName,
+    required String status,
+    int? delayMinutes,
+  }) {
+    final bool resolvedIsOnTime = status == 'on_time';
+    final String resolvedStatusLabel = switch (status) {
+      'on_time' => AppStrings.onTime,
+      'delayed' =>
+        delayMinutes != null && delayMinutes > 0
+            ? 'متأخر $delayMinutes د'
+            : 'متأخر',
+      'stopped' => 'متوقف',
+      _ => statusLabel,
+    };
+
+    int matchedIndex = -1;
+    if (stationId != null && stationId.isNotEmpty) {
+      matchedIndex = stations.indexWhere((s) => s.stationId == stationId);
+    }
+    if (matchedIndex < 0 && stationName != null && stationName.isNotEmpty) {
+      final normTarget = _normalizeStationName(stationName);
+      matchedIndex = stations.indexWhere(
+        (s) => _normalizeStationName(s.name) == normTarget,
+      );
+    }
+
+    List<TrackingStationModel> updatedStations = stations;
+    String resolvedNextName = nextStationName;
+    String resolvedNextTime = nextStationTime;
+    String resolvedNextEta = nextStationEta;
+    String resolvedExpectedArrival = expectedArrivalTime;
+    double resolvedProgress = progress;
+
+    final int effectiveDelay =
+        (status == 'delayed' && delayMinutes != null && delayMinutes > 0)
+            ? delayMinutes
+            : 0;
+
+    if (matchedIndex >= 0 && stations.isNotEmpty) {
+      updatedStations = [
+        for (int i = 0; i < stations.length; i++)
+          stations[i].copyWith(
+            status: i < matchedIndex
+                ? TrackingStationStatus.passed
+                : (i == matchedIndex
+                    ? TrackingStationStatus.current
+                    : TrackingStationStatus.upcoming),
+            timeLabel: (effectiveDelay > 0 && i >= matchedIndex)
+                ? _shiftTimeLabel(stations[i].timeLabel, effectiveDelay)
+                : stations[i].timeLabel,
+          ),
+      ];
+
+      final nextIdx = matchedIndex + 1 < updatedStations.length
+          ? matchedIndex + 1
+          : matchedIndex;
+      final nextStop = updatedStations[nextIdx];
+      resolvedNextName = nextStop.name;
+      resolvedNextTime =
+          nextStop.timeLabel.split(' · ').firstOrNull ?? nextStationTime;
+      resolvedNextEta = '';
+
+      if (updatedStations.length > 1) {
+        resolvedProgress =
+            (matchedIndex / (updatedStations.length - 1)).clamp(0.0, 1.0);
+      } else {
+        resolvedProgress = 1.0;
+      }
+    } else if (effectiveDelay > 0) {
+      updatedStations = [
+        for (final s in stations)
+          s.status == TrackingStationStatus.passed
+              ? s
+              : s.copyWith(
+                  timeLabel: _shiftTimeLabel(s.timeLabel, effectiveDelay),
+                ),
+      ];
+      resolvedNextTime = _shiftTimeLabel(nextStationTime, effectiveDelay);
+    }
+
+    if (effectiveDelay > 0) {
+      resolvedExpectedArrival =
+          _shiftTimeLabel(expectedArrivalTime, effectiveDelay);
+    }
+
+    return LiveTrackingModel(
+      tripRunId: tripRunId,
+      trainNumber: trainNumber,
+      isOnTime: resolvedIsOnTime,
+      statusLabel: resolvedStatusLabel,
+      nextStationName: resolvedNextName,
+      nextStationTime: resolvedNextTime,
+      nextStationEta: resolvedNextEta,
+      progress: resolvedProgress,
+      remainingDistanceLabel: remainingDistanceLabel,
+      expectedArrivalTime: resolvedExpectedArrival,
+      currentSpeedLabel: currentSpeedLabel,
+      stations: updatedStations,
+      isOnTrain: isOnTrain,
+    );
+  }
+
+  static String _shiftTimeLabel(String label, int delayMinutes) {
+    final parts = label.split(' · ');
+    if (parts.isEmpty) return label;
+    final hmParts = parts.first.trim().split(':');
+    if (hmParts.length != 2) return label;
+    final hh = int.tryParse(hmParts[0]);
+    final mm = int.tryParse(hmParts[1]);
+    if (hh == null || mm == null) return label;
+
+    final shifted =
+        DateTime(2000, 1, 1, hh, mm).add(Duration(minutes: delayMinutes));
+    final shiftedHm = TicketsRepository.formatHm(shifted);
+    if (parts.length == 1) return shiftedHm;
+    return [shiftedHm, ...parts.sublist(1)].join(' · ');
+  }
+
+  static String _normalizeStationName(String raw) {
+    var s = TicketDetailsModel.localizeStationName(raw).trim();
+    if (s.startsWith('محطة ')) {
+      s = s.substring('محطة '.length).trim();
+    }
+    return s
+        .replaceAll('أ', 'ا')
+        .replaceAll('إ', 'ا')
+        .replaceAll('آ', 'ا')
+        .replaceAll('ى', 'ي')
+        .replaceAll('ة', 'ه')
+        .toLowerCase();
   }
 
   static int? _toInt(dynamic value) {
