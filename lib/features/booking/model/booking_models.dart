@@ -243,6 +243,50 @@ class TicketDetailsModel {
     );
   }
 
+  factory TicketDetailsModel.fromBookingConfirmation({
+    required String ticketId,
+    required String qrToken,
+    required String rawStatus,
+    required String trainNumber,
+    required String fromStation,
+    required String toStation,
+    required DateTime departureDate,
+    required String departureTime,
+    required String arrivalTime,
+    required int carriageNumber,
+    required int seatNumber,
+    required String passengerName,
+    required String bookingReference,
+  }) {
+    final depTime = departureTime.isEmpty ? '07:05' : departureTime;
+    final arrTime = arrivalTime.isEmpty ? '13:05' : arrivalTime;
+    final now = DateTime.now();
+
+    return TicketDetailsModel(
+      ticketId: ticketId,
+      qrToken: qrToken,
+      rawStatus: rawStatus,
+      trainNumber: trainNumber,
+      fromStation: fromStation,
+      toStation: toStation,
+      dateLabel: _formatArabicDate(departureDate),
+      departureTime: depTime,
+      arrivalTime: arrTime,
+      carNumber: '$carriageNumber',
+      seatNumber: '$seatNumber',
+      platform: '3',
+      passengerName: passengerName,
+      bookingNumber:
+          bookingReference.isNotEmpty ? bookingReference : 'ENR-BOOKED',
+      bookingDateLabel: '${now.day} ${_arabicMonths[now.month - 1]} ${now.year}',
+      activationDeadline: computeTimeOffset(
+        depTime,
+        -30,
+        fallback: '06:35',
+      ),
+    );
+  }
+
   static const List<String> _arabicWeekdays = [
     'الإثنين',
     'الثلاثاء',

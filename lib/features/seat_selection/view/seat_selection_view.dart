@@ -167,38 +167,22 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
   }
 
   void _navigateToConfirmed(BookingConfirmationResult booking) {
-    final depTime = widget.args.train.departureTime.isEmpty
-        ? '07:05'
-        : widget.args.train.departureTime;
-    final arrTime = widget.args.train.arrivalTime.isEmpty
-        ? '13:05'
-        : widget.args.train.arrivalTime;
-    final now = DateTime.now();
-
-    final ticket = TicketDetailsModel(
+    final ticket = TicketDetailsModel.fromBookingConfirmation(
       ticketId: booking.ticketId,
       qrToken: booking.qrToken,
       rawStatus: booking.status,
       trainNumber: widget.args.train.trainNumber,
       fromStation: widget.args.fromStation,
       toStation: widget.args.toStation,
-      dateLabel: _formatDateLabel(widget.args.departureDate),
-      departureTime: depTime,
-      arrivalTime: arrTime,
-      carNumber: '${booking.carriageNumber}',
-      seatNumber: '${booking.seatNumber}',
-      platform: '3',
+      departureDate: widget.args.departureDate,
+      departureTime: widget.args.train.departureTime,
+      arrivalTime: widget.args.train.arrivalTime,
+      carriageNumber: booking.carriageNumber,
+      seatNumber: booking.seatNumber,
       passengerName: booking.passengerName.isNotEmpty
           ? booking.passengerName
           : _passenger.fullName,
-      bookingNumber:
-          booking.reference.isNotEmpty ? booking.reference : 'ENR-BOOKED',
-      bookingDateLabel: '${now.day} ${_arabicMonths[now.month - 1]} ${now.year}',
-      activationDeadline: TicketDetailsModel.computeTimeOffset(
-        depTime,
-        -30,
-        fallback: '06:35',
-      ),
+      bookingReference: booking.reference,
     );
 
     getIt<TicketsRepository>().clearCache();

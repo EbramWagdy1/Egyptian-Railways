@@ -81,7 +81,10 @@ void setupServiceLocator() {
     ),
   );
   getIt.registerFactory<ResultsCubit>(
-    () => ResultsCubit(getIt<ResultsRepository>()),
+    () => ResultsCubit(
+      getIt<ResultsRepository>(),
+      seatSelectionRepository: getIt<SeatSelectionRepository>(),
+    ),
   );
   getIt.registerLazySingleton<SeatSelectionRepository>(
     () => SeatSelectionRepository(

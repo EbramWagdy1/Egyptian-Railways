@@ -1,8 +1,15 @@
 import 'package:egyptianrailways/core/routing/app_routes.dart';
+import 'package:egyptianrailways/core/services/service_locator.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
 import 'package:egyptianrailways/core/widgets/custom_button.dart';
+import 'package:egyptianrailways/features/booking/data/booking_dummy_data.dart';
+import 'package:egyptianrailways/features/booking/data/saved_passengers_store.dart';
+import 'package:egyptianrailways/features/booking/model/booking_models.dart';
+import 'package:egyptianrailways/features/home/data/home_repository.dart';
+import 'package:egyptianrailways/features/home/view_model/home_cubit.dart';
+import 'package:egyptianrailways/features/my_trips/data/tickets_repository.dart';
 import 'package:egyptianrailways/features/results/model/train_result_model.dart';
 import 'package:egyptianrailways/features/results/view/widgets/results_days_selector.dart';
 import 'package:egyptianrailways/features/results/view/widgets/results_filter_chips.dart';
@@ -71,6 +78,118 @@ class _ResultsViewState extends State<ResultsView> {
   String _alertKey(TrainResultModel train) =>
       train.tripRunId.isNotEmpty ? train.tripRunId : train.trainNumber;
 
+  PassengerModel _resolveDefaultPassenger() {
+    var passenger = getIt<SavedPassengersStore>().value.first;
+    final cachedName = getIt<HomeRepository>().getCachedUserName();
+    if (cachedName != null &&
+        cachedName.isNotEmpty &&
+        passenger.fullName == BookingDummyData.defaultPassenger.fullName) {
+      passenger = PassengerModel(
+        id: passenger.id,
+        fullName: cachedName,
+        nationalId: passenger.nationalId,
+        ticketType: passenger.ticketType,
+        relationship: passenger.relationship,
+      );
+      getIt<SavedPassengersStore>().setDefaultPassengerName(cachedName);
+    }
+    return passenger;
+  }
+
+  void _onTrainTap(TrainResultModel train) {
+    if (widget.args.isQuickBook) {
+      final passenger = _resolveDefaultPassenger();
+      context.read<ResultsCubit>().quickBookTrain(
+            train: train,
+            args: widget.args,
+            passenger: passenger,
+          );
+      return;
+    }
+
+    context.push(
+      AppRoutes.seatSelection,
+      extra: SeatSelectionArgs(
+        train: train,
+        fromStation: widget.args.fromStation,
+        toStation: widget.args.toStation,
+        departureDate: _selectedDate,
+        fromStationId: widget.args.fromStationId,
+        toStationId: widget.args.toStationId,
+        isRoundTrip: widget.args.isRoundTrip,
+        returnDate: widget.args.returnDate,
+        isReturnLeg: widget.args.isReturnLeg,
+        outboundTicket: widget.args.outboundTicket,
+      ),
+    );
+  }
+
+  void _navigateToConfirmed(
+    BookingConfirmationResult booking,
+    TrainResultModel train,
+  ) {
+    final passenger = _resolveDefaultPassenger();
+    final ticket = TicketDetailsModel.fromBookingConfirmation(
+      ticketId: booking.ticketId,
+      qrToken: booking.qrToken,
+      rawStatus: booking.status,
+      trainNumber: train.trainNumber,
+      fromStation: widget.args.fromStation,
+      toStation: widget.args.toStation,
+      departureDate: _selectedDate,
+      departureTime: train.departureTime,
+      arrivalTime: train.arrivalTime,
+      carriageNumber: booking.carriageNumber,
+      seatNumber: booking.seatNumber,
+      passengerName: booking.passengerName.isNotEmpty
+          ? booking.passengerName
+          : passenger.fullName,
+      bookingReference: booking.reference,
+    );
+
+    getIt<TicketsRepository>().clearCache();
+    getIt<HomeCubit>().loadHome(isRefresh: true);
+
+    if (widget.args.isRoundTrip &&
+        !widget.args.isReturnLeg &&
+        widget.args.returnDate != null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text(AppStrings.outboundBookedSelectReturn),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      context.push(
+        AppRoutes.results,
+        extra: ResultsArgs(
+          fromStation: widget.args.toStation,
+          toStation: widget.args.fromStation,
+          fromStationId: widget.args.toStationId,
+          toStationId: widget.args.fromStationId,
+          departureDate: widget.args.returnDate!,
+          returnDate: widget.args.returnDate,
+          isRoundTrip: true,
+          isReturnLeg: true,
+          outboundTicket: ticket,
+          isQuickBook: widget.args.isQuickBook,
+        ),
+      );
+      return;
+    }
+
+    final tickets =
+        (widget.args.isReturnLeg && widget.args.outboundTicket != null)
+            ? [widget.args.outboundTicket!, ticket]
+            : [ticket];
+
+    context.push(
+      AppRoutes.bookingConfirmed,
+      extra: BookingConfirmedArgs(tickets: tickets),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Directionality(
@@ -96,8 +215,14 @@ class _ResultsViewState extends State<ResultsView> {
               Expanded(
                 child: BlocConsumer<ResultsCubit, ResultsState>(
                   listener: (context, state) {
-                    if (state is ResultsLoaded &&
-                        state.actionErrorMessage != null) {
+                    if (state is! ResultsLoaded) return;
+                    if (state.confirmedBooking != null &&
+                        state.bookedTrain != null) {
+                      final booking = state.confirmedBooking!;
+                      final train = state.bookedTrain!;
+                      context.read<ResultsCubit>().clearConfirmedBooking();
+                      _navigateToConfirmed(booking, train);
+                    } else if (state.actionErrorMessage != null) {
                       final msg = state.actionErrorMessage!;
                       context.read<ResultsCubit>().clearActionError();
                       ScaffoldMessenger.of(context)
@@ -106,71 +231,109 @@ class _ResultsViewState extends State<ResultsView> {
                     }
                   },
                   builder: (context, state) {
-                    return SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (widget.args.isRoundTrip) ...[
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 9,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.sky,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.swap_horiz_rounded,
-                                    size: 18,
-                                    color: AppColors.ink,
+                    final isQuickBooking =
+                        state is ResultsLoaded && state.isQuickBooking;
+                    return Stack(
+                      children: [
+                        SingleChildScrollView(
+                          padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (widget.args.isRoundTrip) ...[
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 9,
                                   ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      widget.args.isReturnLeg
-                                          ? AppStrings.returnStepBanner
-                                          : AppStrings.outboundStepBanner,
-                                      style: AppTextStyle.captionBold.copyWith(
+                                  decoration: BoxDecoration(
+                                    color: AppColors.sky,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.swap_horiz_rounded,
+                                        size: 18,
                                         color: AppColors.ink,
                                       ),
-                                    ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          widget.args.isReturnLeg
+                                              ? AppStrings.returnStepBanner
+                                              : AppStrings.outboundStepBanner,
+                                          style:
+                                              AppTextStyle.captionBold.copyWith(
+                                            color: AppColors.ink,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ],
+                                ),
+                                const SizedBox(height: 10),
+                              ],
+                              ResultsDaysSelector(
+                                days: _dayStrip,
+                                selectedDate: _selectedDate,
+                                onDaySelected: (day) {
+                                  if (day == _selectedDate) return;
+                                  setState(() {
+                                    _selectedDate = day;
+                                  });
+                                  context.read<ResultsCubit>().searchTrips(
+                                        args: widget.args,
+                                        overrideDate: day,
+                                      );
+                                },
+                              ),
+                              const SizedBox(height: 8),
+                              ResultsFilterChips(
+                                selectedFilter: _selectedFilter,
+                                onFilterChanged: (filter) {
+                                  setState(() {
+                                    _selectedFilter = filter;
+                                  });
+                                },
+                              ),
+                              const SizedBox(height: 8),
+                              _buildResultsBody(context, state),
+                            ],
+                          ),
+                        ),
+                        if (isQuickBooking)
+                          Positioned.fill(
+                            child: ColoredBox(
+                              color: Colors.black26,
+                              child: Center(
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 24,
+                                    vertical: 20,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.card,
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const CircularProgressIndicator(
+                                        color: AppColors.primary,
+                                      ),
+                                      const SizedBox(height: 14),
+                                      Text(
+                                        'جاري تأكيد الحجز السريع...',
+                                        style: AppTextStyle.bodyBold,
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
                             ),
-                            const SizedBox(height: 10),
-                          ],
-                          ResultsDaysSelector(
-                            days: _dayStrip,
-                            selectedDate: _selectedDate,
-                            onDaySelected: (day) {
-                              if (day == _selectedDate) return;
-                              setState(() {
-                                _selectedDate = day;
-                              });
-                              context.read<ResultsCubit>().searchTrips(
-                                    args: widget.args,
-                                    overrideDate: day,
-                                  );
-                            },
                           ),
-                          const SizedBox(height: 8),
-                          ResultsFilterChips(
-                            selectedFilter: _selectedFilter,
-                            onFilterChanged: (filter) {
-                              setState(() {
-                                _selectedFilter = filter;
-                              });
-                            },
-                          ),
-                          const SizedBox(height: 8),
-                          _buildResultsBody(context, state),
-                        ],
-                      ),
+                      ],
                     );
                   },
                 ),
@@ -236,23 +399,9 @@ class _ResultsViewState extends State<ResultsView> {
           TrainResultCard(
             train: trains[i],
             isNotified: loaded.notifiedIds.contains(_alertKey(trains[i])),
-            onTap: () {
-              context.push(
-                AppRoutes.seatSelection,
-                extra: SeatSelectionArgs(
-                  train: trains[i],
-                  fromStation: widget.args.fromStation,
-                  toStation: widget.args.toStation,
-                  departureDate: _selectedDate,
-                  fromStationId: widget.args.fromStationId,
-                  toStationId: widget.args.toStationId,
-                  isRoundTrip: widget.args.isRoundTrip,
-                  returnDate: widget.args.returnDate,
-                  isReturnLeg: widget.args.isReturnLeg,
-                  outboundTicket: widget.args.outboundTicket,
-                ),
-              );
-            },
+            actionLabel:
+                widget.args.isQuickBook ? 'حجز سريع ‹' : 'اختيار الكرسي ‹',
+            onTap: () => _onTrainTap(trains[i]),
             onNotifyTap: () =>
                 context.read<ResultsCubit>().toggleSeatAlert(trains[i]),
           ),
