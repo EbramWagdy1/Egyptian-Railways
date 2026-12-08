@@ -19,13 +19,28 @@ class TicketCancelledView extends StatelessWidget {
 
   final TicketDetailsModel ticket;
 
+  String _localizedReason(String? raw) {
+    final trimmed = raw?.trim() ?? '';
+    if (trimmed.isEmpty) return '';
+    switch (trimmed.toLowerCase()) {
+      case 'userrequested':
+        return 'تم الإلغاء بناءً على طلبك';
+      case 'notactivatedintime':
+        return AppStrings.autoCancelledReason(ticket.activationDeadline);
+      case 'admin':
+        return 'تم الإلغاء من قِبل الإدارة';
+      default:
+        return trimmed;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final lowerStatus = ticket.rawStatus.trim().toLowerCase();
     final isAutoCancelled = lowerStatus.contains('autocancel') ||
         lowerStatus.contains('expired') ||
         (ticket.fineAmount != null && ticket.fineAmount! > 0);
-    final reasonText = ticket.cancellationReason?.trim();
+    final reasonText = _localizedReason(ticket.cancellationReason);
 
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -87,7 +102,7 @@ class TicketCancelledView extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        (reasonText != null && reasonText.isNotEmpty)
+                        reasonText.isNotEmpty
                             ? reasonText
                             : isAutoCancelled
                                 ? AppStrings.autoCancelledReason(

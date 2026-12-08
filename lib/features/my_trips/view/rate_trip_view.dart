@@ -35,6 +35,15 @@ class _RateTripViewState extends State<RateTripView> {
   final TextEditingController _notesController = TextEditingController();
   bool _isSubmitting = false;
 
+  static const Map<String, String> _tagToApiEnum = {
+    'راحة الكراسي': 'ComfortableSeats',
+    'الالتزام بالمواعيد': 'OnTime',
+    'نظافة العربة': 'CarriageCleanliness',
+    'سهولة الحجز': 'EasyBooking',
+    'معاملة الموظفين': 'StaffBehaviour',
+    'التكييف': 'AirConditioning',
+  };
+
   @override
   void dispose() {
     _notesController.dispose();
@@ -50,10 +59,13 @@ class _RateTripViewState extends State<RateTripView> {
 
     setState(() => _isSubmitting = true);
     try {
+      final apiTags = _selectedTags
+          .map((t) => _tagToApiEnum[t] ?? t)
+          .toList();
       await getIt<TicketsRepository>().submitTicketRating(
         ticketId: widget.trip.ticketId,
         stars: _rating,
-        tags: _selectedTags.toList(),
+        tags: apiTags,
         comment: _notesController.text.trim(),
       );
       if (!mounted) return;

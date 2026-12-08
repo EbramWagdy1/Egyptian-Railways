@@ -65,13 +65,25 @@ class BookedTripModel {
   }
 
   static String _localizeStatus(String raw) {
-    final lower = raw.trim().toLowerCase();
-    if (lower == 'scheduled' || lower == 'ontime' || lower == 'on_time') {
+    final lower = raw.trim().toLowerCase().replaceAll('_', '');
+    if (lower.contains('pending') ||
+        lower.contains('unactivat') ||
+        lower.contains('awaiting')) {
+      return 'بانتظار التفعيل';
+    }
+    if (lower == 'activated' || lower == 'active') {
+      return 'مفعّلة';
+    }
+    if (lower == 'scheduled' || lower == 'ontime' || lower == 'upcoming') {
       return 'في الميعاد';
     }
+    if (lower == 'inprogress') return 'في الطريق';
+    if (lower == 'confirmed') return 'مؤكد';
+    if (lower == 'completed') return 'اكتملت';
+    if (lower == 'autocancelled') return 'اتلغت تلقائي';
     if (lower.contains('delay')) return 'متأخر';
     if (lower.contains('cancel')) return 'ملغاة';
-    return raw.isEmpty ? 'في الميعاد' : raw;
+    return raw.isEmpty ? 'بانتظار التفعيل' : raw;
   }
 
   static String _formatStartsIn(DateTime? startsAt) {

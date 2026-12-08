@@ -16,6 +16,16 @@ class NextTripTicketCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isPending = trip.statusLabel == AppStrings.pendingActivation;
+    final isNegative =
+        trip.statusLabel.contains('متأخر') || trip.statusLabel.contains('ملغ');
+    final badgeBg = isPending
+        ? AppColors.warningBg
+        : (isNegative ? AppColors.errorBg : AppColors.successBg);
+    final badgeColor = isPending
+        ? AppColors.warningText
+        : (isNegative ? AppColors.errorText : AppColors.success);
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -53,13 +63,13 @@ class NextTripTicketCard extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.successBg,
+                          color: badgeBg,
                           borderRadius: BorderRadius.circular(99),
                         ),
                         child: Text(
                           trip.statusLabel,
                           style: AppTextStyle.badge.copyWith(
-                            color: AppColors.success,
+                            color: badgeColor,
                           ),
                         ),
                       ),

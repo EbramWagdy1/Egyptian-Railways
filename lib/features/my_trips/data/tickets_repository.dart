@@ -208,7 +208,7 @@ class TicketsRepository {
             trainNumber: booking.trainNumber,
             statusLabel: mappedStatus == TripBookingStatus.activated
                 ? AppStrings.activated
-                : AppStrings.onTime,
+                : AppStrings.pendingActivation,
             departureTime: dep != null ? _formatHm(dep) : '--:--',
             arrivalTime:
                 booking.arrival != null ? _formatHm(booking.arrival!) : '--:--',
@@ -400,7 +400,15 @@ class TicketsRepository {
     if (normalized.contains('complete') || normalized == 'used') {
       return TripBookingStatus.completed;
     }
-    if (normalized.contains('activat') || normalized.contains('checked')) {
+    if (normalized.contains('pending') ||
+        normalized.contains('unactivat') ||
+        normalized.contains('awaiting')) {
+      return TripBookingStatus.pendingActivation;
+    }
+    if (normalized == 'activated' ||
+        normalized == 'active' ||
+        normalized == 'checked' ||
+        normalized == 'checkedin') {
       return TripBookingStatus.activated;
     }
     return TripBookingStatus.pendingActivation;

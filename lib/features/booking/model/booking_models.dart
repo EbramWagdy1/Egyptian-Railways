@@ -15,6 +15,54 @@ class PassengerModel {
   final String ticketType;
   final String relationship;
 
+  static String _localizePassengerType(String? raw) {
+    final lower = (raw ?? '').trim().toLowerCase();
+    if (lower == 'foreigner') return 'أجنبي';
+    if (lower == 'egyptian') return 'عادي';
+    return (raw == null || raw.trim().isEmpty) ? 'عادي' : raw.trim();
+  }
+
+  static String _localizeRelationship(String? raw) {
+    switch ((raw ?? '').trim().toLowerCase()) {
+      case 'self':
+        return 'نفسي';
+      case 'family':
+        return 'أسرة';
+      case 'friend':
+        return 'صديق';
+      case 'other':
+        return 'أخرى';
+      default:
+        return (raw == null || raw.trim().isEmpty)
+            ? 'أسرة / صديق'
+            : raw.trim();
+    }
+  }
+
+  static String _apiPassengerType(String raw) {
+    final lower = raw.trim().toLowerCase();
+    if (lower.contains('أجنبي') || lower.contains('foreign')) {
+      return 'Foreigner';
+    }
+    return 'Egyptian';
+  }
+
+  static String _apiRelationship(String raw) {
+    final trimmed = raw.trim();
+    final lower = trimmed.toLowerCase();
+    if (trimmed.contains('نفس') || lower == 'self') return 'Self';
+    if (trimmed.contains('أسرة') ||
+        trimmed.contains('أب') ||
+        trimmed.contains('أخ') ||
+        trimmed.contains('زوج') ||
+        trimmed.contains('ابن') ||
+        lower == 'family') {
+      return 'Family';
+    }
+    if (trimmed.contains('صديق') || lower == 'friend') return 'Friend';
+    return 'Other';
+  }
+
   factory PassengerModel.fromJson(Map<String, dynamic> json) {
     return PassengerModel(
       id: json['id']?.toString(),
@@ -23,19 +71,19 @@ class PassengerModel {
           json['nationalId']?.toString() ??
           json['passportNumber']?.toString() ??
           '',
-      ticketType: json['passengerType']?.toString() ?? 'عادي',
-      relationship: json['relationship']?.toString() ?? 'أسرة / صديق',
+      ticketType: _localizePassengerType(json['passengerType']?.toString()),
+      relationship: _localizeRelationship(json['relationship']?.toString()),
     );
   }
 
   Map<String, dynamic> toApiJson() {
     return {
       'fullName': fullName,
-      'passengerType': ticketType,
+      'passengerType': _apiPassengerType(ticketType),
       'nationalId': nationalId.isEmpty ? null : nationalId,
       'passportNumber': null,
       'nationality': 'مصر',
-      'relationship': relationship,
+      'relationship': _apiRelationship(relationship),
     };
   }
 }
