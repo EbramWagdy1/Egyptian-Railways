@@ -28,7 +28,6 @@ class _AddPassengerViewState extends State<AddPassengerView> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late final TextEditingController _nationalIdController;
-  late String _selectedTicketType;
   late String _selectedRelationship;
 
   @override
@@ -40,8 +39,6 @@ class _AddPassengerViewState extends State<AddPassengerView> {
     _nationalIdController = TextEditingController(
       text: widget.initialPassenger?.nationalId ?? '',
     );
-    _selectedTicketType = widget.initialPassenger?.ticketType ??
-        BookingDummyData.ticketTypes.first;
     _selectedRelationship = widget.initialPassenger?.relationship ??
         BookingDummyData.relationships.first;
   }
@@ -129,7 +126,8 @@ class _AddPassengerViewState extends State<AddPassengerView> {
       PassengerModel(
         fullName: _nameController.text.trim(),
         nationalId: _nationalIdController.text.trim(),
-        ticketType: _selectedTicketType,
+        ticketType: widget.initialPassenger?.ticketType ??
+            BookingDummyData.ticketTypes.first,
         relationship: _selectedRelationship,
       ),
     );
@@ -195,21 +193,6 @@ class _AddPassengerViewState extends State<AddPassengerView> {
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly,
                           ],
-                        ),
-                        const SizedBox(height: 14),
-                        CustomPickerField(
-                          label: AppStrings.ticketType,
-                          value: _selectedTicketType,
-                          onTap: () => _pickOption(
-                            title: AppStrings.ticketType,
-                            options: BookingDummyData.ticketTypes,
-                            currentValue: _selectedTicketType,
-                            onSelected: (val) {
-                              setState(() {
-                                _selectedTicketType = val;
-                              });
-                            },
-                          ),
                         ),
                         const SizedBox(height: 14),
                         CustomPickerField(
