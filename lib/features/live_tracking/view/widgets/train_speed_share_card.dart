@@ -8,10 +8,12 @@ class TrainSpeedShareCard extends StatelessWidget {
     super.key,
     required this.currentSpeed,
     this.onShareTap,
+    this.disabledReason,
   });
 
   final String currentSpeed;
   final VoidCallback? onShareTap;
+  final String? disabledReason;
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +48,7 @@ class TrainSpeedShareCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Material(
-            color: AppColors.sky,
+            color: onShareTap != null ? AppColors.sky : AppColors.background,
             borderRadius: BorderRadius.circular(12),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
@@ -56,12 +58,27 @@ class TrainSpeedShareCard extends StatelessWidget {
                 child: Center(
                   child: Text(
                     AppStrings.shareMyTrip,
-                    style: AppTextStyle.buttonSecondary.copyWith(fontSize: 14),
+                    style: AppTextStyle.buttonSecondary.copyWith(
+                      fontSize: 14,
+                      color: onShareTap != null
+                          ? null
+                          : AppColors.textMuted,
+                    ),
                   ),
                 ),
               ),
             ),
           ),
+          if (onShareTap == null &&
+              disabledReason != null &&
+              disabledReason!.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              disabledReason!,
+              textAlign: TextAlign.center,
+              style: AppTextStyle.micro.copyWith(color: AppColors.textMuted),
+            ),
+          ],
         ],
       ),
     );

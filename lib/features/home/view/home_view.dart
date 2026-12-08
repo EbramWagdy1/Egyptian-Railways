@@ -55,7 +55,8 @@ class _HomeViewState extends State<HomeView> {
 
   String? get _selectedDateLabel {
     if (_departureDate == null) return null;
-    final dep = '${_departureDate!.day} ${_arabicMonths[_departureDate!.month - 1]}';
+    final dep =
+        '${_departureDate!.day} ${_arabicMonths[_departureDate!.month - 1]}';
     if (!_isRoundTrip) return dep;
     if (_returnDate == null) return '$dep · اختار العودة';
     final ret = '${_returnDate!.day} ${_arabicMonths[_returnDate!.month - 1]}';
@@ -116,9 +117,7 @@ class _HomeViewState extends State<HomeView> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
-            content: Text('من فضلك اختر تاريخ الرحلة أولاً'),
-          ),
+          const SnackBar(content: Text('من فضلك اختر تاريخ الرحلة أولاً')),
         );
       return;
     }
@@ -126,9 +125,7 @@ class _HomeViewState extends State<HomeView> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
-            content: Text('من فضلك اختر تاريخ العودة أولاً'),
-          ),
+          const SnackBar(content: Text('من فضلك اختر تاريخ العودة أولاً')),
         );
       return;
     }
@@ -146,18 +143,28 @@ class _HomeViewState extends State<HomeView> {
   }
 
   void _openQuickBookResults(QuickBookModel quickBook) {
-    final from =
-        quickBook.fromStation.isNotEmpty ? quickBook.fromStation : _fromStation;
-    final to =
-        quickBook.toStation.isNotEmpty ? quickBook.toStation : _toStation;
+    final from = quickBook.fromStation.isNotEmpty
+        ? quickBook.fromStation
+        : _fromStation;
+    final to = quickBook.toStation.isNotEmpty
+        ? quickBook.toStation
+        : _toStation;
     context.push(
       AppRoutes.results,
       extra: ResultsArgs(
         fromStation: from,
         toStation: to,
-        departureDate: quickBook.departureDate ?? _departureDate ?? DateTime.now(),
+        fromStationId: quickBook.fromStation.isNotEmpty
+            ? quickBook.fromStationId
+            : null,
+        toStationId: quickBook.toStation.isNotEmpty
+            ? quickBook.toStationId
+            : null,
+        departureDate:
+            quickBook.departureDate ?? _departureDate ?? DateTime.now(),
         returnDate: _returnDate,
         isRoundTrip: quickBook.isRoundTrip,
+        isQuickBook: true,
       ),
     );
   }
@@ -187,9 +194,8 @@ class _HomeViewState extends State<HomeView> {
               } else if (state.actionErrorMessage != null) {
                 final msg = state.actionErrorMessage!;
                 context.read<HomeCubit>().clearActionError();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(msg)),
-                );
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(msg)));
               }
             },
             builder: (context, state) {
@@ -199,9 +205,7 @@ class _HomeViewState extends State<HomeView> {
                     userName: _resolveTopBarName(state),
                     onNotificationTap: () {},
                   ),
-                  Expanded(
-                    child: _buildBody(context, state),
-                  ),
+                  Expanded(child: _buildBody(context, state)),
                 ],
               );
             },
@@ -323,7 +327,12 @@ class _HomeViewState extends State<HomeView> {
               FrequentRoutesCard(
                 routes: loaded.frequentRoutes,
                 onViewAllTap: () => context.go(AppRoutes.trips),
-                onRouteTap: (_) => context.go(AppRoutes.trips),
+                onRouteTap: (route) {
+                  setState(() {
+                    _fromStation = route.fromStation;
+                    _toStation = route.toStation;
+                  });
+                },
               ),
             ],
           ],

@@ -19,7 +19,8 @@ class PassengerModel {
     return PassengerModel(
       id: json['id']?.toString(),
       fullName: json['fullName']?.toString() ?? '',
-      nationalId: json['nationalId']?.toString() ??
+      nationalId:
+          json['nationalId']?.toString() ??
           json['passportNumber']?.toString() ??
           '',
       ticketType: json['passengerType']?.toString() ?? 'عادي',
@@ -194,22 +195,25 @@ class TicketDetailsModel {
     String? fallbackArrivalTime,
     String? fallbackPlatform,
   }) {
-    final depDt =
-        DateTime.tryParse((json['departure'] ?? '').toString())?.toLocal();
-    final cutoffDt =
-        DateTime.tryParse((json['activationCutoff'] ?? '').toString())
-            ?.toLocal();
+    final depDt = DateTime.tryParse((json['departure'] ?? '').toString())
+        ?.toLocal();
+    final cutoffDt = DateTime.tryParse(
+      (json['activationCutoff'] ?? '').toString(),
+    )?.toLocal();
     final rawTrain = (json['trainNumber'] ?? '').toString();
-    final trainNumber =
-        rawTrain.replaceFirst(RegExp(r'^DEMO-', caseSensitive: false), '').trim();
+    final trainNumber = rawTrain
+        .replaceFirst(RegExp(r'^DEMO-', caseSensitive: false), '')
+        .trim();
     final rawStatus = (json['status'] ?? '').toString();
     final lowerStatus = rawStatus.trim().toLowerCase();
-    final isActivated = lowerStatus == 'activated' ||
+    final isActivated =
+        lowerStatus == 'activated' ||
         lowerStatus == 'checked' ||
         lowerStatus == 'completed';
 
     final depHm = depDt != null ? _formatHm(depDt) : '--:--';
-    final arrHm = (fallbackArrivalTime != null && fallbackArrivalTime.isNotEmpty)
+    final arrHm =
+        (fallbackArrivalTime != null && fallbackArrivalTime.isNotEmpty)
         ? fallbackArrivalTime
         : depHm;
     final cutoffHm = cutoffDt != null
@@ -218,7 +222,8 @@ class TicketDetailsModel {
 
     final dateStr = depDt != null ? _formatArabicDate(depDt) : '';
     final now = DateTime.now();
-    final bookingDateStr = '${now.day} ${_arabicMonths[now.month - 1]} ${now.year}';
+    final bookingDateStr =
+        '${now.day} ${_arabicMonths[now.month - 1]} ${now.year}';
 
     return TicketDetailsModel(
       ticketId: (json['ticketId'] ?? '').toString(),
@@ -240,6 +245,48 @@ class TicketDetailsModel {
       bookingDateLabel: bookingDateStr,
       activationDeadline: cutoffHm,
       isActivated: isActivated,
+    );
+  }
+
+  factory TicketDetailsModel.fromBookingConfirmation({
+    required String ticketId,
+    required String qrToken,
+    required String rawStatus,
+    required String trainNumber,
+    required String fromStation,
+    required String toStation,
+    required DateTime departureDate,
+    required String departureTime,
+    required String arrivalTime,
+    required int carriageNumber,
+    required int seatNumber,
+    required String passengerName,
+    required String bookingReference,
+  }) {
+    final depTime = departureTime.isEmpty ? '07:05' : departureTime;
+    final arrTime = arrivalTime.isEmpty ? '13:05' : arrivalTime;
+    final now = DateTime.now();
+
+    return TicketDetailsModel(
+      ticketId: ticketId,
+      qrToken: qrToken,
+      rawStatus: rawStatus,
+      trainNumber: trainNumber,
+      fromStation: fromStation,
+      toStation: toStation,
+      dateLabel: _formatArabicDate(departureDate),
+      departureTime: depTime,
+      arrivalTime: arrTime,
+      carNumber: '$carriageNumber',
+      seatNumber: '$seatNumber',
+      platform: '3',
+      passengerName: passengerName,
+      bookingNumber: bookingReference.isNotEmpty
+          ? bookingReference
+          : 'ENR-BOOKED',
+      bookingDateLabel:
+          '${now.day} ${_arabicMonths[now.month - 1]} ${now.year}',
+      activationDeadline: computeTimeOffset(depTime, -30, fallback: '06:35'),
     );
   }
 

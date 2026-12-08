@@ -28,6 +28,7 @@ class ResultsArgs {
     this.outboundTicket,
     this.fromStationId,
     this.toStationId,
+    this.isQuickBook = false,
   });
 
   final String fromStation;
@@ -39,6 +40,7 @@ class ResultsArgs {
   final TicketDetailsModel? outboundTicket;
   final String? fromStationId;
   final String? toStationId;
+  final bool isQuickBook;
 }
 
 class TrainResultModel {

@@ -8,12 +8,14 @@ class TrainResultCard extends StatelessWidget {
     super.key,
     required this.train,
     this.isNotified = false,
+    this.actionLabel = 'اختيار الكرسي ‹',
     this.onTap,
     this.onNotifyTap,
   });
 
   final TrainResultModel train;
   final bool isNotified;
+  final String actionLabel;
   final VoidCallback? onTap;
   final VoidCallback? onNotifyTap;
 
@@ -113,7 +115,7 @@ class TrainResultCard extends StatelessWidget {
                         style: AppTextStyle.micro,
                       ),
                       Text(
-                        'اختيار الكرسي ‹',
+                        actionLabel,
                         style: AppTextStyle.bodyBold.copyWith(
                           color: AppColors.primary,
                         ),

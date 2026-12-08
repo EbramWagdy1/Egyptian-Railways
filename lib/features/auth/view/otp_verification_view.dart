@@ -11,10 +11,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 class OtpVerificationView extends StatelessWidget {
-  const OtpVerificationView({
-    super.key,
-    this.args,
-  });
+  const OtpVerificationView({super.key, this.args});
 
   final OtpVerificationArgs? args;
 
@@ -30,7 +27,15 @@ class OtpVerificationView extends StatelessWidget {
       child: BlocConsumer<AuthCubit, AuthState>(
         listener: (context, state) {
           if (state is AuthConfirmEmailSuccess) {
-            if (state.autoLoggedIn) {
+            if (args?.isProfileUpdate == true) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(AppStrings.emailConfirmedSuccess),
+                  backgroundColor: AppColors.success,
+                ),
+              );
+              context.pop(true);
+            } else if (state.autoLoggedIn) {
               context.go(AppRoutes.home);
             } else {
               ScaffoldMessenger.of(context).showSnackBar(
@@ -62,13 +67,12 @@ class OtpVerificationView extends StatelessWidget {
             changeTargetLabel: AppStrings.changeEmail,
             isLoading: state is AuthLoading,
             onConfirm: (code) => context.read<AuthCubit>().confirmEmail(
-                  email: email,
-                  code: code,
-                  password: args?.password,
-                ),
-            onResend: () => context
-                .read<AuthCubit>()
-                .resendConfirmationCode(email: email),
+              email: email,
+              code: code,
+              password: args?.password,
+            ),
+            onResend: () =>
+                context.read<AuthCubit>().resendConfirmationCode(email: email),
           );
         },
       ),

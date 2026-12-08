@@ -54,10 +54,10 @@ class _AccountViewBody extends StatelessWidget {
     final result = await showEditProfileBottomSheet(context, user: user);
     if (result == null || !context.mounted) return;
     context.read<AccountCubit>().updateProfile(
-          fullName: result.fullName,
-          email: result.email,
-          phoneNumber: result.phoneNumber,
-        );
+      fullName: result.fullName,
+      email: result.email,
+      phoneNumber: result.phoneNumber,
+    );
   }
 
   @override
@@ -111,10 +111,21 @@ class _AccountViewBody extends StatelessWidget {
                           );
                         }
                         if (state.emailConfirmationRequired) {
-                          context.push(
-                            AppRoutes.otpVerification,
-                            extra: OtpVerificationArgs(email: state.user.email),
-                          );
+                          final cubit = context.read<AccountCubit>();
+                          cubit.clearEmailConfirmation();
+                          context
+                              .push<bool>(
+                                AppRoutes.otpVerification,
+                                extra: OtpVerificationArgs(
+                                  email: state.user.email,
+                                  isProfileUpdate: true,
+                                ),
+                              )
+                              .then((confirmed) {
+                                if (confirmed == true && context.mounted) {
+                                  cubit.loadAccount(forceRefresh: true);
+                                }
+                              });
                         }
                       }
                     },
@@ -174,8 +185,10 @@ class _AccountViewBody extends StatelessWidget {
                                 user: loaded.user,
                                 onEditTap: loaded.isActionLoading
                                     ? null
-                                    : () =>
-                                        _openEditProfile(context, loaded.user),
+                                    : () => _openEditProfile(
+                                        context,
+                                        loaded.user,
+                                      ),
                               ),
                               const SizedBox(height: 12),
                               AccountMenuCard(

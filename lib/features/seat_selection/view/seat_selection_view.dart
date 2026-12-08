@@ -27,10 +27,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 class SeatSelectionView extends StatefulWidget {
-  const SeatSelectionView({
-    super.key,
-    required this.args,
-  });
+  const SeatSelectionView({super.key, required this.args});
 
   final SeatSelectionArgs args;
 
@@ -39,31 +36,6 @@ class SeatSelectionView extends StatefulWidget {
 }
 
 class _SeatSelectionViewState extends State<SeatSelectionView> {
-  static const List<String> _arabicWeekdays = [
-    'الإثنين',
-    'الثلاثاء',
-    'الأربعاء',
-    'الخميس',
-    'الجمعة',
-    'السبت',
-    'الأحد',
-  ];
-
-  static const List<String> _arabicMonths = [
-    'يناير',
-    'فبراير',
-    'مارس',
-    'أبريل',
-    'مايو',
-    'يونيو',
-    'يوليو',
-    'أغسطس',
-    'سبتمبر',
-    'أكتوبر',
-    'نوفمبر',
-    'ديسمبر',
-  ];
-
   final SavedPassengersStore _passengersStore = getIt<SavedPassengersStore>();
   int? _selectedSeat;
   late PassengerModel _passenger;
@@ -132,17 +104,12 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
     }
   }
 
-  String _formatDateLabel(DateTime date) {
-    final weekday = _arabicWeekdays[date.weekday - 1];
-    final month = _arabicMonths[date.month - 1];
-    return '$weekday ${date.day} $month';
-  }
-
   Future<void> _confirmBooking(SeatSelectionLoaded loaded) async {
     if (_selectedSeat == null || loaded.isBooking) return;
     final selectedModel = loaded.seats.firstWhere(
       (s) => s.number == _selectedSeat,
-      orElse: () => SeatModel(number: _selectedSeat!, status: SeatStatus.available),
+      orElse: () =>
+          SeatModel(number: _selectedSeat!, status: SeatStatus.available),
     );
 
     final depTime = widget.args.train.departureTime.isEmpty
@@ -160,45 +127,29 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
     if (agreed != true || !mounted) return;
 
     context.read<SeatSelectionCubit>().confirmBooking(
-          seat: selectedModel,
-          passenger: _passenger,
-          termsVersion: terms.version,
-        );
+      seat: selectedModel,
+      passenger: _passenger,
+      termsVersion: terms.version,
+    );
   }
 
   void _navigateToConfirmed(BookingConfirmationResult booking) {
-    final depTime = widget.args.train.departureTime.isEmpty
-        ? '07:05'
-        : widget.args.train.departureTime;
-    final arrTime = widget.args.train.arrivalTime.isEmpty
-        ? '13:05'
-        : widget.args.train.arrivalTime;
-    final now = DateTime.now();
-
-    final ticket = TicketDetailsModel(
+    final ticket = TicketDetailsModel.fromBookingConfirmation(
       ticketId: booking.ticketId,
       qrToken: booking.qrToken,
       rawStatus: booking.status,
       trainNumber: widget.args.train.trainNumber,
       fromStation: widget.args.fromStation,
       toStation: widget.args.toStation,
-      dateLabel: _formatDateLabel(widget.args.departureDate),
-      departureTime: depTime,
-      arrivalTime: arrTime,
-      carNumber: '${booking.carriageNumber}',
-      seatNumber: '${booking.seatNumber}',
-      platform: '3',
+      departureDate: widget.args.departureDate,
+      departureTime: widget.args.train.departureTime,
+      arrivalTime: widget.args.train.arrivalTime,
+      carriageNumber: booking.carriageNumber,
+      seatNumber: booking.seatNumber,
       passengerName: booking.passengerName.isNotEmpty
           ? booking.passengerName
           : _passenger.fullName,
-      bookingNumber:
-          booking.reference.isNotEmpty ? booking.reference : 'ENR-BOOKED',
-      bookingDateLabel: '${now.day} ${_arabicMonths[now.month - 1]} ${now.year}',
-      activationDeadline: TicketDetailsModel.computeTimeOffset(
-        depTime,
-        -30,
-        fallback: '06:35',
-      ),
+      bookingReference: booking.reference,
     );
 
     getIt<TicketsRepository>().clearCache();
@@ -232,7 +183,8 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
       return;
     }
 
-    final tickets = (widget.args.isReturnLeg && widget.args.outboundTicket != null)
+    final tickets =
+        (widget.args.isReturnLeg && widget.args.outboundTicket != null)
         ? [widget.args.outboundTicket!, ticket]
         : [ticket];
 
@@ -265,8 +217,9 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
               }
             },
             builder: (context, state) {
-              final currentCoach =
-                  state is SeatSelectionLoaded ? state.selectedCarriage : 1;
+              final currentCoach = state is SeatSelectionLoaded
+                  ? state.selectedCarriage
+                  : 1;
 
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -306,9 +259,7 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
                       ],
                     ),
                   ),
-                  Expanded(
-                    child: _buildBody(context, state),
-                  ),
+                  Expanded(child: _buildBody(context, state)),
                 ],
               );
             },
@@ -365,16 +316,15 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           CoachSelectorStrip(
-            carriageNumbers:
-                loaded.carriages.map((c) => c.carriageNumber).toList(),
+            carriageNumbers: loaded.carriages
+                .map((c) => c.carriageNumber)
+                .toList(),
             selectedCoach: loaded.selectedCarriage,
             onCoachSelected: (coach) =>
                 _onCoachSelected(coach, loaded.selectedCarriage),
           ),
           const SizedBox(height: 10),
-          Expanded(
-            child: _buildSeatsArea(context, loaded),
-          ),
+          Expanded(child: _buildSeatsArea(context, loaded)),
           const SizedBox(height: 10),
           const SeatLegendRow(),
           const SizedBox(height: 10),
@@ -449,7 +399,9 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
           ),
           const SizedBox(height: 12),
           CustomButton(
-            text: loaded.isBooking ? 'جاري تأكيد الحجز...' : AppStrings.confirmBooking,
+            text: loaded.isBooking
+                ? 'جاري تأكيد الحجز...'
+                : AppStrings.confirmBooking,
             height: 46,
             borderRadius: 12,
             fontSize: 13,

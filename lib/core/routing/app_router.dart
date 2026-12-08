@@ -26,6 +26,7 @@ import 'package:egyptianrailways/features/home/view/select_station_view.dart';
 import 'package:egyptianrailways/features/home/view_model/home_cubit.dart';
 import 'package:egyptianrailways/features/home/view_model/stations_cubit.dart';
 import 'package:egyptianrailways/features/live_tracking/view/live_tracking_view.dart';
+import 'package:egyptianrailways/features/live_tracking/view_model/live_tracking_cubit.dart';
 import 'package:egyptianrailways/features/my_trips/model/my_trip_model.dart';
 import 'package:egyptianrailways/features/my_trips/view/my_trips_view.dart';
 import 'package:egyptianrailways/features/my_trips/view/rate_trip_view.dart';
@@ -63,9 +64,8 @@ class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.otpVerification,
-        builder: (context, state) => OtpVerificationView(
-          args: state.extra as OtpVerificationArgs?,
-        ),
+        builder: (context, state) =>
+            OtpVerificationView(args: state.extra as OtpVerificationArgs?),
       ),
       GoRoute(
         path: AppRoutes.forgotPassword,
@@ -73,30 +73,25 @@ class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.resetCode,
-        builder: (context, state) => ResetCodeView(
-          args: state.extra as OtpVerificationArgs?,
-        ),
+        builder: (context, state) =>
+            ResetCodeView(args: state.extra as OtpVerificationArgs?),
       ),
       GoRoute(
         path: AppRoutes.newPassword,
-        builder: (context, state) => NewPasswordView(
-          args: state.extra as ResetPasswordArgs?,
-        ),
+        builder: (context, state) =>
+            NewPasswordView(args: state.extra as ResetPasswordArgs?),
       ),
       GoRoute(
         path: AppRoutes.selectStation,
         builder: (context, state) => BlocProvider(
           create: (_) => getIt<StationsCubit>()..loadStations(),
-          child: SelectStationView(
-            selectedStation: state.extra as String?,
-          ),
+          child: SelectStationView(selectedStation: state.extra as String?),
         ),
       ),
       GoRoute(
         path: AppRoutes.selectDate,
-        builder: (context, state) => SelectDateView(
-          args: state.extra as SelectDateArgs,
-        ),
+        builder: (context, state) =>
+            SelectDateView(args: state.extra as SelectDateArgs),
       ),
       GoRoute(
         path: AppRoutes.results,
@@ -120,9 +115,8 @@ class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.rateTrip,
-        builder: (context, state) => RateTripView(
-          trip: state.extra as MyTripModel,
-        ),
+        builder: (context, state) =>
+            RateTripView(trip: state.extra as MyTripModel),
       ),
       GoRoute(
         path: AppRoutes.stations,
@@ -130,9 +124,8 @@ class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.addPassenger,
-        builder: (context, state) => AddPassengerView(
-          initialPassenger: state.extra as PassengerModel?,
-        ),
+        builder: (context, state) =>
+            AddPassengerView(initialPassenger: state.extra as PassengerModel?),
       ),
       GoRoute(
         path: AppRoutes.bookingConfirmed,
@@ -141,9 +134,7 @@ class AppRouter {
           if (extra is BookingConfirmedArgs) {
             return BookingConfirmedView(tickets: extra.tickets);
           }
-          return BookingConfirmedView(
-            tickets: [extra as TicketDetailsModel],
-          );
+          return BookingConfirmedView(tickets: [extra as TicketDetailsModel]);
         },
       ),
       GoRoute(
@@ -170,14 +161,16 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.cancelTicket,
         builder: (context, state) => CancelTicketView(
-          ticket: (state.extra as TicketDetailsModel?) ??
+          ticket:
+              (state.extra as TicketDetailsModel?) ??
               BookingDummyData.sampleTicket,
         ),
       ),
       GoRoute(
         path: AppRoutes.ticketCancelled,
         builder: (context, state) => TicketCancelledView(
-          ticket: (state.extra as TicketDetailsModel?) ??
+          ticket:
+              (state.extra as TicketDetailsModel?) ??
               BookingDummyData.sampleTicket,
         ),
       ),
@@ -217,7 +210,10 @@ class AppRouter {
             routes: [
               GoRoute(
                 path: AppRoutes.track,
-                builder: (context, state) => const LiveTrackingView(),
+                builder: (context, state) => BlocProvider.value(
+                  value: getIt<LiveTrackingCubit>()..loadBookedTrains(),
+                  child: const LiveTrackingView(),
+                ),
               ),
             ],
           ),

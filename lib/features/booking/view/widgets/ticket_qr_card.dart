@@ -3,12 +3,10 @@ import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
 import 'package:egyptianrailways/features/booking/model/booking_models.dart';
 import 'package:flutter/material.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 class TicketQrCard extends StatelessWidget {
-  const TicketQrCard({
-    super.key,
-    required this.ticket,
-  });
+  const TicketQrCard({super.key, required this.ticket});
 
   final TicketDetailsModel ticket;
 
@@ -129,11 +127,22 @@ class TicketQrCard extends StatelessWidget {
                   color: AppColors.card,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: CustomPaint(
-                  painter: _TicketQrPainter(
-                    seed: ticket.qrToken.isNotEmpty
-                        ? ticket.qrToken
-                        : ticket.bookingNumber,
+                child: QrImageView(
+                  data: ticket.ticketId.isNotEmpty
+                      ? ticket.ticketId
+                      : (ticket.qrToken.isNotEmpty
+                            ? ticket.qrToken
+                            : ticket.bookingNumber),
+                  version: QrVersions.auto,
+                  size: 132,
+                  padding: EdgeInsets.zero,
+                  eyeStyle: const QrEyeStyle(
+                    eyeShape: QrEyeShape.square,
+                    color: AppColors.ink,
+                  ),
+                  dataModuleStyle: const QrDataModuleStyle(
+                    dataModuleShape: QrDataModuleShape.square,
+                    color: AppColors.ink,
                   ),
                 ),
               ),
@@ -178,10 +187,7 @@ class TicketQrCard extends StatelessWidget {
 }
 
 class _BottomDetailColumn extends StatelessWidget {
-  const _BottomDetailColumn({
-    required this.label,
-    required this.value,
-  });
+  const _BottomDetailColumn({required this.label, required this.value});
 
   final String label;
   final String value;
@@ -207,76 +213,5 @@ class _BottomDetailColumn extends StatelessWidget {
         ),
       ],
     );
-  }
-}
-
-class _TicketQrPainter extends CustomPainter {
-  const _TicketQrPainter({required this.seed});
-
-  final String seed;
-
-  static const int _gridSize = 21;
-
-  bool _isInFinder(int r, int c) {
-    final topLeft = r < 7 && c < 7;
-    final topRight = r < 7 && c >= _gridSize - 7;
-    final bottomLeft = r >= _gridSize - 7 && c < 7;
-    return topLeft || topRight || bottomLeft;
-  }
-
-  bool _isFinderModuleDark(int r, int c) {
-    final lr = r >= _gridSize - 7 ? r - (_gridSize - 7) : r;
-    final lc = c >= _gridSize - 7 ? c - (_gridSize - 7) : c;
-    if (lr == 0 || lr == 6 || lc == 0 || lc == 6) return true;
-    if (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4) return true;
-    return false;
-  }
-
-  bool _isSeparator(int r, int c) {
-    if (r == 7 && c <= 7) return true;
-    if (c == 7 && r <= 7) return true;
-    if (r == 7 && c >= _gridSize - 8) return true;
-    if (c == _gridSize - 8 && r <= 7) return true;
-    if (r == _gridSize - 8 && c <= 7) return true;
-    if (c == 7 && r >= _gridSize - 8) return true;
-    return false;
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = AppColors.ink;
-    final cellSize = size.width / _gridSize;
-    final seedHash = seed.codeUnits.fold<int>(17, (acc, e) => acc * 31 + e);
-
-    for (int r = 0; r < _gridSize; r++) {
-      for (int c = 0; c < _gridSize; c++) {
-        bool isDark;
-        if (_isInFinder(r, c)) {
-          isDark = _isFinderModuleDark(r, c);
-        } else if (_isSeparator(r, c)) {
-          isDark = false;
-        } else {
-          final v = (r * 37 + c * 19 + seedHash) % 7;
-          isDark = v == 0 || v == 2 || v == 4;
-        }
-
-        if (isDark) {
-          canvas.drawRect(
-            Rect.fromLTWH(
-              c * cellSize,
-              r * cellSize,
-              cellSize + 0.3,
-              cellSize + 0.3,
-            ),
-            paint,
-          );
-        }
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _TicketQrPainter oldDelegate) {
-    return oldDelegate.seed != seed;
   }
 }

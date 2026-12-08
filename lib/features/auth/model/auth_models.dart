@@ -1,16 +1,15 @@
-enum SignupAccountType {
-  egyptian,
-  foreigner,
-}
+enum SignupAccountType { egyptian, foreigner }
 
 class OtpVerificationArgs {
   const OtpVerificationArgs({
     this.email = '',
     this.password,
+    this.isProfileUpdate = false,
   });
 
   final String email;
   final String? password;
+  final bool isProfileUpdate;
 }
 
 class CountryCodeOption {
@@ -30,10 +29,7 @@ class CountryCodeOption {
 }
 
 class ResetPasswordArgs {
-  const ResetPasswordArgs({
-    required this.email,
-    required this.otpCode,
-  });
+  const ResetPasswordArgs({required this.email, required this.otpCode});
 
   final String email;
   final String otpCode;

@@ -7,10 +7,8 @@ import 'package:egyptianrailways/features/booking/model/booking_models.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AccountCubit extends Cubit<AccountState> {
-  AccountCubit({
-    required this.repository,
-    required this.passengersStore,
-  }) : super(const AccountLoading());
+  AccountCubit({required this.repository, required this.passengersStore})
+    : super(const AccountLoading());
 
   final AccountRepository repository;
   final SavedPassengersStore passengersStore;
@@ -39,12 +37,14 @@ class AccountCubit extends Cubit<AccountState> {
     }
 
     try {
-      final user =
-          await repository.getAccountSummary(forceRefresh: forceRefresh);
+      final user = await repository.getAccountSummary(
+        forceRefresh: forceRefresh,
+      );
       List<PassengerModel> passengers = passengersStore.value;
       try {
-        final remotePassengers =
-            await repository.getSavedPassengers(forceRefresh: forceRefresh);
+        final remotePassengers = await repository.getSavedPassengers(
+          forceRefresh: forceRefresh,
+        );
         passengers = remotePassengers;
         if (remotePassengers.isNotEmpty) {
           passengersStore.setPassengers(remotePassengers);
@@ -54,12 +54,7 @@ class AccountCubit extends Cubit<AccountState> {
       }
 
       if (!isClosed) {
-        emit(
-          AccountLoaded(
-            user: user,
-            savedPassengers: passengers,
-          ),
-        );
+        emit(AccountLoaded(user: user, savedPassengers: passengers));
       }
     } catch (error) {
       if (isClosed) return;
@@ -88,6 +83,9 @@ class AccountCubit extends Cubit<AccountState> {
       ),
     );
 
+    final emailChanged =
+        email.trim().toLowerCase() != current.user.email.trim().toLowerCase();
+
     try {
       final result = await repository.updateProfile(
         fullName: fullName,
@@ -97,8 +95,9 @@ class AccountCubit extends Cubit<AccountState> {
       var updatedUser = current.user.copyWith(
         fullName: result.fullName.isNotEmpty ? result.fullName : fullName,
         email: result.email.isNotEmpty ? result.email : email,
-        phoneNumber:
-            result.phoneNumber.isNotEmpty ? result.phoneNumber : phoneNumber,
+        phoneNumber: result.phoneNumber.isNotEmpty
+            ? result.phoneNumber
+            : phoneNumber,
       );
       try {
         updatedUser = await repository.getAccountSummary(forceRefresh: true);
@@ -111,7 +110,8 @@ class AccountCubit extends Cubit<AccountState> {
             user: updatedUser,
             isActionLoading: false,
             successMessage: AppStrings.profileUpdatedSuccess,
-            emailConfirmationRequired: result.emailConfirmationRequired,
+            emailConfirmationRequired:
+                result.emailConfirmationRequired || emailChanged,
           ),
         );
       }
@@ -168,6 +168,15 @@ class AccountCubit extends Cubit<AccountState> {
           ),
         );
       }
+    }
+  }
+
+  void clearEmailConfirmation() {
+    final current = state;
+    if (current is AccountLoaded &&
+        current.emailConfirmationRequired &&
+        !isClosed) {
+      emit(current.copyWith(emailConfirmationRequired: false));
     }
   }
 }
