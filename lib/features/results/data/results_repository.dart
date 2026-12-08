@@ -69,17 +69,16 @@ class ResultsRepository {
     final resolvedFromId = await _resolveStationId(fromStationId, fromStation);
     final resolvedToId = await _resolveStationId(toStationId, toStation);
 
-    final body = <String, dynamic>{
+    final queryParameters = <String, dynamic>{
       'fromStationId': resolvedFromId ?? '',
       'toStationId': resolvedToId ?? '',
       'date': _formatDate(departureDate),
       'passengerCount': passengerCount,
-      if (returnDate != null) 'returnDate': _formatDate(returnDate),
     };
 
-    final response = await apiClient.dio.post(
-      ApiEndpoint.postTravelTripsSearch,
-      data: body,
+    final response = await apiClient.dio.get(
+      ApiEndpoint.travelTripsSearch,
+      queryParameters: queryParameters,
     );
     final payload = _extractPayload(response);
 

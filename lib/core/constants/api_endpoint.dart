@@ -31,6 +31,7 @@ class ApiEndpoint {
   static const String travelMeQuickBook = "travel/me/quick-book";
   static const String travelMeFrequentTrips = "travel/me/frequent-trips";
   static const String travelTripsAvailability = "travel/trips/availability";
+  static const String travelTripsSearch = "travel/trips/search";
   static const String postTravelTripsSearch = "travel/trips/search";
 
   // Seats
