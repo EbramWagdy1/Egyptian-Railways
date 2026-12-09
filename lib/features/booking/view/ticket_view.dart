@@ -1,3 +1,4 @@
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
 import 'package:egyptianrailways/core/routing/app_routes.dart';
 import 'package:egyptianrailways/core/services/service_locator.dart';
 import 'package:egyptianrailways/core/utils/app_assets.dart';
@@ -76,7 +77,7 @@ class _TicketViewState extends State<TicketView> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(AppStrings.ticketSavedToPhone),
           backgroundColor: AppColors.success,
         ),
@@ -96,8 +97,8 @@ class _TicketViewState extends State<TicketView> {
 
     final summary =
         '${AppStrings.train} ${_ticket.trainNumber} · '
-        '${_ticket.fromStation} ← ${_ticket.toStation} · '
-        '${_ticket.departureTime} ← ${_ticket.arrivalTime} · '
+        '${AppL10n.localizeStation(_ticket.fromStation)} ${AppL10n.routeArrow} ${AppL10n.localizeStation(_ticket.toStation)} · '
+        '${_ticket.departureTime} ${AppL10n.routeArrow} ${_ticket.arrivalTime} · '
         '${AppStrings.carAndSeat(_ticket.carNumber, _ticket.seatNumber)} · '
         '${AppStrings.bookingNumber}: ${_ticket.bookingNumber}'
         '${shareUrl != null ? '\n$shareUrl' : ''}';
@@ -127,10 +128,8 @@ class _TicketViewState extends State<TicketView> {
         lowerStatus.contains('expired') ||
         lowerStatus.contains('completed');
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: AppColors.background,
+    return Scaffold(
+      backgroundColor: AppColors.background,
         body: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -149,7 +148,7 @@ class _TicketViewState extends State<TicketView> {
                       onTap: () => context.pop(),
                     ),
                     const SizedBox(width: 10),
-                    const Text(
+                    Text(
                       AppStrings.yourTicket,
                       style: AppTextStyle.h3,
                     ),
@@ -215,7 +214,6 @@ class _TicketViewState extends State<TicketView> {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 }

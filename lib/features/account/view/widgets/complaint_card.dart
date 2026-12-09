@@ -37,6 +37,8 @@ class ComplaintCard extends StatelessWidget {
         );
       case 'inprogress':
       case 'in_progress':
+      case 'underreview':
+      case 'under_review':
       case 'reviewing':
         return (
           label: AppStrings.complaintStatusInProgress,

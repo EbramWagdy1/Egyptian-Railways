@@ -1,3 +1,4 @@
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
@@ -37,7 +38,7 @@ class FrequentRoutesCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 AppStrings.frequentTrips,
                 style: AppTextStyle.bodyBold,
               ),
@@ -63,7 +64,7 @@ class FrequentRoutesCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      '${routes[i].fromStation} ← ${routes[i].toStation}',
+                      '${routes[i].fromStation} ${AppL10n.routeArrow} ${routes[i].toStation}',
                       style: AppTextStyle.smallSemiBold,
                     ),
                     Text(

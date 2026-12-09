@@ -48,10 +48,8 @@ class _StationsViewBodyState extends State<_StationsViewBody> {
   Widget build(BuildContext context) {
     final cubit = context.read<StationsDirectoryCubit>();
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: AppColors.background,
+    return Scaffold(
+      backgroundColor: AppColors.background,
         body: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -116,8 +114,7 @@ class _StationsViewBodyState extends State<_StationsViewBody> {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildStationsBody(

@@ -22,10 +22,8 @@ class ServerErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: AppColors.background,
+    return Scaffold(
+      backgroundColor: AppColors.background,
         body: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -93,7 +91,6 @@ class ServerErrorView extends StatelessWidget {
             ],
           ),
         ),
-      ),
     );
   }
 }

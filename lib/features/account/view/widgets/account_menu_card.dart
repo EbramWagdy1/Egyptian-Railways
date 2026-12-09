@@ -1,3 +1,4 @@
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
@@ -8,7 +9,6 @@ class AccountMenuCard extends StatelessWidget {
     super.key,
     required this.savedPassengersCount,
     required this.language,
-    required this.fontSize,
     this.onSavedPassengersTap,
     this.onSettingsTap,
     this.onSuggestionsTap,
@@ -17,7 +17,6 @@ class AccountMenuCard extends StatelessWidget {
 
   final int savedPassengersCount;
   final String language;
-  final String fontSize;
   final VoidCallback? onSavedPassengersTap;
   final VoidCallback? onSettingsTap;
   final VoidCallback? onSuggestionsTap;
@@ -42,7 +41,7 @@ class AccountMenuCard extends StatelessWidget {
         children: [
           _MenuRow(
             title: AppStrings.savedPassengers,
-            trailingText: '$savedPassengersCount ‹',
+            trailingText: '$savedPassengersCount ${AppL10n.chevron}',
             onTap: onSavedPassengersTap,
           ),
           _MenuRow(
@@ -51,13 +50,8 @@ class AccountMenuCard extends StatelessWidget {
             onTap: onSettingsTap,
           ),
           _MenuRow(
-            title: AppStrings.fontSize,
-            trailingText: fontSize,
-            onTap: onSettingsTap,
-          ),
-          _MenuRow(
             title: AppStrings.suggestionsComplaints,
-            trailingText: '‹',
+            trailingText: AppL10n.chevron,
             onTap: onSuggestionsTap,
           ),
           _MenuRow(

@@ -1,3 +1,4 @@
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
 import 'package:egyptianrailways/core/routing/app_routes.dart';
 import 'package:egyptianrailways/core/services/service_locator.dart';
 import 'package:egyptianrailways/core/utils/app_assets.dart';
@@ -27,10 +28,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 class SeatSelectionView extends StatefulWidget {
-  const SeatSelectionView({
-    super.key,
-    required this.args,
-  });
+  const SeatSelectionView({super.key, required this.args});
 
   final SeatSelectionArgs args;
 
@@ -111,7 +109,8 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
     if (_selectedSeat == null || loaded.isBooking) return;
     final selectedModel = loaded.seats.firstWhere(
       (s) => s.number == _selectedSeat,
-      orElse: () => SeatModel(number: _selectedSeat!, status: SeatStatus.available),
+      orElse: () =>
+          SeatModel(number: _selectedSeat!, status: SeatStatus.available),
     );
 
     final depTime = widget.args.train.departureTime.isEmpty
@@ -129,10 +128,10 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
     if (agreed != true || !mounted) return;
 
     context.read<SeatSelectionCubit>().confirmBooking(
-          seat: selectedModel,
-          passenger: _passenger,
-          termsVersion: terms.version,
-        );
+      seat: selectedModel,
+      passenger: _passenger,
+      termsVersion: terms.version,
+    );
   }
 
   void _navigateToConfirmed(BookingConfirmationResult booking) {
@@ -163,7 +162,7 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(AppStrings.outboundBookedSelectReturn),
             backgroundColor: AppColors.success,
           ),
@@ -185,7 +184,8 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
       return;
     }
 
-    final tickets = (widget.args.isReturnLeg && widget.args.outboundTicket != null)
+    final tickets =
+        (widget.args.isReturnLeg && widget.args.outboundTicket != null)
         ? [widget.args.outboundTicket!, ticket]
         : [ticket];
 
@@ -197,9 +197,7 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
+    return Scaffold(
         backgroundColor: AppColors.background,
         body: SafeArea(
           child: BlocConsumer<SeatSelectionCubit, SeatSelectionState>(
@@ -218,8 +216,9 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
               }
             },
             builder: (context, state) {
-              final currentCoach =
-                  state is SeatSelectionLoaded ? state.selectedCarriage : 1;
+              final currentCoach = state is SeatSelectionLoaded
+                  ? state.selectedCarriage
+                  : 1;
 
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -241,7 +240,7 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
                               onTap: () => context.pop(),
                             ),
                             const SizedBox(width: 10),
-                            const Text(
+                            Text(
                               AppStrings.selectSeatTitle,
                               style: AppTextStyle.h3,
                             ),
@@ -250,7 +249,7 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
                         const SizedBox(width: 8),
                         Flexible(
                           child: Text(
-                            'عربة $currentCoach · قطار ${widget.args.train.trainNumber}',
+                            '${AppStrings.coachNumber(currentCoach)} · ${AppStrings.trainNumber(widget.args.train.trainNumber)}',
                             style: AppTextStyle.caption,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -259,16 +258,13 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
                       ],
                     ),
                   ),
-                  Expanded(
-                    child: _buildBody(context, state),
-                  ),
+                  Expanded(child: _buildBody(context, state)),
                 ],
               );
             },
           ),
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildBody(BuildContext context, SeatSelectionState state) {
@@ -306,7 +302,7 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
     if (loaded.carriages.isEmpty) {
       return Center(
         child: Text(
-          'لا توجد عربات متاحة لهذا القطار',
+          AppStrings.noCarriagesAvailable,
           style: AppTextStyle.body.copyWith(color: AppColors.textMuted),
         ),
       );
@@ -318,16 +314,15 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           CoachSelectorStrip(
-            carriageNumbers:
-                loaded.carriages.map((c) => c.carriageNumber).toList(),
+            carriageNumbers: loaded.carriages
+                .map((c) => c.carriageNumber)
+                .toList(),
             selectedCoach: loaded.selectedCarriage,
             onCoachSelected: (coach) =>
                 _onCoachSelected(coach, loaded.selectedCarriage),
           ),
           const SizedBox(height: 10),
-          Expanded(
-            child: _buildSeatsArea(context, loaded),
-          ),
+          Expanded(child: _buildSeatsArea(context, loaded)),
           const SizedBox(height: 10),
           const SeatLegendRow(),
           const SizedBox(height: 10),
@@ -385,8 +380,10 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
                                 style: AppTextStyle.captionBold,
                               ),
                               const SizedBox(width: 4),
-                              const Icon(
-                                Icons.chevron_left_rounded,
+                              Icon(
+                                AppL10n.isArabic
+                                    ? Icons.chevron_left_rounded
+                                    : Icons.chevron_right_rounded,
                                 size: 18,
                                 color: AppColors.textMuted,
                               ),
@@ -402,7 +399,9 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
           ),
           const SizedBox(height: 12),
           CustomButton(
-            text: loaded.isBooking ? 'جاري تأكيد الحجز...' : AppStrings.confirmBooking,
+            text: loaded.isBooking
+                ? AppStrings.bookingInProgress
+                : AppStrings.confirmBooking,
             height: 46,
             borderRadius: 12,
             fontSize: 13,

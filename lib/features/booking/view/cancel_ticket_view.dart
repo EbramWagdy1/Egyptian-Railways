@@ -104,10 +104,8 @@ class _CancelTicketViewState extends State<CancelTicketView> {
   Widget build(BuildContext context) {
     final warningText = _warningMessage ?? AppStrings.cancelWarning;
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: AppColors.background,
+    return Scaffold(
+      backgroundColor: AppColors.background,
         body: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -126,7 +124,7 @@ class _CancelTicketViewState extends State<CancelTicketView> {
                       onTap: () => context.pop(),
                     ),
                     const SizedBox(width: 10),
-                    const Text(
+                    Text(
                       AppStrings.cancelTicket,
                       style: AppTextStyle.h3,
                     ),
@@ -199,7 +197,7 @@ class _CancelTicketViewState extends State<CancelTicketView> {
                               border: Border.all(color: AppColors.line),
                             ),
                             alignment: Alignment.center,
-                            child: const Text(
+                            child: Text(
                               AppStrings.back,
                               style: AppTextStyle.buttonSecondary,
                             ),
@@ -213,7 +211,6 @@ class _CancelTicketViewState extends State<CancelTicketView> {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 }

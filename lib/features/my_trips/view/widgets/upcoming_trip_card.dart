@@ -1,3 +1,4 @@
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
@@ -25,7 +26,7 @@ class UpcomingTripCard extends StatelessWidget {
 
     final timeRange =
         trip.departureTime != null && trip.arrivalTime != null
-            ? ' · ${trip.departureTime} ← ${trip.arrivalTime}'
+            ? ' · ${trip.departureTime} ${AppL10n.routeArrow} ${trip.arrivalTime}'
             : '';
 
     return Container(
@@ -54,7 +55,7 @@ class UpcomingTripCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        '${trip.fromStation} ← ${trip.toStation}',
+                        '${trip.fromStation} ${AppL10n.routeArrow} ${trip.toStation}',
                         style: AppTextStyle.bodyBold.copyWith(fontSize: 15),
                       ),
                       Container(
@@ -130,13 +131,13 @@ class UpcomingTripCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'قطار ${trip.trainNumber} · ${AppStrings.carAndSeat(trip.carNumber, trip.seatNumber)}',
+                    '${AppStrings.trainNumber(trip.trainNumber)} · ${AppStrings.carAndSeat(trip.carNumber, trip.seatNumber)}',
                     style: AppTextStyle.caption,
                   ),
                   GestureDetector(
                     onTap: onViewTicketTap,
                     child: Text(
-                      '${AppStrings.viewTicket} ‹',
+                      '${AppStrings.viewTicket} ${AppL10n.chevron}',
                       style: AppTextStyle.smallBold.copyWith(
                         color: AppColors.primary,
                       ),

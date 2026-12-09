@@ -1,4 +1,6 @@
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
+import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
 import 'package:flutter/material.dart';
 
@@ -24,9 +26,7 @@ class ShareTrainLocationSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: SafeArea(
+    return SafeArea(
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
@@ -46,12 +46,12 @@ class ShareTrainLocationSheet extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               Text(
-                'شارك مكان القطار',
+                AppStrings.shareTrainLocationTitle,
                 style: AppTextStyle.h3,
               ),
               const SizedBox(height: 4),
               Text(
-                'تحب تشارك إزاي؟',
+                AppStrings.howToShare,
                 style: AppTextStyle.caption.copyWith(
                   color: AppColors.textMuted,
                 ),
@@ -60,8 +60,8 @@ class ShareTrainLocationSheet extends StatelessWidget {
               _ShareOptionCard(
                 icon: Icons.edit_location_alt_rounded,
                 iconBgColor: const Color(0xFFF59E0B),
-                title: 'تبليغ يدوي',
-                subtitle: 'اختار المحطة وحالة القطر الحالية',
+                title: AppStrings.manualReportTitle,
+                subtitle: AppStrings.manualReportSubtitle,
                 onTap: () =>
                     Navigator.of(context).pop(ShareTrainLocationChoice.manual),
               ),
@@ -70,7 +70,7 @@ class ShareTrainLocationSheet extends StatelessWidget {
                 onPressed: () => Navigator.of(context)
                     .pop(ShareTrainLocationChoice.copySummary),
                 icon: const Icon(Icons.copy_rounded, size: 16),
-                label: const Text('نسخ تفاصيل الرحلة للمشاركة'),
+                label: Text(AppStrings.copyTripDetails),
                 style: TextButton.styleFrom(
                   foregroundColor: AppColors.textMuted,
                 ),
@@ -78,7 +78,6 @@ class ShareTrainLocationSheet extends StatelessWidget {
             ],
           ),
         ),
-      ),
     );
   }
 }
@@ -146,8 +145,10 @@ class _ShareOptionCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(
-                Icons.chevron_left_rounded,
+              Icon(
+                AppL10n.isArabic
+                    ? Icons.chevron_left_rounded
+                    : Icons.chevron_right_rounded,
                 color: AppColors.textMuted,
               ),
             ],

@@ -16,7 +16,7 @@ class RateTripNotesField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
+        Text(
           AppStrings.yourNotes,
           style: AppTextStyle.label,
         ),

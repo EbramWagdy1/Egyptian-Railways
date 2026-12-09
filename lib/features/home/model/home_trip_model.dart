@@ -1,32 +1,5 @@
-String _localizeStationName(String raw) {
-  final s = raw.trim();
-  if (s.isEmpty) return s;
-  const map = <String, String>{
-    'cairo station': 'القاهرة',
-    'upper egypt railway station': 'بشتيل',
-    'alexandria station': 'الأسكندرية',
-    'sidi gaber railway station': 'سيدي جابر',
-    'assiut station': 'أسيوط',
-    'aswan station': 'أسوان',
-    'luxor station': 'الأقصر',
-    'sohag station': 'سوهاج',
-    'minya station': 'المنيا',
-    'qena station': 'قنا',
-    'beni suef station': 'بني سويف',
-    'fayoum station': 'الفيوم',
-    'tanta station': 'طنطا',
-    'banha station': 'بنها',
-    'mansoura station': 'المنصورة',
-    'zagazig station': 'الزقازيق',
-    'ismailia station': 'الإسماعيلية',
-    'port said station': 'بورسعيد',
-    'suez station': 'السويس',
-    'damanhour station': 'دمنهور',
-    'shebin el-kom station': 'شبين الكوم',
-    'marsa matrouh station': 'مرسى مطروح',
-  };
-  return map[s.toLowerCase()] ?? s;
-}
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
+import 'package:egyptianrailways/core/utils/app_strings.dart';
 
 class BookedTripModel {
   const BookedTripModel({
@@ -65,29 +38,25 @@ class BookedTripModel {
   }
 
   static String _localizeStatus(String raw) {
-    final lower = raw.trim().toLowerCase();
-    if (lower == 'scheduled' || lower == 'ontime' || lower == 'on_time') {
-      return 'في الميعاد';
+    final lower = raw.trim().toLowerCase().replaceAll('_', '');
+    if (lower.contains('pending') ||
+        lower.contains('unactivat') ||
+        lower.contains('awaiting')) {
+      return AppStrings.pendingActivation;
     }
-    if (lower.contains('delay')) return 'متأخر';
-    if (lower.contains('cancel')) return 'ملغاة';
-    return raw.isEmpty ? 'في الميعاد' : raw;
-  }
-
-  static String _formatStartsIn(DateTime? startsAt) {
-    if (startsAt == null) return '';
-    final diff = startsAt.difference(DateTime.now());
-    if (diff.isNegative) return 'انطلق';
-    final days = diff.inDays;
-    final hours = diff.inHours % 24;
-    final mins = diff.inMinutes % 60;
-    if (days > 0) {
-      return hours > 0 ? '$days ي $hours س' : '$days ي';
+    if (lower == 'activated' || lower == 'active') {
+      return AppStrings.activated;
     }
-    if (hours > 0) {
-      return mins > 0 ? '$hours س $mins د' : '$hours س';
+    if (lower == 'scheduled' || lower == 'ontime' || lower == 'upcoming') {
+      return AppStrings.onTime;
     }
-    return '$mins د';
+    if (lower == 'inprogress') return AppStrings.trainInProgress;
+    if (lower == 'confirmed') return AppStrings.bookingConfirmedStatus;
+    if (lower == 'completed') return AppStrings.completed;
+    if (lower == 'autocancelled') return AppStrings.autoCancelled;
+    if (lower.contains('delay')) return AppStrings.trainDelayed;
+    if (lower.contains('cancel')) return AppStrings.tripsCancelled;
+    return raw.isEmpty ? AppStrings.pendingActivation : raw;
   }
 
   factory BookedTripModel.fromJson(Map<String, dynamic> json) {
@@ -106,7 +75,7 @@ class BookedTripModel {
             ?.toLocal();
 
     final statusRaw =
-        (json['statusLabel'] ?? json['status'] ?? 'في الميعاد').toString();
+        (json['statusLabel'] ?? json['status'] ?? AppStrings.onTime).toString();
     final startsInRaw =
         (json['startsIn'] ?? json['remainingTime'] ?? '').toString();
 
@@ -121,18 +90,19 @@ class BookedTripModel {
         arrDt,
         (json['arrivalTime'] ?? json['arriveTime'] ?? '').toString(),
       ),
-      fromStation: _localizeStationName(
+      fromStation: AppL10n.localizeStation(
         (json['fromStation'] ?? json['fromStationName'] ?? '').toString(),
       ),
       platform: (json['platform'] ?? json['platformNumber'] ?? '-').toString(),
-      toStation: _localizeStationName(
+      toStation: AppL10n.localizeStation(
         (json['toStation'] ?? json['toStationName'] ?? '').toString(),
       ),
       carNumber:
           (json['carNumber'] ?? json['carriageNumber'] ?? '-').toString(),
       seatNumber: (json['seatNumber'] ?? json['seatNo'] ?? '-').toString(),
-      startsIn:
-          startsInRaw.isNotEmpty ? startsInRaw : _formatStartsIn(startsDt),
+      startsIn: startsInRaw.isNotEmpty
+          ? startsInRaw
+          : AppL10n.formatStartsIn(startsDt),
       ticketId: json['ticketId']?.toString(),
       bookingReference:
           (json['bookingReference'] ?? json['reference'])?.toString(),
@@ -181,19 +151,6 @@ class FrequentRouteModel {
   final String? fromStationId;
   final String? toStationId;
 
-  static String _localizeDay(String day) {
-    const days = <String, String>{
-      'saturday': 'كل سبت',
-      'sunday': 'كل أحد',
-      'monday': 'كل إثنين',
-      'tuesday': 'كل ثلاثاء',
-      'wednesday': 'كل أربعاء',
-      'thursday': 'كل خميس',
-      'friday': 'كل جمعة',
-    };
-    return days[day.trim().toLowerCase()] ?? day;
-  }
-
   factory FrequentRouteModel.fromJson(Map<String, dynamic> json) {
     final explicitSchedule = (json['schedule'] ??
             json['usualSchedule'] ??
@@ -205,16 +162,16 @@ class FrequentRouteModel {
       final rawDays = json['days'];
       final depTime = (json['departureTime'] ?? '').toString();
       final dayLabel = (rawDays is List && rawDays.isNotEmpty)
-          ? _localizeDay(rawDays.first.toString())
+          ? AppL10n.localizeRecurringDay(rawDays.first.toString())
           : '';
       schedule = [dayLabel, depTime].where((s) => s.isNotEmpty).join(' · ');
     }
 
     return FrequentRouteModel(
-      fromStation: _localizeStationName(
+      fromStation: AppL10n.localizeStation(
         (json['fromStation'] ?? json['fromStationName'] ?? '').toString(),
       ),
-      toStation: _localizeStationName(
+      toStation: AppL10n.localizeStation(
         (json['toStation'] ?? json['toStationName'] ?? '').toString(),
       ),
       schedule: schedule,

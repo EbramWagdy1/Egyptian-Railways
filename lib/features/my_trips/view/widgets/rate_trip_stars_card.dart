@@ -48,7 +48,7 @@ class RateTripStarsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const Text(
+          Text(
             AppStrings.howWasTrip,
             style: AppTextStyle.h4,
           ),

@@ -1,4 +1,5 @@
 import 'package:egyptianrailways/core/utils/app_colors.dart';
+import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
 import 'package:egyptianrailways/core/widgets/custom_button.dart';
 import 'package:egyptianrailways/features/live_tracking/model/live_tracking_model.dart';
@@ -54,11 +55,11 @@ class _ManualReportBottomSheetState extends State<ManualReportBottomSheet> {
   int _delayMinutes = 15;
   final TextEditingController _noteController = TextEditingController();
 
-  static const _statusOptions = <({String key, String label})>[
-    (key: 'on_time', label: 'في الميعاد'),
-    (key: 'delayed', label: 'متأخر'),
-    (key: 'stopped', label: 'متوقف'),
-  ];
+  static List<({String key, String label})> get _statusOptions => [
+        (key: 'on_time', label: AppStrings.onTime),
+        (key: 'delayed', label: AppStrings.trainDelayed),
+        (key: 'stopped', label: AppStrings.trainStopped),
+      ];
 
   static const _delayOptions = [10, 15, 30, 45, 60];
 
@@ -85,9 +86,7 @@ class _ManualReportBottomSheetState extends State<ManualReportBottomSheet> {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Padding(
+    return Padding(
         padding: EdgeInsets.fromLTRB(16, 12, 16, 16 + bottomInset),
         child: SingleChildScrollView(
           child: Column(
@@ -106,19 +105,22 @@ class _ManualReportBottomSheetState extends State<ManualReportBottomSheet> {
               ),
               const SizedBox(height: 14),
               Text(
-                'تبليغ يدوي عن حالة القطر',
+                AppStrings.manualReportSheetTitle,
                 style: AppTextStyle.h3,
               ),
               const SizedBox(height: 4),
               Text(
-                'اختر المحطة الحالية أو الأقرب وحالة القطر',
+                AppStrings.manualReportSheetSubtitle,
                 style: AppTextStyle.caption.copyWith(
                   color: AppColors.textMuted,
                 ),
               ),
               if (widget.stations.isNotEmpty) ...[
                 const SizedBox(height: 14),
-                const Text('المحطة الحالية / الأقرب', style: AppTextStyle.bodySemiBold),
+                Text(
+                  AppStrings.currentOrNearestStation,
+                  style: AppTextStyle.bodySemiBold,
+                ),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
@@ -143,7 +145,10 @@ class _ManualReportBottomSheetState extends State<ManualReportBottomSheet> {
                 ),
               ],
               const SizedBox(height: 14),
-              const Text('حالة القطر', style: AppTextStyle.bodySemiBold),
+              Text(
+                AppStrings.trainConditionLabel,
+                style: AppTextStyle.bodySemiBold,
+              ),
               const SizedBox(height: 8),
               Row(
                 children: _statusOptions.map((option) {
@@ -185,14 +190,17 @@ class _ManualReportBottomSheetState extends State<ManualReportBottomSheet> {
               ),
               if (_status == 'delayed') ...[
                 const SizedBox(height: 12),
-                const Text('مدة التأخير التقريبية', style: AppTextStyle.captionBold),
+                Text(
+                  AppStrings.approxDelayDuration,
+                  style: AppTextStyle.captionBold,
+                ),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
                   children: _delayOptions.map((mins) {
                     final selected = _delayMinutes == mins;
                     return ChoiceChip(
-                      label: Text('$mins دقيقة'),
+                      label: Text(AppStrings.minutesCount(mins)),
                       selected: selected,
                       onSelected: (_) => setState(() => _delayMinutes = mins),
                       selectedColor: AppColors.primary,
@@ -211,7 +219,7 @@ class _ManualReportBottomSheetState extends State<ManualReportBottomSheet> {
                 controller: _noteController,
                 maxLines: 2,
                 decoration: InputDecoration(
-                  hintText: 'ملاحظة إضافية (اختياري)...',
+                  hintText: AppStrings.optionalNoteHint,
                   hintStyle: AppTextStyle.caption.copyWith(
                     color: AppColors.textHint,
                   ),
@@ -229,7 +237,7 @@ class _ManualReportBottomSheetState extends State<ManualReportBottomSheet> {
               ),
               const SizedBox(height: 16),
               CustomButton(
-                text: 'إرسال البلاغ',
+                text: AppStrings.submitReport,
                 onPressed: () {
                   Navigator.of(context).pop(
                     ManualReportResult(
@@ -245,7 +253,6 @@ class _ManualReportBottomSheetState extends State<ManualReportBottomSheet> {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 }

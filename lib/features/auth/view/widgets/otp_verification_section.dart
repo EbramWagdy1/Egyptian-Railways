@@ -82,7 +82,7 @@ class _OtpVerificationSectionState extends State<OtpVerificationSection> {
       widget.onResend!();
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(AppStrings.codeResentSuccess)),
+        SnackBar(content: Text(AppStrings.codeResentSuccess)),
       );
     }
   }
@@ -92,10 +92,8 @@ class _OtpVerificationSectionState extends State<OtpVerificationSection> {
     final formattedTime = '00:${_secondsRemaining.toString().padLeft(2, '0')}';
     final canResend = _secondsRemaining == 0 && !widget.isLoading;
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: AppColors.background,
+    return Scaffold(
+      backgroundColor: AppColors.background,
         body: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -112,7 +110,7 @@ class _OtpVerificationSectionState extends State<OtpVerificationSection> {
                     children: [
                       AuthHeroIcon(icon: widget.heroIcon),
                       const SizedBox(height: 20),
-                      const Text(
+                      Text(
                         AppStrings.enterCode,
                         textAlign: TextAlign.center,
                         style: AppTextStyle.h2,
@@ -189,7 +187,6 @@ class _OtpVerificationSectionState extends State<OtpVerificationSection> {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 }

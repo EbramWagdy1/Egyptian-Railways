@@ -1,3 +1,5 @@
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
+import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/features/booking/model/booking_models.dart';
 
 enum TrainStatus {
@@ -7,14 +9,23 @@ enum TrainStatus {
 }
 
 enum TrainFilter {
-  all('الكل'),
-  fastest('الأسرع'),
-  firstClass('أولى'),
-  ac('مكيف');
+  all,
+  fastest,
+  firstClass,
+  ac;
 
-  const TrainFilter(this.label);
-
-  final String label;
+  String get label {
+    switch (this) {
+      case TrainFilter.all:
+        return AppStrings.filterAll;
+      case TrainFilter.fastest:
+        return AppStrings.filterFastest;
+      case TrainFilter.firstClass:
+        return AppStrings.filterFirstClass;
+      case TrainFilter.ac:
+        return AppStrings.filterAc;
+    }
+  }
 }
 
 class ResultsArgs {
@@ -83,11 +94,11 @@ class TrainResultModel {
     final lowerName = rawName.toLowerCase();
     String cleanName;
     if (lowerName.contains('vip')) {
-      cleanName = 'VIP';
+      cleanName = AppStrings.tripClassVip;
     } else if (lowerName.contains('mixed-class')) {
-      cleanName = 'متعدد الدرجات';
+      cleanName = AppStrings.tripClassMixed;
     } else if (lowerName.contains('tahya') || lowerName.contains('تحيا مصر')) {
-      cleanName = 'تحيا مصر';
+      cleanName = AppStrings.tripClassTahyaMisr;
     } else {
       cleanName = rawName
           .replaceAll(RegExp(r'\(demo\)', caseSensitive: false), '')
@@ -155,12 +166,18 @@ class TrainResultModel {
         final lower = cls.toLowerCase();
         if (lower.contains('vip') || lower.contains('first')) {
           hasVipOrFirst = true;
-          if (seats > 0) classNamesAr.add(lower.contains('vip') ? 'VIP' : 'أولى');
+          if (seats > 0) {
+            classNamesAr.add(
+              lower.contains('vip')
+                  ? AppStrings.tripClassVip
+                  : AppStrings.filterFirstClass,
+            );
+          }
         } else if (lower.contains('air') || lower.contains('ac')) {
           hasAc = true;
-          if (seats > 0) classNamesAr.add('مكيف');
+          if (seats > 0) classNamesAr.add(AppStrings.tripClassAc);
         } else if (lower.contains('econ')) {
-          if (seats > 0) classNamesAr.add('اقتصادية');
+          if (seats > 0) classNamesAr.add(AppStrings.tripClassEconomy);
         }
       }
     } else if (json['availableSeats'] != null) {
@@ -187,19 +204,16 @@ class TrainResultModel {
 
     final statusLabel = (json['statusLabel'] ??
             (isFull
-                ? 'مكتمل'
-                : (delayMinutes > 0 ? 'متأخر $delayMinutes د' : 'في الميعاد')))
+                ? AppStrings.trainFull
+                : (delayMinutes > 0
+                    ? AppStrings.delayedBy('$delayMinutes')
+                    : AppStrings.onTime)))
         .toString();
 
     final seatsLeftLabel = json['seatsLeftLabel']?.toString() ??
-        (totalSeats > 0 ? 'متبقي $totalSeats كرسي' : null);
+        (totalSeats > 0 ? AppStrings.seatsLeft(totalSeats) : null);
 
-    String durationLabel = '';
-    if (durationMinutes > 0) {
-      final h = durationMinutes ~/ 60;
-      final m = durationMinutes % 60;
-      durationLabel = m > 0 ? '$h س $m د' : '$h س';
-    }
+    final durationLabel = AppL10n.formatDuration(durationMinutes);
     final classSummary = classNamesAr.isNotEmpty ? classNamesAr.join(' · ') : '';
     final durationAndClass = (json['durationAndClass'] ??
             [durationLabel, classSummary].where((s) => s.isNotEmpty).join(' · '))

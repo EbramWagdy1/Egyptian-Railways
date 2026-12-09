@@ -1,3 +1,4 @@
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
 import 'package:egyptianrailways/core/routing/app_routes.dart';
 import 'package:egyptianrailways/core/services/service_locator.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
@@ -23,10 +24,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 class ResultsView extends StatefulWidget {
-  const ResultsView({
-    super.key,
-    required this.args,
-  });
+  const ResultsView({super.key, required this.args});
 
   final ResultsArgs args;
 
@@ -100,10 +98,10 @@ class _ResultsViewState extends State<ResultsView> {
     if (widget.args.isQuickBook) {
       final passenger = _resolveDefaultPassenger();
       context.read<ResultsCubit>().quickBookTrain(
-            train: train,
-            args: widget.args,
-            passenger: passenger,
-          );
+        train: train,
+        args: widget.args,
+        passenger: passenger,
+      );
       return;
     }
 
@@ -156,7 +154,7 @@ class _ResultsViewState extends State<ResultsView> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(AppStrings.outboundBookedSelectReturn),
             backgroundColor: AppColors.success,
           ),
@@ -181,8 +179,8 @@ class _ResultsViewState extends State<ResultsView> {
 
     final tickets =
         (widget.args.isReturnLeg && widget.args.outboundTicket != null)
-            ? [widget.args.outboundTicket!, ticket]
-            : [ticket];
+        ? [widget.args.outboundTicket!, ticket]
+        : [ticket];
 
     context.push(
       AppRoutes.bookingConfirmed,
@@ -192,9 +190,7 @@ class _ResultsViewState extends State<ResultsView> {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
+    return Scaffold(
         backgroundColor: AppColors.background,
         body: SafeArea(
           child: Column(
@@ -263,10 +259,8 @@ class _ResultsViewState extends State<ResultsView> {
                                           widget.args.isReturnLeg
                                               ? AppStrings.returnStepBanner
                                               : AppStrings.outboundStepBanner,
-                                          style:
-                                              AppTextStyle.captionBold.copyWith(
-                                            color: AppColors.ink,
-                                          ),
+                                          style: AppTextStyle.captionBold
+                                              .copyWith(color: AppColors.ink),
                                         ),
                                       ),
                                     ],
@@ -283,9 +277,9 @@ class _ResultsViewState extends State<ResultsView> {
                                     _selectedDate = day;
                                   });
                                   context.read<ResultsCubit>().searchTrips(
-                                        args: widget.args,
-                                        overrideDate: day,
-                                      );
+                                    args: widget.args,
+                                    overrideDate: day,
+                                  );
                                 },
                               ),
                               const SizedBox(height: 8),
@@ -324,7 +318,7 @@ class _ResultsViewState extends State<ResultsView> {
                                       ),
                                       const SizedBox(height: 14),
                                       Text(
-                                        'جاري تأكيد الحجز السريع...',
+                                        AppStrings.quickBookingInProgress,
                                         style: AppTextStyle.bodyBold,
                                       ),
                                     ],
@@ -341,8 +335,7 @@ class _ResultsViewState extends State<ResultsView> {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildResultsBody(BuildContext context, ResultsState state) {
@@ -369,9 +362,9 @@ class _ResultsViewState extends State<ResultsView> {
             CustomButton(
               text: AppStrings.retryConnection,
               onPressed: () => context.read<ResultsCubit>().searchTrips(
-                    args: widget.args,
-                    overrideDate: _selectedDate,
-                  ),
+                args: widget.args,
+                overrideDate: _selectedDate,
+              ),
             ),
           ],
         ),
@@ -385,7 +378,7 @@ class _ResultsViewState extends State<ResultsView> {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
         child: Text(
-          'لا توجد قطارات متاحة في هذا اليوم',
+          AppStrings.noTrainsAvailableToday,
           textAlign: TextAlign.center,
           style: AppTextStyle.body.copyWith(color: AppColors.textMuted),
         ),
@@ -399,8 +392,9 @@ class _ResultsViewState extends State<ResultsView> {
           TrainResultCard(
             train: trains[i],
             isNotified: loaded.notifiedIds.contains(_alertKey(trains[i])),
-            actionLabel:
-                widget.args.isQuickBook ? 'حجز سريع ‹' : 'اختيار الكرسي ‹',
+            actionLabel: widget.args.isQuickBook
+                ? '${AppStrings.quickBook} ${AppL10n.chevron}'
+                : '${AppStrings.selectSeatAction} ${AppL10n.chevron}',
             onTap: () => _onTrainTap(trains[i]),
             onNotifyTap: () =>
                 context.read<ResultsCubit>().toggleSeatAlert(trains[i]),

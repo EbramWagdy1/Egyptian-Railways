@@ -13,7 +13,6 @@ import 'package:egyptianrailways/features/my_trips/view/widgets/my_trips_filter_
 import 'package:egyptianrailways/features/my_trips/view/widgets/my_trips_top_bar.dart';
 import 'package:egyptianrailways/features/my_trips/view/widgets/past_trip_card.dart';
 import 'package:egyptianrailways/features/my_trips/view/widgets/return_trip_suggestion_card.dart';
-import 'package:egyptianrailways/features/my_trips/view/widgets/trip_alerts_card.dart';
 import 'package:egyptianrailways/features/my_trips/view/widgets/trip_fine_banner.dart';
 import 'package:egyptianrailways/features/my_trips/view/widgets/upcoming_trip_card.dart';
 import 'package:egyptianrailways/features/my_trips/view_model/my_trips_cubit.dart';
@@ -47,10 +46,6 @@ class _MyTripsViewBodyState extends State<_MyTripsViewBody> {
   bool _isSearching = false;
   String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
-
-  bool _tripAlertsEnabled = true;
-  bool _oneHourReminderEnabled = true;
-  bool _seatAvailableAlertEnabled = false;
 
   @override
   void dispose() {
@@ -136,9 +131,7 @@ class _MyTripsViewBodyState extends State<_MyTripsViewBody> {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
+    return Scaffold(
         backgroundColor: AppColors.background,
         body: SafeArea(
           bottom: false,
@@ -259,8 +252,7 @@ class _MyTripsViewBodyState extends State<_MyTripsViewBody> {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 
   List<Widget> _buildTabBody(BuildContext context, MyTripsState state) {
@@ -289,8 +281,8 @@ class _MyTripsViewBodyState extends State<_MyTripsViewBody> {
 
     return [
       if (upcoming.isEmpty)
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 20),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 20),
           child: Text(
             AppStrings.noTripsFound,
             textAlign: TextAlign.center,
@@ -305,44 +297,21 @@ class _MyTripsViewBodyState extends State<_MyTripsViewBody> {
           ),
           const SizedBox(height: 12),
         ],
-      if (showExtras) ...[
-        if (state.returnSuggestion != null) ...[
-          ReturnTripSuggestionCard(
-            suggestion: state.returnSuggestion!,
-            onBookReturnTap: () {
-              final suggestion = state.returnSuggestion!;
-              context.push(
-                AppRoutes.results,
-                extra: ResultsArgs(
-                  fromStation: suggestion.fromStation,
-                  toStation: suggestion.toStation,
-                  departureDate: suggestion.suggestedDate,
-                  fromStationId: suggestion.fromStationId,
-                  toStationId: suggestion.toStationId,
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: 12),
-        ],
-        TripAlertsCard(
-          tripAlertsEnabled: _tripAlertsEnabled,
-          onTripAlertsChanged: (value) {
-            setState(() {
-              _tripAlertsEnabled = value;
-            });
-          },
-          oneHourReminderEnabled: _oneHourReminderEnabled,
-          onOneHourReminderChanged: (value) {
-            setState(() {
-              _oneHourReminderEnabled = value;
-            });
-          },
-          seatAvailableAlertEnabled: _seatAvailableAlertEnabled,
-          onSeatAvailableAlertChanged: (value) {
-            setState(() {
-              _seatAvailableAlertEnabled = value;
-            });
+      if (showExtras && state.returnSuggestion != null) ...[
+        ReturnTripSuggestionCard(
+          suggestion: state.returnSuggestion!,
+          onBookReturnTap: () {
+            final suggestion = state.returnSuggestion!;
+            context.push(
+              AppRoutes.results,
+              extra: ResultsArgs(
+                fromStation: suggestion.fromStation,
+                toStation: suggestion.toStation,
+                departureDate: suggestion.suggestedDate,
+                fromStationId: suggestion.fromStationId,
+                toStationId: suggestion.toStationId,
+              ),
+            );
           },
         ),
       ],
@@ -354,9 +323,9 @@ class _MyTripsViewBodyState extends State<_MyTripsViewBody> {
     Widget Function(MyTripModel trip) itemBuilder,
   ) {
     if (trips.isEmpty) {
-      return const [
+      return [
         Padding(
-          padding: EdgeInsets.symmetric(vertical: 32),
+          padding: const EdgeInsets.symmetric(vertical: 32),
           child: Text(
             AppStrings.noTripsFound,
             textAlign: TextAlign.center,

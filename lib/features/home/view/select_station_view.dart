@@ -39,20 +39,13 @@ class _SelectStationViewState extends State<SelectStationView> {
     return source.where((station) {
       final matchesArea =
           _selectedArea == StationArea.all || station.area == _selectedArea;
-      final trimmed = _query.trim();
-      final matchesQuery = trimmed.isEmpty ||
-          station.displayName.contains(trimmed) ||
-          station.shortName.contains(trimmed) ||
-          station.governorate.contains(trimmed);
-      return matchesArea && matchesQuery;
+      return matchesArea && station.matchesQuery(_query);
     }).toList();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
+    return Scaffold(
         backgroundColor: AppColors.background,
         body: SafeArea(
           child: Column(
@@ -72,7 +65,7 @@ class _SelectStationViewState extends State<SelectStationView> {
                       onTap: () => context.pop(),
                     ),
                     const SizedBox(width: 10),
-                    const Text(
+                    Text(
                       AppStrings.selectStation,
                       style: AppTextStyle.h3,
                     ),
@@ -137,7 +130,7 @@ class _SelectStationViewState extends State<SelectStationView> {
                         ),
                       ),
                       const SizedBox(height: 10),
-                      const Text(
+                      Text(
                         AppStrings.popularStations,
                         style: AppTextStyle.sectionTitle,
                       ),
@@ -207,7 +200,7 @@ class _SelectStationViewState extends State<SelectStationView> {
                                       vertical: 20,
                                     ),
                                     child: Text(
-                                      'لا توجد محطات مطابقة',
+                                      AppStrings.noStationsFound,
                                       textAlign: TextAlign.center,
                                       style: AppTextStyle.small,
                                     ),
@@ -219,10 +212,10 @@ class _SelectStationViewState extends State<SelectStationView> {
                                           i++) ...[
                                         _StationRow(
                                           station: stations[i],
-                                          isSelected: widget.selectedStation ==
-                                                  stations[i].shortName ||
-                                              widget.selectedStation ==
-                                                  stations[i].displayName,
+                                          isSelected: stations[i]
+                                              .matchesStationName(
+                                            widget.selectedStation ?? '',
+                                          ),
                                           onTap: () => context.pop(
                                             stations[i].shortName,
                                           ),
@@ -246,8 +239,7 @@ class _SelectStationViewState extends State<SelectStationView> {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 }
 

@@ -71,10 +71,8 @@ class _LoginViewBodyState extends State<_LoginViewBody> {
       builder: (context, state) {
         final isLoading = state is AuthLoading;
 
-        return Directionality(
-          textDirection: TextDirection.rtl,
-          child: Scaffold(
-            backgroundColor: AppColors.background,
+        return Scaffold(
+          backgroundColor: AppColors.background,
             body: SafeArea(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -96,12 +94,12 @@ class _LoginViewBodyState extends State<_LoginViewBody> {
                               ),
                             ),
                             const SizedBox(height: 16),
-                            const Text(
+                            Text(
                               AppStrings.welcomeBack,
                               style: AppTextStyle.h1,
                             ),
                             const SizedBox(height: 4),
-                            const Text(
+                            Text(
                               AppStrings.loginSubtitle,
                               style: AppTextStyle.small,
                             ),
@@ -164,7 +162,7 @@ class _LoginViewBodyState extends State<_LoginViewBody> {
                               child: GestureDetector(
                                 onTap: () =>
                                     context.push(AppRoutes.forgotPassword),
-                                child: const Text(
+                                child: Text(
                                   AppStrings.forgotPassword,
                                   style: AppTextStyle.link,
                                 ),
@@ -187,7 +185,7 @@ class _LoginViewBodyState extends State<_LoginViewBody> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Text(
+                        Text(
                           AppStrings.noAccount,
                           style: AppTextStyle.small,
                         ),
@@ -206,8 +204,7 @@ class _LoginViewBodyState extends State<_LoginViewBody> {
                 ],
               ),
             ),
-          ),
-        );
+          );
       },
     );
   }

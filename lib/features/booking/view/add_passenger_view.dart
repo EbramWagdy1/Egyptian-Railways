@@ -28,7 +28,6 @@ class _AddPassengerViewState extends State<AddPassengerView> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late final TextEditingController _nationalIdController;
-  late String _selectedTicketType;
   late String _selectedRelationship;
 
   @override
@@ -40,8 +39,6 @@ class _AddPassengerViewState extends State<AddPassengerView> {
     _nationalIdController = TextEditingController(
       text: widget.initialPassenger?.nationalId ?? '',
     );
-    _selectedTicketType = widget.initialPassenger?.ticketType ??
-        BookingDummyData.ticketTypes.first;
     _selectedRelationship = widget.initialPassenger?.relationship ??
         BookingDummyData.relationships.first;
   }
@@ -63,10 +60,8 @@ class _AddPassengerViewState extends State<AddPassengerView> {
       context: context,
       backgroundColor: Colors.transparent,
       builder: (sheetContext) {
-        return Directionality(
-          textDirection: TextDirection.rtl,
-          child: Material(
-            color: AppColors.card,
+        return Material(
+          color: AppColors.card,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
             clipBehavior: Clip.antiAlias,
             child: SafeArea(
@@ -113,8 +108,7 @@ class _AddPassengerViewState extends State<AddPassengerView> {
                 ),
               ),
             ),
-          ),
-        );
+          );
       },
     );
 
@@ -129,7 +123,8 @@ class _AddPassengerViewState extends State<AddPassengerView> {
       PassengerModel(
         fullName: _nameController.text.trim(),
         nationalId: _nationalIdController.text.trim(),
-        ticketType: _selectedTicketType,
+        ticketType: widget.initialPassenger?.ticketType ??
+            BookingDummyData.ticketTypes.first,
         relationship: _selectedRelationship,
       ),
     );
@@ -137,10 +132,8 @@ class _AddPassengerViewState extends State<AddPassengerView> {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: AppColors.background,
+    return Scaffold(
+      backgroundColor: AppColors.background,
         body: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -159,7 +152,7 @@ class _AddPassengerViewState extends State<AddPassengerView> {
                       onTap: () => context.pop(),
                     ),
                     const SizedBox(width: 10),
-                    const Text(
+                    Text(
                       AppStrings.addPassenger,
                       style: AppTextStyle.h3,
                     ),
@@ -198,21 +191,6 @@ class _AddPassengerViewState extends State<AddPassengerView> {
                         ),
                         const SizedBox(height: 14),
                         CustomPickerField(
-                          label: AppStrings.ticketType,
-                          value: _selectedTicketType,
-                          onTap: () => _pickOption(
-                            title: AppStrings.ticketType,
-                            options: BookingDummyData.ticketTypes,
-                            currentValue: _selectedTicketType,
-                            onSelected: (val) {
-                              setState(() {
-                                _selectedTicketType = val;
-                              });
-                            },
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        CustomPickerField(
                           label: AppStrings.relationship,
                           value: _selectedRelationship,
                           onTap: () => _pickOption(
@@ -242,7 +220,6 @@ class _AddPassengerViewState extends State<AddPassengerView> {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 }

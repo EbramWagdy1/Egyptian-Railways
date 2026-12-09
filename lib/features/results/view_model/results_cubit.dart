@@ -1,4 +1,5 @@
 import 'package:egyptianrailways/core/errors/api_error_handler.dart';
+import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/features/booking/model/booking_models.dart';
 import 'package:egyptianrailways/features/results/data/results_repository.dart';
 import 'package:egyptianrailways/features/results/model/train_result_model.dart';
@@ -189,7 +190,7 @@ class ResultsCubit extends Cubit<ResultsState> {
           emit(
             latest.copyWith(
               isQuickBooking: false,
-              actionErrorMessage: 'لا توجد مقاعد متاحة في هذا القطار',
+              actionErrorMessage: AppStrings.noSeatsAvailableInTrain,
             ),
           );
         }

@@ -1,3 +1,4 @@
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
 import 'package:flutter/material.dart';
@@ -14,16 +15,6 @@ class ResultsDaysSelector extends StatelessWidget {
   final DateTime selectedDate;
   final ValueChanged<DateTime> onDaySelected;
 
-  static const List<String> _shortWeekdays = [
-    'إثنين',
-    'ثلاثاء',
-    'أربعاء',
-    'خميس',
-    'جمعة',
-    'سبت',
-    'أحد',
-  ];
-
   bool _isSameDay(DateTime a, DateTime b) {
     return a.year == b.year && a.month == b.month && a.day == b.day;
   }
@@ -35,7 +26,7 @@ class ResultsDaysSelector extends StatelessWidget {
         for (int i = 0; i < days.length; i++) ...[
           Expanded(
             child: _DayChip(
-              weekday: _shortWeekdays[days[i].weekday - 1],
+              weekday: AppL10n.shortWeekday(days[i].weekday),
               dayNumber: '${days[i].day}',
               isSelected: _isSameDay(days[i], selectedDate),
               onTap: () => onDaySelected(days[i]),

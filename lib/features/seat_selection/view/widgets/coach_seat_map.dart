@@ -1,4 +1,5 @@
 import 'package:egyptianrailways/core/utils/app_colors.dart';
+import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
 import 'package:egyptianrailways/features/seat_selection/model/seat_selection_model.dart';
 import 'package:flutter/material.dart';
@@ -39,15 +40,15 @@ class CoachSeatMap extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'شباك',
+                AppStrings.windowSeat,
                 style: AppTextStyle.tiny.copyWith(color: const Color(0xFF3E6FA8)),
               ),
               Text(
-                'مقدمة العربة · $availableCount متاح',
+                AppStrings.coachFrontAvailable(availableCount),
                 style: AppTextStyle.micro.copyWith(fontWeight: FontWeight.w600),
               ),
               Text(
-                'شباك',
+                AppStrings.windowSeat,
                 style: AppTextStyle.tiny.copyWith(color: const Color(0xFF3E6FA8)),
               ),
             ],

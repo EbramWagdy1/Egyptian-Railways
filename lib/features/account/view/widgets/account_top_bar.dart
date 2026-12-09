@@ -20,7 +20,7 @@ class AccountTopBar extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Text(
+          Text(
             AppStrings.account,
             style: AppTextStyle.h3,
           ),

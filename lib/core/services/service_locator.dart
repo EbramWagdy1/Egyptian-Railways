@@ -1,6 +1,7 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:egyptianrailways/core/database/cache/cache_helper.dart';
 import 'package:egyptianrailways/core/database/secure_storage/token_storage.dart';
+import 'package:egyptianrailways/core/localization/locale_cubit.dart';
 import 'package:egyptianrailways/core/network/api_client.dart';
 import 'package:egyptianrailways/features/account/data/account_repository.dart';
 import 'package:egyptianrailways/features/account/view_model/account_cubit.dart';
@@ -11,6 +12,7 @@ import 'package:egyptianrailways/features/booking/data/offline_tickets_storage.d
 import 'package:egyptianrailways/features/booking/data/saved_passengers_store.dart';
 import 'package:egyptianrailways/features/home/data/home_repository.dart';
 import 'package:egyptianrailways/features/home/view_model/home_cubit.dart';
+import 'package:egyptianrailways/features/home/view_model/home_state.dart';
 import 'package:egyptianrailways/features/home/view_model/stations_cubit.dart';
 import 'package:egyptianrailways/features/live_tracking/data/live_tracking_repository.dart';
 import 'package:egyptianrailways/features/live_tracking/view_model/live_tracking_cubit.dart';
@@ -121,6 +123,21 @@ void setupServiceLocator() {
   );
   getIt.registerLazySingleton<StationsDirectoryRepository>(
     () => StationsDirectoryRepository(apiClient: getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton<LocaleCubit>(
+    () => LocaleCubit(
+      cacheHelper: getIt<CacheHelper>(),
+      onLocaleChanged: () {
+        getIt<StationsDirectoryRepository>().clearAllCache();
+        if (getIt.isRegistered<TicketsRepository>()) {
+          getIt<TicketsRepository>().clearCache(notify: true);
+        }
+        if (getIt.isRegistered<HomeCubit>() &&
+            getIt<HomeCubit>().state is HomeLoaded) {
+          getIt<HomeCubit>().loadHome(isRefresh: true);
+        }
+      },
+    ),
   );
   getIt.registerFactory<StationsDirectoryCubit>(
     () => StationsDirectoryCubit(

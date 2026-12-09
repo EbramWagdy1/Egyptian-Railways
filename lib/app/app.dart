@@ -1,16 +1,29 @@
-
+import 'package:egyptianrailways/core/localization/locale_cubit.dart';
 import 'package:egyptianrailways/core/routing/app_router.dart';
+import 'package:egyptianrailways/core/services/service_locator.dart';
+import 'package:egyptianrailways/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'سكة حديد مصر',
-      debugShowCheckedModeBanner: false,
-      routerConfig: AppRouter.router,
+    return BlocProvider.value(
+      value: getIt<LocaleCubit>(),
+      child: BlocBuilder<LocaleCubit, Locale>(
+        builder: (context, locale) {
+          return MaterialApp.router(
+            locale: locale,
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            onGenerateTitle: (context) => AppLocalizations.of(context).appName,
+            debugShowCheckedModeBanner: false,
+            routerConfig: AppRouter.router,
+          );
+        },
+      ),
     );
   }
 }

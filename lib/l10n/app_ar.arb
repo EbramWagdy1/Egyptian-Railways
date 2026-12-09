@@ -1,0 +1,530 @@
+{
+  "@@locale": "ar",
+  "appName": "سكة حديد مصر",
+  "next": "التالي",
+  "skip": "تخطي",
+  "back": "رجوع",
+  "confirm": "تأكيد",
+  "cancel": "إلغاء",
+  "viewAll": "عرض الكل",
+  "search": "بحث",
+  "backToHome": "الرجوع للرئيسية",
+  "scanAnother": "مسح تذكرة تانية",
+  "onboardingTitle1": "احجز تذكرتك في دقايق",
+  "onboardingBody1": "ابحث اختار كرسيك وفعّل تذكرتك من شباك المحطة",
+  "onboardingTitle2": "تابع قطرك لحظة بلحظة",
+  "onboardingBody2": "اعرف مكانه والمحطة الجاية وموعد وصوله بالظبط",
+  "onboardingTitle3": "تنبيهات توفر وقتك",
+  "onboardingBody3": "هنبعتلك لو القطر اتأخر أو الرصيف اتغير أو فضي مكان",
+  "start": "ابدأ الآن",
+  "login": "تسجيل الدخول",
+  "loginWithBiometric": "الدخول بالبصمة",
+  "signup": "إنشاء حساب",
+  "signupNow": "سجّل دلوقتي",
+  "email": "البريد الإلكتروني",
+  "password": "كلمة السر",
+  "fullName": "الاسم بالكامل",
+  "mobile": "رقم الموبايل",
+  "nationalId": "الرقم القومي",
+  "agreeTerms": "أوافق على الشروط والأحكام",
+  "foreignerAccount": "حساب للأجانب",
+  "foreigner": "أجنبي · Foreigner",
+  "egyptian": "مصري",
+  "fullNamePassport": "الاسم زي ما في الجواز · Full name",
+  "nationality": "الجنسية · Nationality",
+  "selectNationality": "اختار الجنسية · Select",
+  "passportNumber": "رقم الجواز · Passport number",
+  "passportNote": "هنستخدم رقم الجواز في التذكرة، وهتعرضه عند الركوب.",
+  "verifyMobile": "تأكيد رقم الموبايل",
+  "enterCode": "أدخل كود التأكيد",
+  "resendCode": "إعادة إرسال الكود",
+  "changeMobile": "تغيير رقم الموبايل",
+  "codeSentToMobile": "بعتنالك كود من 6 أرقام على رقم موبايلك المنتهي بـ {lastDigits}",
+  "@codeSentToMobile": {
+    "placeholders": {
+      "lastDigits": { "type": "String" }
+    }
+  },
+  "resendAfter": "ممكن تطلب كود جديد بعد {time}",
+  "@resendAfter": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "forgotPassword": "نسيت كلمة السر؟",
+  "forgotPasswordHint": "اكتب بريدك الإلكتروني وهنبعتلك كود لاستعادة حسابك.",
+  "sendCode": "إرسال الكود",
+  "backToLogin": "الرجوع لتسجيل الدخول",
+  "resetPassword": "استعادة كلمة السر",
+  "codeSentToEmail": "بعتنالك كود من 6 أرقام على بريدك الإلكتروني",
+  "changeEmail": "تغيير البريد الإلكتروني",
+  "newPassword": "كلمة سر جديدة",
+  "chooseNewPassword": "اختار كلمة سر جديدة",
+  "passwordRules": "لازم تكون 8 حروف على الأقل وفيها رقم.",
+  "newPasswordLabel": "كلمة السر الجديدة",
+  "confirmPassword": "تأكيد كلمة السر",
+  "passwordStrong": "قوية",
+  "savePassword": "حفظ كلمة السر",
+  "greeting": "أهلًا يا {name}",
+  "@greeting": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "onTime": "في الميعاد",
+  "whereTo": "رايح فين؟",
+  "from": "من",
+  "to": "إلى",
+  "oneWay": "ذهاب",
+  "bookTicket": "حجز تذكرة",
+  "quickBook": "حجز سريع",
+  "stations": "المحطات",
+  "trackTrain": "تتبع قطر",
+  "myTicketsShort": "تذاكري",
+  "frequentTrips": "رحلات بتكررها",
+  "startsIn": "يبدأ بعد {time}",
+  "@startsIn": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "nextTrip": "رحلتك الجاية · قطار {train}",
+  "@nextTrip": {
+    "placeholders": {
+      "train": { "type": "String" }
+    }
+  },
+  "delayedBy": "متأخر {minutes} د",
+  "@delayedBy": {
+    "placeholders": {
+      "minutes": { "type": "String" }
+    }
+  },
+  "tabHome": "الرئيسية",
+  "tabTrips": "رحلاتي",
+  "tabTrack": "تتبع",
+  "tabAccount": "حسابي",
+  "selectStation": "اختار المحطة",
+  "searchStation": "ابحث عن محطة...",
+  "popularStations": "محطات بتبحث عنها",
+  "areaAll": "الكل",
+  "areaCairo": "القاهرة",
+  "areaUpperEgypt": "الصعيد",
+  "areaDelta": "الدلتا",
+  "selectDate": "اختار التاريخ",
+  "oneWayOnly": "ذهاب فقط",
+  "roundTrip": "ذهاب وعودة",
+  "confirmDate": "تأكيد التاريخ",
+  "chooseSeat": "اختيار الكرسي",
+  "selectSeatTitle": "اختار كرسيك",
+  "confirmBooking": "تأكيد الحجز",
+  "addPassenger": "إضافة راكب",
+  "savedPassengers": "الركاب المحفوظين",
+  "seatsLeft": "متبقي {n} كرسي",
+  "@seatsLeft": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "carAndSeat": "عربة {car} · كرسي {seat}",
+  "@carAndSeat": {
+    "placeholders": {
+      "car": { "type": "String" },
+      "seat": { "type": "String" }
+    }
+  },
+  "trainNumber": "قطر {n}",
+  "@trainNumber": {
+    "placeholders": {
+      "n": { "type": "String" }
+    }
+  },
+  "activationTitle": "لازم تفعّل تذكرتك من المحطة",
+  "departureTime": "ميعاد القطر",
+  "activationDeadline": "آخر ميعاد للتفعيل",
+  "arriveAtStation": "الوصول للمحطة",
+  "activationRule1": "كون موجود في المحطة قبل ميعاد القطر بساعة على الأقل.",
+  "activationRule2": "فعّل التذكرة من شباك المحطة عن طريق مسح الـ QR.",
+  "activationRule3": "لو التذكرة ماتفعلتش قبل الميعاد بـ 30 دقيقة، هتتلغي فورًا.",
+  "activationFineNote": "هتتحسب عليك غرامة بقيمة ثمن التذكرة (1/8)، وبتتدفع مع تذكرتك الجاية في الشباك.",
+  "understoodAndAgree": "فهمت الشروط وموافق",
+  "agreeAndContinue": "أوافق وأكمل الحجز",
+  "bookingConfirmed": "تم الحجز بنجاح",
+  "activateBeforeNote": "فعّل تذكرتك من الشباك قبل {time} وإلا هتتلغي",
+  "@activateBeforeNote": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "beAtStationBefore": "كون في المحطة قبل القطر بساعة لتفعيل تذكرتك",
+  "activationDeadlineNote": "آخر ميعاد للتفعيل {time}. لو ماتفعلتش هتتلغي ويتحسب عليك غرامة 1/8 ثمن التذكرة.",
+  "@activationDeadlineNote": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "status": "الحالة",
+  "pendingActivation": "بانتظار التفعيل",
+  "activated": "مفعّلة",
+  "viewTicket": "عرض التذكرة",
+  "saveOnPhone": "حفظ في الموبايل",
+  "bookingDate": "تاريخ الحجز",
+  "ticketStatus": "حالة التذكرة",
+  "bookingNumber": "رقم الحجز",
+  "cancelTicket": "إلغاء التذكرة",
+  "cancelWarning": "الإلغاء بيرجّع الكرسي متاح لغيرك، ومينفعش يتراجع عنه.",
+  "autoCancelledTitle": "اتلغت تذكرتك تلقائي",
+  "autoCancelledReason": "ماتفعلتش قبل الميعاد بـ 30 دقيقة ({time})",
+  "@autoCancelledReason": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "autoCancelled": "اتلغت تلقائي",
+  "fineDue": "غرامة مستحقة",
+  "fineDueBody": "ثمن التذكرة (1/8)، هتتدفع في شباك المحطة مع تذكرتك الجاية.",
+  "seatReleased": "الكرسي رجع متاح لغيرك.",
+  "bookNewTicket": "احجز تذكرة جديدة",
+  "fineBanner": "عليك غرامة مستحقة (1/8 ثمن تذكرة اتلغت تلقائي)، هتتدفع مع تذكرتك الجاية.",
+  "due": "مستحقة",
+  "myTrips": "رحلاتي",
+  "tripsUpcoming": "قادمة",
+  "tripsPast": "منتهية",
+  "tripsCancelled": "ملغية",
+  "completed": "اكتملت",
+  "rateYourTrip": "قيّم رحلتك",
+  "ratedOutOf": "تم التقييم · {n} من 5",
+  "@ratedOutOf": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "bookReturn": "احجز العودة",
+  "notBooked": "لم تُحجز",
+  "suggestedReturnTrip": "رحلة العودة المقترحة",
+  "searchTripsHint": "ابحث برقم القطر أو المحطة...",
+  "noTripsFound": "مفيش رحلات هنا دلوقتي",
+  "liveTracking": "تتبع القطر",
+  "trackTrainNumber": "تتبع قطر {n}",
+  "@trackTrainNumber": {
+    "placeholders": {
+      "n": { "type": "String" }
+    }
+  },
+  "nextStation": "المحطة الجاية",
+  "tripProgress": "تقدم الرحلة",
+  "remainingDistance": "المسافة المتبقية",
+  "expectedArrival": "الوصول المتوقع",
+  "currentSpeed": "السرعة الحالية",
+  "shareMyTrip": "أنا في القطر الآن - شارك مكانه",
+  "tripShareCopied": "تم نسخ تفاصيل الرحلة للمشاركة",
+  "notifications": "الإشعارات",
+  "rateTripTitle": "قيّم رحلتك",
+  "submitRating": "إرسال التقييم · +{points} نقاط",
+  "@submitRating": {
+    "placeholders": {
+      "points": { "type": "int" }
+    }
+  },
+  "howWasTrip": "إزاي كانت رحلتك؟",
+  "whatDidYouLike": "إيه اللي عجبك؟",
+  "yourNotes": "ملاحظاتك (اختياري)",
+  "notesHint": "اكتب أي حاجة تحب نعرفها...",
+  "ratingVeryBad": "سيئة جدًا",
+  "ratingAcceptable": "مقبولة",
+  "ratingGood": "كويسة",
+  "ratingVeryGood": "كويسة جدًا",
+  "ratingExcellent": "ممتازة",
+  "tagComfortableSeats": "راحة الكراسي",
+  "tagOnTime": "الالتزام بالمواعيد",
+  "tagCarriageCleanliness": "نظافة العربة",
+  "tagEasyBooking": "سهولة الحجز",
+  "tagStaffBehaviour": "معاملة الموظفين",
+  "tagAirConditioning": "التكييف",
+  "account": "حسابي",
+  "settings": "الإعدادات",
+  "language": "اللغة",
+  "security": "الأمان",
+  "logout": "تسجيل الخروج",
+  "suggestionsComplaints": "اقتراحات وشكاوى",
+  "support": "الدعم",
+  "offlineTitle": "مفيش إنترنت",
+  "offlineBody": "تذاكرك المحفوظة لسه متاحة، وتقدر تحاول تاني لما النت يرجع.",
+  "retryConnection": "إعادة المحاولة",
+  "viewSavedTickets": "عرض التذاكر المحفوظة",
+  "serverErrorTitle": "في مشكلة في السيرفر",
+  "serverErrorBody": "السيرفر مش متاح حاليًا، بنشتغل على حل المشكلة. جرب تحاول تاني بعد شوية.",
+  "searchStationHint": "ابحث عن محطة",
+  "nearestTrain": "أقرب قطر",
+  "areaGiza": "الجيزة",
+  "areaAlexandria": "الإسكندرية",
+  "noStationsFound": "لا توجد محطات مطابقة",
+  "passenger": "الراكب",
+  "passengerNameHint": "اسم الراكب",
+  "nationalIdHint": "14 رقم",
+  "relationship": "العلاقة",
+  "savePassenger": "حفظ الراكب",
+  "enterPassengerName": "من فضلك أدخل اسم الراكب",
+  "yourTicket": "تذكرتك",
+  "carAndSeatSlash": "عربة / كرسي",
+  "train": "قطار",
+  "car": "عربة",
+  "seat": "كرسي",
+  "platform": "رصيف",
+  "share": "مشاركة",
+  "edit": "تعديل",
+  "ticketSavedToPhone": "تم حفظ التذكرة في الموبايل",
+  "ticketDetailsCopied": "تم نسخ تفاصيل التذكرة",
+  "confirmCancel": "تأكيد الإلغاء",
+  "choosePassenger": "اختار الراكب",
+  "addNewPassenger": "إضافة راكب جديد",
+  "passengerAdded": "تم إضافة الراكب وحفظه بنجاح",
+  "callUs": "اتصل بنا",
+  "appVersion": "إصدار التطبيق",
+  "general": "عام",
+  "changePassword": "تغيير كلمة السر",
+  "aboutApp": "عن التطبيق",
+  "version": "الإصدار",
+  "termsAndConditions": "الشروط والأحكام",
+  "welcomeBack": "أهلًا بيك",
+  "loginSubtitle": "سجّل دخولك لحجز تذكرتك",
+  "or": "أو",
+  "noAccount": "مفيش حساب؟ ",
+  "alreadyHaveAccount": "عندك حساب؟ ",
+  "loginNow": "سجّل دخولك",
+  "fullNameHint": "إبرام سامي",
+  "verifyEmail": "تأكيد البريد الإلكتروني",
+  "forgotPasswordTitle": "نسيت كلمة السر",
+  "passwordWeak": "ضعيفة",
+  "passwordMedium": "متوسطة",
+  "passwordChangedSuccess": "تم تغيير كلمة السر بنجاح",
+  "codeResentSuccess": "تم إعادة إرسال الكود إلى بريدك الإلكتروني",
+  "invalidEmail": "أدخل بريدًا إلكترونيًا صحيحًا",
+  "invalidPassword": "كلمة السر يجب أن تكون 8 حروف على الأقل وتحتوي على رقم",
+  "passwordsDoNotMatch": "كلمة السر غير متطابقة",
+  "enterRequiredField": "هذا الحقل مطلوب",
+  "invalidNationalId": "الرقم القومي يجب أن يتكون من 14 رقمًا",
+  "invalidMobile": "أدخل رقم موبايل مصري صحيح",
+  "selectNationalityError": "من فضلك اختار الجنسية",
+  "emailConfirmedSuccess": "تم تأكيد البريد الإلكتروني بنجاح، سجّل دخولك الآن",
+  "passwordBilingual": "كلمة السر · Password",
+  "logoutSuccess": "تم تسجيل الخروج بنجاح",
+  "unexpectedError": "حدث خطأ غير متوقع، حاول مرة أخرى",
+  "connectionTimeoutError": "انتهت مهلة الاتصال، تأكد من الإنترنت وحاول تاني",
+  "noConnectionError": "تعذر الاتصال بالسيرفر، تأكد من الإنترنت",
+  "confirmPasswordBilingual": "تأكيد كلمة السر · Confirm password",
+  "selectCountryCode": "اختار كود الدولة · Country code",
+  "passwordMinHint": "8 حروف على الأقل",
+  "editProfile": "تعديل البيانات",
+  "saveChanges": "حفظ التعديلات",
+  "profileUpdatedSuccess": "تم تحديث بيانات الحساب بنجاح",
+  "complaintsSubtitle": "شاركنا اقتراحك أو شكواك وسنتابع معك في أقرب وقت",
+  "complaintTypeLabel": "النوع",
+  "complaintMessageLabel": "التفاصيل",
+  "complaintMessageHint": "اكتب تفاصيل الاقتراح أو الشكوى هنا...",
+  "complaintMessageMinError": "يرجى كتابة حرفين على الأقل",
+  "sendComplaint": "إرسال",
+  "complaintSubmittedSuccess": "تم إرسال رسالتك بنجاح، شكرًا لتواصلك معنا",
+  "previousComplaintsTitle": "الشكاوى والاقتراحات السابقة",
+  "noComplaintsYet": "لم ترسل أي اقتراحات أو شكاوى بعد",
+  "supportResponseLabel": "رد خدمة العملاء",
+  "complaintTypeSuggestion": "اقتراح",
+  "complaintTypeComplaint": "شكوى",
+  "complaintStatusOpen": "قيد المراجعة",
+  "complaintStatusInProgress": "جاري المعالجة",
+  "complaintStatusResolved": "تم الحل",
+  "complaintStatusRejected": "مرفوضة",
+  "stationDeparturesTitle": "مواعيد القطارات",
+  "nextDeparturesTab": "الأقرب الآن",
+  "todayDeparturesTab": "اليوم",
+  "tomorrowDeparturesTab": "غدًا",
+  "pickDateTab": "تاريخ آخر",
+  "noDeparturesFound": "لا توجد رحلات مجدولة في هذا الوقت",
+  "serviceAvailable": "خدمة متاحة",
+  "nearestTrainTomorrow": "أقرب قطر (غدًا)",
+  "noNearbyTrain": "لا يوجد قطر قريب",
+  "destinationTo": "إلى {destination}",
+  "@destinationTo": {
+    "placeholders": {
+      "destination": { "type": "String" }
+    }
+  },
+  "outboundStepBanner": "الخطوة 1 من 2 · اختر قطار الذهاب",
+  "returnStepBanner": "الخطوة 2 من 2 · اختر قطار العودة",
+  "outboundBookedSelectReturn": "تم حجز تذكرة الذهاب بنجاح، اختر الآن قطار العودة",
+  "outboundTicketLabel": "تذكرة الذهاب",
+  "returnTicketLabel": "تذكرة العودة",
+  "saveTicketsOnPhone": "حفظ التذاكر في الموبايل",
+  "ticketsSavedToPhone": "تم حفظ التذاكر في الموبايل",
+  "savedTicketsTitle": "التذاكر المحفوظة",
+  "noSavedTicketsYet": "لم تحفظ أي تذاكر على الموبايل بعد",
+  "ticketRemovedFromSaved": "تم حذف التذكرة من المحفوظات",
+  "ticketCancelledTitle": "تم إلغاء التذكرة",
+  "ticketCancelledSuccess": "تم إلغاء تذكرتك بنجاح",
+  "shareLinkCopied": "تم نسخ رابط مشاركة التذكرة",
+  "ratingSubmittedSuccess": "تم إرسال تقييمك بنجاح، شكرًا لك",
+  "cannotCancelTicket": "لا يمكن إلغاء هذه التذكرة حاليًا",
+  "outstandingFineMessage": "عليك غرامة مستحقة بقيمة {amount} جنيه، هتتدفع مع تذكرتك الجاية في الشباك.",
+  "@outstandingFineMessage": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "pleaseSelectDepartureDate": "من فضلك اختر تاريخ الرحلة أولاً",
+  "pleaseSelectReturnDate": "من فضلك اختر تاريخ العودة أولاً",
+  "chooseReturnLabel": "اختار العودة",
+  "outboundPrefix": "ذهاب",
+  "returnPrefix": "عودة",
+  "chooseDeparturePrompt": "اختار تاريخ الذهاب",
+  "chooseReturnPrompt": "اختار تاريخ العودة",
+  "noTrainsAvailableToday": "لا توجد قطارات متاحة في هذا اليوم",
+  "noCarriagesAvailable": "لا توجد عربات متاحة لهذا القطار",
+  "noSeatsAvailableInTrain": "لا توجد مقاعد متاحة في هذا القطار",
+  "bookingInProgress": "جاري تأكيد الحجز...",
+  "selectSeatAction": "اختيار الكرسي",
+  "notifySeatAvailable": "نبهني لو فضي مكان",
+  "alertEnabledCheck": "تم تفعيل التنبيه ✓",
+  "filterAll": "الكل",
+  "filterFastest": "الأسرع",
+  "filterFirstClass": "أولى",
+  "filterAc": "مكيف",
+  "trainDelayed": "متأخر",
+  "trainFull": "مكتمل",
+  "trainInProgress": "في الطريق",
+  "bookingConfirmedStatus": "مؤكد",
+  "seatLegendAvailable": "متاح",
+  "seatLegendSelected": "مختارك",
+  "seatLegendBooked": "محجوز",
+  "coachNumber": "عربة {n}",
+  "@coachNumber": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "departed": "انطلق",
+  "leftStation": "غادر",
+  "platformNumber": "رصيف {n}",
+  "@platformNumber": {
+    "placeholders": {
+      "n": { "type": "String" }
+    }
+  },
+  "emptyTrackingTitle": "مفيش قطارات محجوزة للتتبع حالياً",
+  "emptyTrackingBody": "لما تحجز رحلة، تقدر تتابع القطر لحظة بلحظة وتبدل بين رحلاتك من هنا.",
+  "bookYourTripNow": "احجز رحلتك دلوقتي",
+  "refresh": "تحديث",
+  "shareTrainLocationTitle": "شارك مكان القطار",
+  "howToShare": "تحب تشارك إزاي؟",
+  "manualReportTitle": "تبليغ يدوي",
+  "manualReportSubtitle": "اختار المحطة وحالة القطر الحالية",
+  "copyTripDetails": "نسخ تفاصيل الرحلة للمشاركة",
+  "manualReportSheetTitle": "تبليغ يدوي عن حالة القطر",
+  "manualReportSheetSubtitle": "اختر المحطة الحالية أو الأقرب وحالة القطر",
+  "currentOrNearestStation": "المحطة الحالية / الأقرب",
+  "trainConditionLabel": "حالة القطر",
+  "trainStopped": "متوقف",
+  "approxDelayDuration": "مدة التأخير التقريبية",
+  "minutesCount": "{m} دقيقة",
+  "@minutesCount": {
+    "placeholders": {
+      "m": { "type": "int" }
+    }
+  },
+  "optionalNoteHint": "ملاحظة إضافية (اختياري)...",
+  "submitReport": "إرسال البلاغ",
+  "reportSentSuccess": "تم إرسال البلاغ بنجاح، شكراً لمساهمتك",
+  "afterMinutes": "بعد {m} دقيقة",
+  "@afterMinutes": {
+    "placeholders": {
+      "m": { "type": "int" }
+    }
+  },
+  "distanceKm": "{km} كم",
+  "@distanceKm": {
+    "placeholders": {
+      "km": { "type": "int" }
+    }
+  },
+  "speedKmh": "{kmh} كم/س",
+  "@speedKmh": {
+    "placeholders": {
+      "kmh": { "type": "int" }
+    }
+  },
+  "termsFineNoteDynamic": "في حالة عدم التفعيل: هتتحسب عليك غرامة بقيمة {fine}، وبتتدفع مع تذكرتك الجاية في الشباك.",
+  "@termsFineNoteDynamic": {
+    "placeholders": {
+      "fine": { "type": "String" }
+    }
+  },
+  "finePercentDefault": "ثمن التذكرة (1/8 · 12.5%)",
+  "finePercentCustom": "{percent}% من قيمة التذكرة",
+  "@finePercentCustom": {
+    "placeholders": {
+      "percent": { "type": "String" }
+    }
+  },
+  "cancellationPenaltiesTitle": "غرامات إلغاء / إرجاع التذاكر:",
+  "cancellationPenaltiesBody": "• قبل السفر بـ 48 ساعة: خصم 25% من قيمة التذكرة.\n• قبل السفر بـ 24 ساعة: خصم 50% من قيمة التذكرة.",
+  "cancelReasonUserRequested": "تم الإلغاء بناءً على طلبك",
+  "cancelReasonAdmin": "تم الإلغاء من قِبل الإدارة",
+  "tripClassEconomy": "اقتصادية",
+  "tripClassAc": "مكيف",
+  "tripClassVip": "VIP",
+  "tripClassMixed": "متعدد الدرجات",
+  "tripClassTahyaMisr": "تحيا مصر",
+  "passengerTypeRegular": "عادي",
+  "passengerTypeForeigner": "أجنبي",
+  "relFamilyFriend": "أسرة / صديق",
+  "relSelf": "نفسي",
+  "relFamily": "أسرة",
+  "relFriend": "صديق",
+  "relOther": "أخرى",
+  "relParent": "أب / أم",
+  "relSibling": "أخ / أخت",
+  "relSpouse": "زوج / زوجة",
+  "relChild": "ابن / ابنة",
+  "date": "التاريخ",
+  "windowSeat": "شباك",
+  "coachFrontAvailable": "مقدمة العربة · {count} متاح",
+  "@coachFrontAvailable": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "quickBookingInProgress": "جاري تأكيد الحجز السريع...",
+  "ticketTypeStudent": "طالب",
+  "ticketTypeSenior": "كبار السن",
+  "ticketTypeSpecialNeeds": "ذوي الهمم",
+  "liveReportHeaderTrain": "بلاغ تتبع قطار {train}",
+  "@liveReportHeaderTrain": {
+    "placeholders": {
+      "train": { "type": "String" }
+    }
+  },
+  "liveReportHeaderTrip": "بلاغ تتبع رحلة ({id})",
+  "@liveReportHeaderTrip": {
+    "placeholders": {
+      "id": { "type": "String" }
+    }
+  },
+  "liveReportStation": "المحطة: {station}",
+  "@liveReportStation": {
+    "placeholders": {
+      "station": { "type": "String" }
+    }
+  },
+  "liveReportStatus": "الحالة: {status}",
+  "@liveReportStatus": {
+    "placeholders": {
+      "status": { "type": "String" }
+    }
+  },
+  "liveReportNote": "ملاحظة: {note}",
+  "@liveReportNote": {
+    "placeholders": {
+      "note": { "type": "String" }
+    }
+  },
+  "samplePassengerName": "إبرام سامي"
+}
