@@ -1,3 +1,4 @@
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
 import 'package:egyptianrailways/core/utils/app_assets.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
@@ -21,41 +22,6 @@ class SelectDateView extends StatefulWidget {
 }
 
 class _SelectDateViewState extends State<SelectDateView> {
-  static const List<String> _arabicWeekdays = [
-    'سبت',
-    'أحد',
-    'إثنين',
-    'ثلاثاء',
-    'أربعاء',
-    'خميس',
-    'جمعة',
-  ];
-
-  static const List<String> _arabicMonths = [
-    'يناير',
-    'فبراير',
-    'مارس',
-    'أبريل',
-    'مايو',
-    'يونيو',
-    'يوليو',
-    'أغسطس',
-    'سبتمبر',
-    'أكتوبر',
-    'نوفمبر',
-    'ديسمبر',
-  ];
-
-  static const List<String> _fullArabicWeekdays = [
-    'الإثنين',
-    'الثلاثاء',
-    'الأربعاء',
-    'الخميس',
-    'الجمعة',
-    'السبت',
-    'الأحد',
-  ];
-
   late DateTime _today;
   late DateTime _displayedMonth;
   DateTime? _departureDate;
@@ -137,28 +103,23 @@ class _SelectDateViewState extends State<SelectDateView> {
     });
   }
 
-  String _formatArabicDate(DateTime date) {
-    final weekdayName = _fullArabicWeekdays[date.weekday - 1];
-    final monthName = _arabicMonths[date.month - 1];
-    return '$weekdayName ${date.day} $monthName';
-  }
-
   String get _summaryText {
-    final route = '${widget.args.fromStation} ← ${widget.args.toStation}';
+    final route =
+        '${AppL10n.localizeStation(widget.args.fromStation)} ${AppL10n.routeArrow} ${AppL10n.localizeStation(widget.args.toStation)}';
     if (!widget.args.isRoundTrip) {
       if (_departureDate == null) {
-        return 'اختار تاريخ الذهاب · $route';
+        return '${AppStrings.chooseDeparturePrompt} · $route';
       }
-      return 'ذهاب: ${_formatArabicDate(_departureDate!)} · $route';
+      return '${AppStrings.outboundPrefix} ${AppL10n.formatFullDate(_departureDate!)} · $route';
     }
 
     if (_departureDate == null) {
-      return 'اختار تاريخ الذهاب والعودة · $route';
+      return '${AppStrings.chooseDeparturePrompt} · $route';
     }
     if (_returnDate == null) {
-      return 'ذهاب: ${_formatArabicDate(_departureDate!)} · اختار تاريخ العودة';
+      return '${AppStrings.outboundPrefix} ${AppL10n.formatFullDate(_departureDate!)} · ${AppStrings.chooseReturnPrompt}';
     }
-    return 'ذهاب: ${_formatArabicDate(_departureDate!)} · عودة: ${_formatArabicDate(_returnDate!)}';
+    return '${AppStrings.outboundPrefix} ${AppL10n.formatFullDate(_departureDate!)} · ${AppStrings.returnPrefix} ${AppL10n.formatFullDate(_returnDate!)}';
   }
 
   List<DateTime?> _buildMonthCells() {
@@ -183,12 +144,9 @@ class _SelectDateViewState extends State<SelectDateView> {
   Widget build(BuildContext context) {
     final cells = _buildMonthCells();
     final weekCount = cells.length ~/ 7;
-    final monthTitle =
-        '${_arabicMonths[_displayedMonth.month - 1]} ${_displayedMonth.year}';
+    final monthTitle = AppL10n.formatMonthYear(_displayedMonth);
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
+    return Scaffold(
         backgroundColor: AppColors.background,
         body: SafeArea(
           child: Column(
@@ -208,7 +166,7 @@ class _SelectDateViewState extends State<SelectDateView> {
                       onTap: () => context.pop(),
                     ),
                     const SizedBox(width: 10),
-                    const Text(
+                    Text(
                       AppStrings.selectDate,
                       style: AppTextStyle.h3,
                     ),
@@ -243,7 +201,9 @@ class _SelectDateViewState extends State<SelectDateView> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 _MonthArrowButton(
-                                  icon: Icons.chevron_right_rounded,
+                                  icon: AppL10n.isArabic
+                                      ? Icons.chevron_right_rounded
+                                      : Icons.chevron_left_rounded,
                                   enabled: _canGoToPreviousMonth,
                                   onTap: _previousMonth,
                                 ),
@@ -252,7 +212,9 @@ class _SelectDateViewState extends State<SelectDateView> {
                                   style: AppTextStyle.h4,
                                 ),
                                 _MonthArrowButton(
-                                  icon: Icons.chevron_left_rounded,
+                                  icon: AppL10n.isArabic
+                                      ? Icons.chevron_left_rounded
+                                      : Icons.chevron_right_rounded,
                                   enabled: true,
                                   onTap: _nextMonth,
                                 ),
@@ -260,7 +222,7 @@ class _SelectDateViewState extends State<SelectDateView> {
                             ),
                             const SizedBox(height: 10),
                             Row(
-                              children: _arabicWeekdays
+                              children: AppL10n.calendarHeaderWeekdays
                                   .map(
                                     (wd) => Expanded(
                                       child: Text(
@@ -384,8 +346,7 @@ class _SelectDateViewState extends State<SelectDateView> {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 }
 

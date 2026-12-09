@@ -1,3 +1,4 @@
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
 import 'package:egyptianrailways/core/routing/app_routes.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
@@ -38,29 +39,13 @@ class _HomeViewState extends State<HomeView> {
     super.dispose();
   }
 
-  static const List<String> _arabicMonths = [
-    'يناير',
-    'فبراير',
-    'مارس',
-    'أبريل',
-    'مايو',
-    'يونيو',
-    'يوليو',
-    'أغسطس',
-    'سبتمبر',
-    'أكتوبر',
-    'نوفمبر',
-    'ديسمبر',
-  ];
-
   String? get _selectedDateLabel {
     if (_departureDate == null) return null;
-    final dep =
-        '${_departureDate!.day} ${_arabicMonths[_departureDate!.month - 1]}';
+    final dep = AppL10n.formatShortMonthDay(_departureDate!);
     if (!_isRoundTrip) return dep;
-    if (_returnDate == null) return '$dep · اختار العودة';
-    final ret = '${_returnDate!.day} ${_arabicMonths[_returnDate!.month - 1]}';
-    return '$dep ← $ret';
+    if (_returnDate == null) return '$dep · ${AppStrings.chooseReturnLabel}';
+    final ret = AppL10n.formatShortMonthDay(_returnDate!);
+    return '$dep ${AppL10n.routeArrow} $ret';
   }
 
   void _swapStations() {
@@ -72,7 +57,7 @@ class _HomeViewState extends State<HomeView> {
   }
 
   Future<void> _selectStation({required bool isFrom}) async {
-    final current = isFrom ? _fromStation : _toStation;
+    final current = AppL10n.localizeStation(isFrom ? _fromStation : _toStation);
     final selected = await context.push<String>(
       AppRoutes.selectStation,
       extra: current,
@@ -117,7 +102,7 @@ class _HomeViewState extends State<HomeView> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(content: Text('من فضلك اختر تاريخ الرحلة أولاً')),
+          SnackBar(content: Text(AppStrings.pleaseSelectDepartureDate)),
         );
       return;
     }
@@ -125,7 +110,7 @@ class _HomeViewState extends State<HomeView> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(content: Text('من فضلك اختر تاريخ العودة أولاً')),
+          SnackBar(content: Text(AppStrings.pleaseSelectReturnDate)),
         );
       return;
     }
@@ -133,8 +118,8 @@ class _HomeViewState extends State<HomeView> {
     context.push(
       AppRoutes.results,
       extra: ResultsArgs(
-        fromStation: _fromStation,
-        toStation: _toStation,
+        fromStation: AppL10n.localizeStation(_fromStation),
+        toStation: AppL10n.localizeStation(_toStation),
         departureDate: _departureDate!,
         returnDate: _returnDate,
         isRoundTrip: _isRoundTrip,
@@ -178,9 +163,7 @@ class _HomeViewState extends State<HomeView> {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
+    return Scaffold(
         backgroundColor: AppColors.background,
         body: SafeArea(
           bottom: false,
@@ -211,7 +194,6 @@ class _HomeViewState extends State<HomeView> {
             },
           ),
         ),
-      ),
     );
   }
 
@@ -296,8 +278,8 @@ class _HomeViewState extends State<HomeView> {
               const SizedBox(height: 20),
             ],
             BookingSearchCard(
-              fromStation: _fromStation,
-              toStation: _toStation,
+              fromStation: AppL10n.localizeStation(_fromStation),
+              toStation: AppL10n.localizeStation(_toStation),
               isRoundTrip: _isRoundTrip,
               selectedDateLabel: _selectedDateLabel,
               onFromTap: () => _selectStation(isFrom: true),

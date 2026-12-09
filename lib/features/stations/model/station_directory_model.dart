@@ -1,15 +1,28 @@
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 
 enum StationFilterArea {
-  all(AppStrings.areaAll, null),
-  cairo(AppStrings.areaCairo, 'Cairo'),
-  delta(AppStrings.areaDelta, 'Delta'),
-  upperEgypt(AppStrings.areaUpperEgypt, 'UpperEgypt');
+  all(null),
+  cairo('Cairo'),
+  delta('Delta'),
+  upperEgypt('UpperEgypt');
 
-  const StationFilterArea(this.label, this.apiValue);
+  const StationFilterArea(this.apiValue);
 
-  final String label;
   final String? apiValue;
+
+  String get label {
+    switch (this) {
+      case StationFilterArea.all:
+        return AppStrings.areaAll;
+      case StationFilterArea.cairo:
+        return AppStrings.areaCairo;
+      case StationFilterArea.delta:
+        return AppStrings.areaDelta;
+      case StationFilterArea.upperEgypt:
+        return AppStrings.areaUpperEgypt;
+    }
+  }
 
   static StationFilterArea fromApiRegion(String? region) {
     final normalized = (region ?? '').trim().toLowerCase();
@@ -30,7 +43,7 @@ class StationDirectoryModel {
   const StationDirectoryModel({
     required this.id,
     required this.code,
-    required this.name,
+    required this.nameAr,
     required this.nameEn,
     required this.region,
     required this.hasService,
@@ -42,7 +55,7 @@ class StationDirectoryModel {
 
   final String id;
   final String code;
-  final String name;
+  final String nameAr;
   final String nameEn;
   final String region;
   final bool hasService;
@@ -50,6 +63,10 @@ class StationDirectoryModel {
   final String? nearestTrainTime;
   final bool nearestTrainIsTomorrow;
   final bool isLoadingNextDeparture;
+
+  String get name => AppL10n.isArabic
+      ? (nameAr.isNotEmpty ? nameAr : nameEn)
+      : (nameEn.isNotEmpty ? nameEn : nameAr);
 
   String get subtitle {
     final areaLabel = area != StationFilterArea.all ? area.label : region;
@@ -69,7 +86,7 @@ class StationDirectoryModel {
     return StationDirectoryModel(
       id: (json['id'] ?? '').toString(),
       code: (json['code'] ?? '').toString().trim(),
-      name: nameAr.isNotEmpty ? nameAr : nameEn,
+      nameAr: nameAr.isNotEmpty ? nameAr : nameEn,
       nameEn: nameEn,
       region: region,
       hasService: json['hasService'] == true,
@@ -86,7 +103,7 @@ class StationDirectoryModel {
     return StationDirectoryModel(
       id: id,
       code: code,
-      name: name,
+      nameAr: nameAr,
       nameEn: nameEn,
       region: region,
       hasService: hasService,

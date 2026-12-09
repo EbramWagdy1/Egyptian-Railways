@@ -1,4 +1,6 @@
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
+import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
 import 'package:egyptianrailways/features/results/model/train_result_model.dart';
 import 'package:flutter/material.dart';
@@ -8,14 +10,14 @@ class TrainResultCard extends StatelessWidget {
     super.key,
     required this.train,
     this.isNotified = false,
-    this.actionLabel = 'اختيار الكرسي ‹',
+    this.actionLabel,
     this.onTap,
     this.onNotifyTap,
   });
 
   final TrainResultModel train;
   final bool isNotified;
-  final String actionLabel;
+  final String? actionLabel;
   final VoidCallback? onTap;
   final VoidCallback? onNotifyTap;
 
@@ -115,7 +117,8 @@ class TrainResultCard extends StatelessWidget {
                         style: AppTextStyle.micro,
                       ),
                       Text(
-                        actionLabel,
+                        actionLabel ??
+                            '${AppStrings.selectSeatAction} ${AppL10n.chevron}',
                         style: AppTextStyle.bodyBold.copyWith(
                           color: AppColors.primary,
                         ),
@@ -214,7 +217,9 @@ class _FullTrainCard extends StatelessWidget {
               ),
               alignment: Alignment.center,
               child: Text(
-                isNotified ? 'تم تفعيل التنبيه ✓' : 'نبهني لو فضي مكان',
+                isNotified
+                    ? AppStrings.alertEnabledCheck
+                    : AppStrings.notifySeatAvailable,
                 style: AppTextStyle.smallBold.copyWith(
                   color: isNotified ? AppColors.success : AppColors.ink,
                 ),

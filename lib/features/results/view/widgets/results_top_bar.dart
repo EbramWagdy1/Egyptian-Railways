@@ -1,3 +1,4 @@
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
 import 'package:egyptianrailways/core/utils/app_assets.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
@@ -37,7 +38,7 @@ class ResultsTopBar extends StatelessWidget {
                 const SizedBox(width: 10),
                 Flexible(
                   child: Text(
-                    '$fromStation ← $toStation',
+                    '${AppL10n.localizeStation(fromStation)} ${AppL10n.routeArrow} ${AppL10n.localizeStation(toStation)}',
                     style: AppTextStyle.h3,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

@@ -24,11 +24,11 @@ class TicketCancelledView extends StatelessWidget {
     if (trimmed.isEmpty) return '';
     switch (trimmed.toLowerCase()) {
       case 'userrequested':
-        return 'تم الإلغاء بناءً على طلبك';
+        return AppStrings.cancelReasonUserRequested;
       case 'notactivatedintime':
         return AppStrings.autoCancelledReason(ticket.activationDeadline);
       case 'admin':
-        return 'تم الإلغاء من قِبل الإدارة';
+        return AppStrings.cancelReasonAdmin;
       default:
         return trimmed;
     }
@@ -42,10 +42,8 @@ class TicketCancelledView extends StatelessWidget {
         (ticket.fineAmount != null && ticket.fineAmount! > 0);
     final reasonText = _localizedReason(ticket.cancellationReason);
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: AppColors.background,
+    return Scaffold(
+      backgroundColor: AppColors.background,
         body: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -64,7 +62,7 @@ class TicketCancelledView extends StatelessWidget {
                       onTap: () => context.pop(),
                     ),
                     const SizedBox(width: 10),
-                    const Text(
+                    Text(
                       AppStrings.ticketStatus,
                       style: AppTextStyle.h3,
                     ),
@@ -165,7 +163,6 @@ class TicketCancelledView extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 }

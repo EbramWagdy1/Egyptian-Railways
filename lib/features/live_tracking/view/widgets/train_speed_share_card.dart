@@ -36,7 +36,7 @@ class TrainSpeedShareCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 AppStrings.currentSpeed,
                 style: AppTextStyle.bodySemiBold,
               ),

@@ -131,9 +131,7 @@ class _MyTripsViewBodyState extends State<_MyTripsViewBody> {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
+    return Scaffold(
         backgroundColor: AppColors.background,
         body: SafeArea(
           bottom: false,
@@ -254,8 +252,7 @@ class _MyTripsViewBodyState extends State<_MyTripsViewBody> {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 
   List<Widget> _buildTabBody(BuildContext context, MyTripsState state) {
@@ -284,8 +281,8 @@ class _MyTripsViewBodyState extends State<_MyTripsViewBody> {
 
     return [
       if (upcoming.isEmpty)
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 20),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 20),
           child: Text(
             AppStrings.noTripsFound,
             textAlign: TextAlign.center,
@@ -326,9 +323,9 @@ class _MyTripsViewBodyState extends State<_MyTripsViewBody> {
     Widget Function(MyTripModel trip) itemBuilder,
   ) {
     if (trips.isEmpty) {
-      return const [
+      return [
         Padding(
-          padding: EdgeInsets.symmetric(vertical: 32),
+          padding: const EdgeInsets.symmetric(vertical: 32),
           child: Text(
             AppStrings.noTripsFound,
             textAlign: TextAlign.center,

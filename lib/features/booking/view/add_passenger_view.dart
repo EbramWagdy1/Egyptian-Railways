@@ -60,10 +60,8 @@ class _AddPassengerViewState extends State<AddPassengerView> {
       context: context,
       backgroundColor: Colors.transparent,
       builder: (sheetContext) {
-        return Directionality(
-          textDirection: TextDirection.rtl,
-          child: Material(
-            color: AppColors.card,
+        return Material(
+          color: AppColors.card,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
             clipBehavior: Clip.antiAlias,
             child: SafeArea(
@@ -110,8 +108,7 @@ class _AddPassengerViewState extends State<AddPassengerView> {
                 ),
               ),
             ),
-          ),
-        );
+          );
       },
     );
 
@@ -135,10 +132,8 @@ class _AddPassengerViewState extends State<AddPassengerView> {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: AppColors.background,
+    return Scaffold(
+      backgroundColor: AppColors.background,
         body: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -157,7 +152,7 @@ class _AddPassengerViewState extends State<AddPassengerView> {
                       onTap: () => context.pop(),
                     ),
                     const SizedBox(width: 10),
-                    const Text(
+                    Text(
                       AppStrings.addPassenger,
                       style: AppTextStyle.h3,
                     ),
@@ -225,7 +220,6 @@ class _AddPassengerViewState extends State<AddPassengerView> {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 }

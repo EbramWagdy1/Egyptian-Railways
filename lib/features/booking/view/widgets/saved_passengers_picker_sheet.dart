@@ -25,10 +25,8 @@ Future<SavedPassengerPickerResult?> showSavedPassengersPickerSheet(
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     builder: (sheetContext) {
-      return Directionality(
-        textDirection: TextDirection.rtl,
-        child: Material(
-          color: AppColors.card,
+      return Material(
+        color: AppColors.card,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
           clipBehavior: Clip.antiAlias,
           child: SafeArea(
@@ -50,7 +48,7 @@ Future<SavedPassengerPickerResult?> showSavedPassengersPickerSheet(
                     ),
                   ),
                   const SizedBox(height: 14),
-                  const Text(
+                  Text(
                     AppStrings.savedPassengers,
                     style: AppTextStyle.h4,
                   ),
@@ -119,8 +117,7 @@ Future<SavedPassengerPickerResult?> showSavedPassengersPickerSheet(
               ),
             ),
           ),
-        ),
-      );
+        );
     },
   );
 }

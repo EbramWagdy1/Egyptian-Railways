@@ -37,11 +37,17 @@ class _RateTripViewState extends State<RateTripView> {
 
   static const Map<String, String> _tagToApiEnum = {
     'راحة الكراسي': 'ComfortableSeats',
+    'Comfortable seats': 'ComfortableSeats',
     'الالتزام بالمواعيد': 'OnTime',
+    'Punctuality': 'OnTime',
     'نظافة العربة': 'CarriageCleanliness',
+    'Carriage cleanliness': 'CarriageCleanliness',
     'سهولة الحجز': 'EasyBooking',
+    'Easy booking': 'EasyBooking',
     'معاملة الموظفين': 'StaffBehaviour',
+    'Staff behaviour': 'StaffBehaviour',
     'التكييف': 'AirConditioning',
+    'Air conditioning': 'AirConditioning',
   };
 
   @override
@@ -72,7 +78,7 @@ class _RateTripViewState extends State<RateTripView> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(AppStrings.ratingSubmittedSuccess),
             backgroundColor: AppColors.success,
           ),
@@ -104,9 +110,7 @@ class _RateTripViewState extends State<RateTripView> {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
+    return Scaffold(
         backgroundColor: AppColors.background,
         body: SafeArea(
           child: Column(
@@ -126,7 +130,7 @@ class _RateTripViewState extends State<RateTripView> {
                       onTap: () => context.pop(),
                     ),
                     const SizedBox(width: 10),
-                    const Text(
+                    Text(
                       AppStrings.rateTripTitle,
                       style: AppTextStyle.h3,
                     ),
@@ -195,7 +199,6 @@ class _RateTripViewState extends State<RateTripView> {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 }

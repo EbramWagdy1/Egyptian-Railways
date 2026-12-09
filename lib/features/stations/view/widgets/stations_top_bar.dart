@@ -26,7 +26,7 @@ class StationsTopBar extends StatelessWidget {
             onTap: onBackTap,
           ),
           const SizedBox(width: 10),
-          const Text(
+          Text(
             AppStrings.stations,
             style: AppTextStyle.h3,
           ),

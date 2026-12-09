@@ -86,9 +86,9 @@ class _OnBoardingviewState extends State<OnBoardingview> {
             child: _currentIndex < data.length - 1
                 ? GestureDetector(
                     onTap: _onComplete,
-                    child: const Text(
+                    child: Text(
                       AppStrings.skip,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontFamily: AppTextStyle.cairo,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,

@@ -53,7 +53,7 @@ class AccountRepository {
     final map = _ensureSuccess(response);
     final data = map['data'];
     if (data is! Map) {
-      throw const ApiException(message: AppStrings.unexpectedError);
+      throw ApiException(message: AppStrings.unexpectedError);
     }
     final user = AccountUserModel.fromJson(Map<String, dynamic>.from(data));
     _cachedUser = user;
@@ -76,7 +76,7 @@ class AccountRepository {
     final map = _ensureSuccess(response);
     final data = map['data'];
     if (data is! Map) {
-      throw const ApiException(message: AppStrings.unexpectedError);
+      throw ApiException(message: AppStrings.unexpectedError);
     }
     return UpdateProfileResult.fromJson(Map<String, dynamic>.from(data));
   }

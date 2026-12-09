@@ -46,10 +46,7 @@ class ResultsRepository {
     final stations = await homeRepository.getStations();
     final needle = stationName.trim();
     for (final s in stations) {
-      if (s.shortName == needle ||
-          s.displayName == needle ||
-          s.displayName.contains(needle) ||
-          needle.contains(s.shortName)) {
+      if (s.matchesStationName(needle)) {
         return s.id;
       }
     }

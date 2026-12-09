@@ -1,3 +1,4 @@
+import 'package:egyptianrailways/core/utils/app_assets.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -22,6 +23,17 @@ class CustomCircleIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isLtr = Directionality.of(context) == TextDirection.ltr;
+    final shouldFlip = isLtr && assetPath == AppAssets.iconBack;
+    final svg = SvgPicture.asset(
+      assetPath,
+      width: iconSize,
+      height: iconSize,
+      colorFilter: iconColor != null
+          ? ColorFilter.mode(iconColor!, BlendMode.srcIn)
+          : null,
+    );
+
     return Material(
       color: backgroundColor,
       shape: const CircleBorder(),
@@ -32,14 +44,7 @@ class CustomCircleIconButton extends StatelessWidget {
           width: size,
           height: size,
           child: Center(
-            child: SvgPicture.asset(
-              assetPath,
-              width: iconSize,
-              height: iconSize,
-              colorFilter: iconColor != null
-                  ? ColorFilter.mode(iconColor!, BlendMode.srcIn)
-                  : null,
-            ),
+            child: shouldFlip ? Transform.flip(flipX: true, child: svg) : svg,
           ),
         ),
       ),

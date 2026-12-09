@@ -1,3 +1,4 @@
+import 'package:egyptianrailways/core/localization/locale_cubit.dart';
 import 'package:egyptianrailways/core/routing/app_routes.dart';
 import 'package:egyptianrailways/core/services/service_locator.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
@@ -62,7 +63,11 @@ class _AccountViewBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const settings = AccountDummyData.defaultSettings;
+    final settings = AccountDummyData.defaultSettings;
+    final locale = context.watch<LocaleCubit>().state;
+    final currentLanguage = locale.languageCode == 'en'
+        ? AppStrings.englishLanguage
+        : AppStrings.arabicLanguage;
 
     return BlocListener<AuthCubit, AuthState>(
       listener: (context, state) {
@@ -70,7 +75,7 @@ class _AccountViewBody extends StatelessWidget {
           getIt<AccountRepository>().clearCache();
           getIt<TicketsRepository>().clearCache(notify: false);
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text(AppStrings.logoutSuccess)),
+            SnackBar(content: Text(AppStrings.logoutSuccess)),
           );
           context.go(AppRoutes.login);
         } else if (state is AuthError) {
@@ -79,10 +84,8 @@ class _AccountViewBody extends StatelessWidget {
           context.go(AppRoutes.login);
         }
       },
-      child: Directionality(
-        textDirection: TextDirection.rtl,
-        child: Scaffold(
-          backgroundColor: AppColors.background,
+      child: Scaffold(
+        backgroundColor: AppColors.background,
           body: SafeArea(
             bottom: false,
             child: Column(
@@ -193,7 +196,7 @@ class _AccountViewBody extends StatelessWidget {
                               const SizedBox(height: 12),
                               AccountMenuCard(
                                 savedPassengersCount: passengerCount,
-                                language: settings.language,
+                                language: currentLanguage,
                                 onSavedPassengersTap: loaded.isActionLoading
                                     ? null
                                     : () => _openAddPassenger(context),
@@ -219,7 +222,6 @@ class _AccountViewBody extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
+      );
   }
 }

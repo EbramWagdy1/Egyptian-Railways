@@ -40,10 +40,8 @@ class BookingConfirmedView extends StatelessWidget {
     final primaryTicket = tickets.first;
     final hasReturn = tickets.length > 1;
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: AppColors.background,
+    return Scaffold(
+      backgroundColor: AppColors.background,
         body: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -79,13 +77,13 @@ class BookingConfirmedView extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
+                      Text(
                         AppStrings.bookingConfirmed,
                         textAlign: TextAlign.center,
                         style: AppTextStyle.h2,
                       ),
                       const SizedBox(height: 6),
-                      const Text(
+                      Text(
                         AppStrings.beAtStationBefore,
                         textAlign: TextAlign.center,
                         style: AppTextStyle.small,
@@ -189,7 +187,6 @@ class BookingConfirmedView extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 }

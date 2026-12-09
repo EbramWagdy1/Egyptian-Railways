@@ -31,7 +31,7 @@ class AccountSupportCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 AppStrings.support,
                 style: AppTextStyle.bodyBold,
               ),
@@ -44,14 +44,14 @@ class AccountSupportCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 AppStrings.callUs,
                 style: AppTextStyle.bodySemiBold,
               ),
-              Text(
+              const Text(
                 AppStrings.supportHotline,
                 style: AppTextStyle.caption,
               ),
@@ -61,7 +61,7 @@ class AccountSupportCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 AppStrings.appVersion,
                 style: AppTextStyle.small,
               ),

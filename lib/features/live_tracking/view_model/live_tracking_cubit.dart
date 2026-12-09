@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:egyptianrailways/core/errors/api_error_handler.dart';
+import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/features/live_tracking/data/live_tracking_repository.dart';
 import 'package:egyptianrailways/features/live_tracking/model/live_tracking_model.dart';
 import 'package:egyptianrailways/features/live_tracking/view_model/live_tracking_state.dart';
@@ -249,7 +250,7 @@ class LiveTrackingCubit extends Cubit<LiveTrackingState> {
         state.copyWith(
           isSubmittingLocation: false,
           tracking: updatedTracking,
-          feedbackMessage: 'تم إرسال البلاغ بنجاح، شكراً لمساهمتك',
+          feedbackMessage: AppStrings.reportSentSuccess,
           feedbackIsError: false,
         ),
       );

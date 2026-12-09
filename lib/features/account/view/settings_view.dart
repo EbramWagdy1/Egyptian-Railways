@@ -1,3 +1,4 @@
+import 'package:egyptianrailways/core/localization/locale_cubit.dart';
 import 'package:egyptianrailways/core/routing/app_routes.dart';
 import 'package:egyptianrailways/core/utils/app_assets.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
@@ -7,6 +8,7 @@ import 'package:egyptianrailways/core/widgets/custom_circle_icon_button.dart';
 import 'package:egyptianrailways/features/account/data/account_dummy_data.dart';
 import 'package:egyptianrailways/features/account/view/widgets/settings_section_card.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 class SettingsView extends StatefulWidget {
@@ -17,15 +19,6 @@ class SettingsView extends StatefulWidget {
 }
 
 class _SettingsViewState extends State<SettingsView> {
-  late String _language;
-
-  @override
-  void initState() {
-    super.initState();
-    const defaults = AccountDummyData.defaultSettings;
-    _language = defaults.language;
-  }
-
   Future<void> _pickOption({
     required String title,
     required List<String> options,
@@ -36,54 +29,51 @@ class _SettingsViewState extends State<SettingsView> {
       context: context,
       backgroundColor: Colors.transparent,
       builder: (sheetContext) {
-        return Directionality(
-          textDirection: TextDirection.rtl,
-          child: Material(
-            color: AppColors.card,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-            clipBehavior: Clip.antiAlias,
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 36,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: AppColors.line,
-                          borderRadius: BorderRadius.circular(99),
-                        ),
+        return Material(
+          color: AppColors.card,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          clipBehavior: Clip.antiAlias,
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppColors.line,
+                        borderRadius: BorderRadius.circular(99),
                       ),
                     ),
-                    const SizedBox(height: 14),
-                    Text(title, style: AppTextStyle.h4),
-                    const SizedBox(height: 10),
-                    for (final option in options)
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(
-                          option,
-                          style: option == current
-                              ? AppTextStyle.bodyBold.copyWith(
-                                  color: AppColors.primary,
-                                )
-                              : AppTextStyle.body,
-                        ),
-                        trailing: option == current
-                            ? const Icon(
-                                Icons.check_rounded,
+                  ),
+                  const SizedBox(height: 14),
+                  Text(title, style: AppTextStyle.h4),
+                  const SizedBox(height: 10),
+                  for (final option in options)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        option,
+                        style: option == current
+                            ? AppTextStyle.bodyBold.copyWith(
                                 color: AppColors.primary,
                               )
-                            : null,
-                        onTap: () => Navigator.of(sheetContext).pop(option),
+                            : AppTextStyle.body,
                       ),
-                  ],
-                ),
+                      trailing: option == current
+                          ? const Icon(
+                              Icons.check_rounded,
+                              color: AppColors.primary,
+                            )
+                          : null,
+                      onTap: () => Navigator.of(sheetContext).pop(option),
+                    ),
+                ],
               ),
             ),
           ),
@@ -98,93 +88,101 @@ class _SettingsViewState extends State<SettingsView> {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                child: Row(
+    final locale = context.watch<LocaleCubit>().state;
+    final currentLanguage = locale.languageCode == 'en'
+        ? AppStrings.englishLanguage
+        : AppStrings.arabicLanguage;
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 12,
+              ),
+              child: Row(
+                children: [
+                  CustomCircleIconButton(
+                    assetPath: AppAssets.iconBack,
+                    backgroundColor: AppColors.sky,
+                    iconColor: AppColors.ink,
+                    onTap: () => context.pop(),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    AppStrings.settings,
+                    style: AppTextStyle.h3,
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    CustomCircleIconButton(
-                      assetPath: AppAssets.iconBack,
-                      backgroundColor: AppColors.sky,
-                      iconColor: AppColors.ink,
-                      onTap: () => context.pop(),
+                    SettingsSectionCard(
+                      sectionTitle: AppStrings.general,
+                      items: [
+                        SettingsRowItem(
+                          title: AppStrings.language,
+                          trailingValue: currentLanguage,
+                          showChevron: true,
+                          onTap: () => _pickOption(
+                            title: AppStrings.language,
+                            options: const [
+                              AppStrings.arabicLanguage,
+                              AppStrings.englishLanguage,
+                            ],
+                            current: currentLanguage,
+                            onSelected: (v) {
+                              final nextLocale =
+                                  v == AppStrings.englishLanguage
+                                      ? const Locale('en')
+                                      : const Locale('ar');
+                              context.read<LocaleCubit>().setLocale(nextLocale);
+                            },
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 10),
-                    const Text(
-                      AppStrings.settings,
-                      style: AppTextStyle.h3,
+                    const SizedBox(height: 12),
+                    SettingsSectionCard(
+                      sectionTitle: AppStrings.security,
+                      items: [
+                        SettingsRowItem(
+                          title: AppStrings.changePassword,
+                          showChevron: true,
+                          onTap: () => context.push(AppRoutes.forgotPassword),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    SettingsSectionCard(
+                      sectionTitle: AppStrings.aboutApp,
+                      items: [
+                        SettingsRowItem(
+                          title: AppStrings.version,
+                          trailingValue:
+                              AccountDummyData.defaultSettings.versionFull,
+                        ),
+                        SettingsRowItem(
+                          title: AppStrings.termsAndConditions,
+                          showChevron: true,
+                          onTap: () {},
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SettingsSectionCard(
-                        sectionTitle: AppStrings.general,
-                        items: [
-                          SettingsRowItem(
-                            title: AppStrings.language,
-                            trailingValue: _language,
-                            showChevron: true,
-                            onTap: () => _pickOption(
-                              title: AppStrings.language,
-                              options: const [
-                                AppStrings.arabicLanguage,
-                                AppStrings.englishLanguage,
-                              ],
-                              current: _language,
-                              onSelected: (v) => setState(() => _language = v),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      SettingsSectionCard(
-                        sectionTitle: AppStrings.security,
-                        items: [
-                          SettingsRowItem(
-                            title: AppStrings.changePassword,
-                            showChevron: true,
-                            onTap: () => context.push(AppRoutes.forgotPassword),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      SettingsSectionCard(
-                        sectionTitle: AppStrings.aboutApp,
-                        items: [
-                          SettingsRowItem(
-                            title: AppStrings.version,
-                            trailingValue:
-                                AccountDummyData.defaultSettings.versionFull,
-                          ),
-                          SettingsRowItem(
-                            title: AppStrings.termsAndConditions,
-                            showChevron: true,
-                            onTap: () {},
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

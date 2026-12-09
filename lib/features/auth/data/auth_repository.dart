@@ -43,11 +43,11 @@ class AuthRepository {
     final map = _ensureSuccess(response);
     final payload = map['data'];
     if (payload is! Map) {
-      throw const ApiException(message: AppStrings.unexpectedError);
+      throw ApiException(message: AppStrings.unexpectedError);
     }
     final tokens = AuthTokensModel.fromJson(Map<String, dynamic>.from(payload));
     if (tokens.accessToken.isEmpty) {
-      throw const ApiException(message: AppStrings.unexpectedError);
+      throw ApiException(message: AppStrings.unexpectedError);
     }
     await tokenStorage.saveTokens(
       accessToken: tokens.accessToken,

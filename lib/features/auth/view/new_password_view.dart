@@ -73,7 +73,7 @@ class _NewPasswordBodyState extends State<_NewPasswordBody> {
       listener: (context, state) {
         if (state is AuthResetPasswordSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text(AppStrings.passwordChangedSuccess),
               backgroundColor: AppColors.success,
             ),
@@ -91,10 +91,8 @@ class _NewPasswordBodyState extends State<_NewPasswordBody> {
       builder: (context, state) {
         final isLoading = state is AuthLoading;
 
-        return Directionality(
-          textDirection: TextDirection.rtl,
-          child: Scaffold(
-            backgroundColor: AppColors.background,
+        return Scaffold(
+          backgroundColor: AppColors.background,
             body: SafeArea(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -115,13 +113,13 @@ class _NewPasswordBodyState extends State<_NewPasswordBody> {
                               icon: Icons.lock_outline_rounded,
                             ),
                             const SizedBox(height: 20),
-                            const Text(
+                            Text(
                               AppStrings.chooseNewPassword,
                               textAlign: TextAlign.center,
                               style: AppTextStyle.h2,
                             ),
                             const SizedBox(height: 8),
-                            const Text(
+                            Text(
                               AppStrings.passwordRules,
                               textAlign: TextAlign.center,
                               style: AppTextStyle.small,
@@ -215,8 +213,7 @@ class _NewPasswordBodyState extends State<_NewPasswordBody> {
                 ],
               ),
             ),
-          ),
-        );
+          );
       },
     );
   }

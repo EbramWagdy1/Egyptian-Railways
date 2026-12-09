@@ -18,10 +18,8 @@ class OfflineView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: AppColors.background,
+    return Scaffold(
+      backgroundColor: AppColors.background,
         body: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -47,7 +45,7 @@ class OfflineView extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 22),
-                        const Text(
+                        Text(
                           AppStrings.offlineTitle,
                           textAlign: TextAlign.center,
                           style: AppTextStyle.h2,
@@ -89,7 +87,6 @@ class OfflineView extends StatelessWidget {
             ],
           ),
         ),
-      ),
     );
   }
 }

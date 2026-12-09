@@ -1,3 +1,4 @@
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 
 class PassengerModel {
@@ -17,24 +18,26 @@ class PassengerModel {
 
   static String _localizePassengerType(String? raw) {
     final lower = (raw ?? '').trim().toLowerCase();
-    if (lower == 'foreigner') return 'أجنبي';
-    if (lower == 'egyptian') return 'عادي';
-    return (raw == null || raw.trim().isEmpty) ? 'عادي' : raw.trim();
+    if (lower == 'foreigner') return AppStrings.passengerTypeForeigner;
+    if (lower == 'egyptian') return AppStrings.passengerTypeRegular;
+    return (raw == null || raw.trim().isEmpty)
+        ? AppStrings.passengerTypeRegular
+        : raw.trim();
   }
 
   static String _localizeRelationship(String? raw) {
     switch ((raw ?? '').trim().toLowerCase()) {
       case 'self':
-        return 'نفسي';
+        return AppStrings.relSelf;
       case 'family':
-        return 'أسرة';
+        return AppStrings.relFamily;
       case 'friend':
-        return 'صديق';
+        return AppStrings.relFriend;
       case 'other':
-        return 'أخرى';
+        return AppStrings.relOther;
       default:
         return (raw == null || raw.trim().isEmpty)
-            ? 'أسرة / صديق'
+            ? AppStrings.relFamilyFriend
             : raw.trim();
     }
   }
@@ -56,7 +59,12 @@ class PassengerModel {
         trimmed.contains('أخ') ||
         trimmed.contains('زوج') ||
         trimmed.contains('ابن') ||
-        lower == 'family') {
+        lower == 'family' ||
+        lower.contains('family') ||
+        lower.contains('parent') ||
+        lower.contains('sibling') ||
+        lower.contains('spouse') ||
+        lower.contains('child')) {
       return 'Family';
     }
     if (trimmed.contains('صديق') || lower == 'friend') return 'Friend';
@@ -268,10 +276,9 @@ class TicketDetailsModel {
         ? _formatHm(cutoffDt)
         : computeTimeOffset(depHm, -30, fallback: depHm);
 
-    final dateStr = depDt != null ? _formatArabicDate(depDt) : '';
+    final dateStr = depDt != null ? AppL10n.formatFullDate(depDt) : '';
     final now = DateTime.now();
-    final bookingDateStr =
-        '${now.day} ${_arabicMonths[now.month - 1]} ${now.year}';
+    final bookingDateStr = AppL10n.formatDayMonthYear(now);
 
     return TicketDetailsModel(
       ticketId: (json['ticketId'] ?? '').toString(),
@@ -322,7 +329,7 @@ class TicketDetailsModel {
       trainNumber: trainNumber,
       fromStation: fromStation,
       toStation: toStation,
-      dateLabel: _formatArabicDate(departureDate),
+      dateLabel: AppL10n.formatFullDate(departureDate),
       departureTime: depTime,
       arrivalTime: arrTime,
       carNumber: '$carriageNumber',
@@ -332,36 +339,10 @@ class TicketDetailsModel {
       bookingNumber: bookingReference.isNotEmpty
           ? bookingReference
           : 'ENR-BOOKED',
-      bookingDateLabel:
-          '${now.day} ${_arabicMonths[now.month - 1]} ${now.year}',
+      bookingDateLabel: AppL10n.formatDayMonthYear(now),
       activationDeadline: computeTimeOffset(depTime, -30, fallback: '06:35'),
     );
   }
-
-  static const List<String> _arabicWeekdays = [
-    'الإثنين',
-    'الثلاثاء',
-    'الأربعاء',
-    'الخميس',
-    'الجمعة',
-    'السبت',
-    'الأحد',
-  ];
-
-  static const List<String> _arabicMonths = [
-    'يناير',
-    'فبراير',
-    'مارس',
-    'أبريل',
-    'مايو',
-    'يونيو',
-    'يوليو',
-    'أغسطس',
-    'سبتمبر',
-    'أكتوبر',
-    'نوفمبر',
-    'ديسمبر',
-  ];
 
   static String _formatHm(DateTime dt) {
     final h = dt.hour.toString().padLeft(2, '0');
@@ -369,41 +350,8 @@ class TicketDetailsModel {
     return '$h:$m';
   }
 
-  static String _formatArabicDate(DateTime dt) {
-    final weekday = _arabicWeekdays[dt.weekday - 1];
-    final month = _arabicMonths[dt.month - 1];
-    return '$weekday ${dt.day} $month';
-  }
-
-  static String localizeStationName(String raw) {
-    final s = raw.trim();
-    if (s.isEmpty) return s;
-    const map = <String, String>{
-      'cairo station': 'القاهرة',
-      'upper egypt railway station': 'بشتيل',
-      'alexandria station': 'الأسكندرية',
-      'sidi gaber railway station': 'سيدي جابر',
-      'assiut station': 'أسيوط',
-      'aswan station': 'أسوان',
-      'luxor station': 'الأقصر',
-      'sohag station': 'سوهاج',
-      'minya station': 'المنيا',
-      'qena station': 'قنا',
-      'beni suef station': 'بني سويف',
-      'fayoum station': 'الفيوم',
-      'tanta station': 'طنطا',
-      'banha station': 'بنها',
-      'mansoura station': 'المنصورة',
-      'zagazig station': 'الزقازيق',
-      'ismailia station': 'الإسماعيلية',
-      'port said station': 'بورسعيد',
-      'suez station': 'السويس',
-      'damanhour station': 'دمنهور',
-      'shebin el-kom station': 'شبين الكوم',
-      'marsa matrouh station': 'مرسى مطروح',
-    };
-    return map[s.toLowerCase()] ?? s;
-  }
+  static String localizeStationName(String raw) =>
+      AppL10n.localizeStation(raw);
 
   /// Computes a `HH:mm` time shifted by [deltaMinutes] (e.g. -60 or -30).
   static String computeTimeOffset(

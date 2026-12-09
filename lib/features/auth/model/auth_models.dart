@@ -1,3 +1,5 @@
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
+
 enum SignupAccountType { egyptian, foreigner }
 
 class OtpVerificationArgs {
@@ -25,7 +27,8 @@ class CountryCodeOption {
   final String flag;
   final String dialCode;
 
-  String get displayNationality => '$nameArabic · $nameEnglish';
+  String get displayNationality =>
+      AppL10n.isArabic ? '$nameArabic · $nameEnglish' : nameEnglish;
 }
 
 class ResetPasswordArgs {

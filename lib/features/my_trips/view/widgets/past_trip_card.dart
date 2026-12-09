@@ -1,3 +1,4 @@
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
@@ -36,7 +37,7 @@ class PastTripCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '${trip.fromStation} ← ${trip.toStation}',
+                '${trip.fromStation} ${AppL10n.routeArrow} ${trip.toStation}',
                 style: AppTextStyle.bodyBold.copyWith(fontSize: 15),
               ),
               Container(
@@ -76,7 +77,7 @@ class PastTripCard extends StatelessWidget {
                 GestureDetector(
                   onTap: onRateTap,
                   child: Text(
-                    '${AppStrings.rateYourTrip} ‹',
+                    '${AppStrings.rateYourTrip} ${AppL10n.chevron}',
                     style: AppTextStyle.smallBold.copyWith(
                       color: AppColors.primary,
                     ),

@@ -29,7 +29,7 @@ class OtpVerificationView extends StatelessWidget {
           if (state is AuthConfirmEmailSuccess) {
             if (args?.isProfileUpdate == true) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
+                SnackBar(
                   content: Text(AppStrings.emailConfirmedSuccess),
                   backgroundColor: AppColors.success,
                 ),
@@ -39,7 +39,7 @@ class OtpVerificationView extends StatelessWidget {
               context.go(AppRoutes.home);
             } else {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
+                SnackBar(
                   content: Text(AppStrings.emailConfirmedSuccess),
                   backgroundColor: AppColors.success,
                 ),
@@ -48,7 +48,7 @@ class OtpVerificationView extends StatelessWidget {
             }
           } else if (state is AuthResendCodeSuccess) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text(AppStrings.codeResentSuccess)),
+              SnackBar(content: Text(AppStrings.codeResentSuccess)),
             );
           } else if (state is AuthError) {
             ScaffoldMessenger.of(context).showSnackBar(

@@ -43,10 +43,7 @@ class SeatSelectionRepository {
     final stations = await homeRepository.getStations();
     final needle = stationName.trim();
     for (final s in stations) {
-      if (s.shortName == needle ||
-          s.displayName == needle ||
-          s.displayName.contains(needle) ||
-          needle.contains(s.shortName)) {
+      if (s.matchesStationName(needle)) {
         return s.id;
       }
     }
@@ -165,7 +162,7 @@ class SeatSelectionRepository {
       holdId = (firstHold['holdId'] ?? '').toString();
     }
     if (holdId.isEmpty) {
-      throw const ApiException(message: AppStrings.unexpectedError);
+      throw ApiException(message: AppStrings.unexpectedError);
     }
 
     // 2. Create the booking with Idempotency-Key
@@ -194,7 +191,7 @@ class SeatSelectionRepository {
 
     final bookingPayload = _extractPayload(bookingResponse);
     if (bookingPayload is! Map) {
-      throw const ApiException(message: AppStrings.unexpectedError);
+      throw ApiException(message: AppStrings.unexpectedError);
     }
     return BookingConfirmationResult.fromJson(
       Map<String, dynamic>.from(bookingPayload),

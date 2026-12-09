@@ -33,14 +33,14 @@ class _ComplaintsViewBody extends StatefulWidget {
 }
 
 class _ComplaintsViewBodyState extends State<_ComplaintsViewBody> {
-  static const List<({String apiValue, String label})> _complaintTypes = [
-    (apiValue: 'Suggestion', label: AppStrings.complaintTypeSuggestion),
-    (apiValue: 'Complaint', label: AppStrings.complaintTypeComplaint),
-  ];
+  List<({String apiValue, String label})> get _complaintTypes => [
+        (apiValue: 'Suggestion', label: AppStrings.complaintTypeSuggestion),
+        (apiValue: 'Complaint', label: AppStrings.complaintTypeComplaint),
+      ];
 
   final _formKey = GlobalKey<FormState>();
   final _messageController = TextEditingController();
-  String _selectedType = _complaintTypes.first.apiValue;
+  String _selectedType = 'Suggestion';
 
   @override
   void dispose() {
@@ -59,10 +59,8 @@ class _ComplaintsViewBodyState extends State<_ComplaintsViewBody> {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: AppColors.background,
+    return Scaffold(
+      backgroundColor: AppColors.background,
         body: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -81,7 +79,7 @@ class _ComplaintsViewBodyState extends State<_ComplaintsViewBody> {
                       onTap: () => context.pop(),
                     ),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         AppStrings.suggestionsComplaints,
                         style: AppTextStyle.h3,
@@ -97,7 +95,7 @@ class _ComplaintsViewBodyState extends State<_ComplaintsViewBody> {
                       _messageController.clear();
                       FocusScope.of(context).unfocus();
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
+                        SnackBar(
                           content: Text(AppStrings.complaintSubmittedSuccess),
                           backgroundColor: AppColors.success,
                         ),
@@ -126,7 +124,7 @@ class _ComplaintsViewBodyState extends State<_ComplaintsViewBody> {
                           children: [
                             _buildFormCard(state),
                             const SizedBox(height: 20),
-                            const Text(
+                            Text(
                               AppStrings.previousComplaintsTitle,
                               style: AppTextStyle.sectionTitle,
                             ),
@@ -142,8 +140,7 @@ class _ComplaintsViewBodyState extends State<_ComplaintsViewBody> {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildFormCard(ComplaintsState state) {
@@ -165,12 +162,12 @@ class _ComplaintsViewBodyState extends State<_ComplaintsViewBody> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
+            Text(
               AppStrings.complaintsSubtitle,
               style: AppTextStyle.small,
             ),
             const SizedBox(height: 14),
-            const Text(
+            Text(
               AppStrings.complaintTypeLabel,
               style: AppTextStyle.label,
             ),
@@ -303,13 +300,13 @@ class _ComplaintsViewBodyState extends State<_ComplaintsViewBody> {
           ],
         ),
         child: Column(
-          children: const [
-            Icon(
+          children: [
+            const Icon(
               Icons.forum_outlined,
               size: 40,
               color: AppColors.textHint,
             ),
-            SizedBox(height: 10),
+            const SizedBox(height: 10),
             Text(
               AppStrings.noComplaintsYet,
               textAlign: TextAlign.center,

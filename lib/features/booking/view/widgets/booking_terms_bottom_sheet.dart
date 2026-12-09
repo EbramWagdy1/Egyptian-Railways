@@ -17,12 +17,9 @@ Future<bool?> showBookingTermsSheet(
     backgroundColor: Colors.transparent,
     barrierColor: AppColors.ink.withValues(alpha: 0.45),
     builder: (sheetContext) {
-      return Directionality(
-        textDirection: TextDirection.rtl,
-        child: BookingTermsBottomSheet(
-          departureTime: departureTime,
-          terms: terms,
-        ),
+      return BookingTermsBottomSheet(
+        departureTime: departureTime,
+        terms: terms,
       );
     },
   );
@@ -62,8 +59,10 @@ class _BookingTermsBottomSheetState extends State<BookingTermsBottomSheet> {
     );
     final finePercent = widget.terms.finePercentOfTicket;
     final fineLabel = finePercent == 12.5
-        ? 'ثمن التذكرة (1/8 · 12.5%)'
-        : '${finePercent.toStringAsFixed(finePercent % 1 == 0 ? 0 : 1)}% من قيمة التذكرة';
+        ? AppStrings.finePercentDefault
+        : AppStrings.finePercentCustom(
+            finePercent.toStringAsFixed(finePercent % 1 == 0 ? 0 : 1),
+          );
 
     return Material(
       color: AppColors.card,
@@ -104,7 +103,7 @@ class _BookingTermsBottomSheetState extends State<BookingTermsBottomSheet> {
                 ),
               ),
               const SizedBox(height: 14),
-              const Text(
+              Text(
                 AppStrings.activationTitle,
                 textAlign: TextAlign.center,
                 style: AppTextStyle.h3,
@@ -144,17 +143,17 @@ class _BookingTermsBottomSheetState extends State<BookingTermsBottomSheet> {
                 ),
               ),
               const SizedBox(height: 16),
-              const _NumberedRuleRow(
+              _NumberedRuleRow(
                 number: '1',
                 text: AppStrings.activationRule1,
               ),
               const SizedBox(height: 10),
-              const _NumberedRuleRow(
+              _NumberedRuleRow(
                 number: '2',
                 text: AppStrings.activationRule2,
               ),
               const SizedBox(height: 10),
-              const _NumberedRuleRow(
+              _NumberedRuleRow(
                 number: '3',
                 text: AppStrings.activationRule3,
                 isWarning: true,
@@ -173,7 +172,7 @@ class _BookingTermsBottomSheetState extends State<BookingTermsBottomSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'في حالة عدم التفعيل: هتتحسب عليك غرامة بقيمة $fineLabel، وبتتدفع مع تذكرتك الجاية في الشباك.',
+                      AppStrings.termsFineNoteDynamic(fineLabel),
                       style: AppTextStyle.smallSemiBold.copyWith(
                         color: AppColors.errorText,
                         height: 1.5,
@@ -183,15 +182,14 @@ class _BookingTermsBottomSheetState extends State<BookingTermsBottomSheet> {
                     const Divider(height: 1, color: Color(0xFFF3C6C6)),
                     const SizedBox(height: 8),
                     Text(
-                      'غرامات إلغاء / إرجاع التذاكر:',
+                      AppStrings.cancellationPenaltiesTitle,
                       style: AppTextStyle.captionBold.copyWith(
                         color: AppColors.errorText,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '• قبل السفر بـ 48 ساعة: خصم 25% من قيمة التذكرة.\n'
-                      '• قبل السفر بـ 24 ساعة: خصم 50% من قيمة التذكرة.',
+                      AppStrings.cancellationPenaltiesBody,
                       style: AppTextStyle.caption.copyWith(
                         color: AppColors.errorText,
                         height: 1.5,

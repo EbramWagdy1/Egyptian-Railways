@@ -1,3 +1,4 @@
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/features/booking/model/booking_models.dart';
 import 'package:egyptianrailways/features/my_trips/data/tickets_repository.dart';
@@ -51,7 +52,8 @@ class TrackableTrainModel {
   bool get hasDeparted =>
       departure == null || !DateTime.now().isBefore(departure!);
 
-  String get routeLabel => '$fromStation ← $toStation';
+  String get routeLabel =>
+      '${AppL10n.localizeStation(fromStation)} ${AppL10n.routeArrow} ${AppL10n.localizeStation(toStation)}';
 
   String get timeLabel {
     if (departure == null) return '';
@@ -169,15 +171,15 @@ class TrackingStationModel {
       final parts = <String>[];
       if (hm.isNotEmpty) parts.add(hm);
       if (status == TrackingStationStatus.passed) {
-        parts.add('غادر');
+        parts.add(AppStrings.leftStation);
       } else if (platform.isNotEmpty) {
-        parts.add('رصيف $platform');
+        parts.add(AppStrings.platformNumber(platform));
       }
       timeLabel = parts.join(' · ');
     }
 
     return TrackingStationModel(
-      name: name,
+      name: AppL10n.localizeStation(name),
       timeLabel: timeLabel,
       status: status,
       stationId: (json['stationId'] ?? nestedStation?['id'] ?? json['id'])
@@ -269,8 +271,8 @@ class LiveTrackingModel {
         : isOnTime
             ? AppStrings.onTime
             : (delayMinutes != null && delayMinutes > 0
-                ? 'متأخر $delayMinutes د'
-                : 'متأخر');
+                ? AppStrings.delayedBy('$delayMinutes')
+                : AppStrings.trainDelayed);
 
     final nextMap = json['nextStation'] is Map
         ? Map<String, dynamic>.from(json['nextStation'] as Map)
@@ -345,7 +347,7 @@ class LiveTrackingModel {
     ]);
     final nextStationEta = rawEta.isNotEmpty
         ? rawEta
-        : (etaMins != null ? 'بعد $etaMins دقيقة' : '');
+        : (etaMins != null ? AppStrings.afterMinutes(etaMins) : '');
 
     final rawProgress = _toDouble(
           json['progress'] ??
@@ -363,7 +365,9 @@ class LiveTrackingModel {
         (json['remainingDistanceLabel'] ?? '').toString().trim();
     final remainingDistanceLabel = rawRemainingLabel.isNotEmpty
         ? rawRemainingLabel
-        : (remainingKm != null ? '${remainingKm.round()} كم' : '--');
+        : (remainingKm != null
+            ? AppStrings.distanceKm(remainingKm.round())
+            : '--');
 
     final rawExpectedArrival = TrackingStationModel._firstNonEmpty([
       json['expectedArrivalTime'],
@@ -394,7 +398,9 @@ class LiveTrackingModel {
         (json['currentSpeedLabel'] ?? '').toString().trim();
     final currentSpeedLabel = rawSpeedLabel.isNotEmpty
         ? rawSpeedLabel
-        : (speedKmh != null ? '${speedKmh.round()} كم/س' : '-- كم/س');
+        : (speedKmh != null
+            ? AppStrings.speedKmh(speedKmh.round())
+            : (AppL10n.isArabic ? '-- كم/س' : '-- km/h'));
 
     final isOnTrain = json['isOnTrain'] == true ||
         json['canShareLocation'] == true ||
@@ -405,7 +411,9 @@ class LiveTrackingModel {
       trainNumber: trainNumber,
       isOnTime: isOnTime,
       statusLabel: statusLabel,
-      nextStationName: nextStationName.isEmpty ? '--' : nextStationName,
+      nextStationName: nextStationName.isEmpty
+          ? '--'
+          : AppL10n.localizeStation(nextStationName),
       nextStationTime: nextStationTime,
       nextStationEta: nextStationEta,
       progress: progress,
@@ -488,9 +496,9 @@ class LiveTrackingModel {
       'on_time' => AppStrings.onTime,
       'delayed' =>
         delayMinutes != null && delayMinutes > 0
-            ? 'متأخر $delayMinutes د'
-            : 'متأخر',
-      'stopped' => 'متوقف',
+            ? AppStrings.delayedBy('$delayMinutes')
+            : AppStrings.trainDelayed,
+      'stopped' => AppStrings.trainStopped,
       _ => statusLabel,
     };
 

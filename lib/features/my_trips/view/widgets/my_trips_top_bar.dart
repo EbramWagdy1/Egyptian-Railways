@@ -20,7 +20,7 @@ class MyTripsTopBar extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Text(
+          Text(
             AppStrings.myTrips,
             style: AppTextStyle.h3,
           ),

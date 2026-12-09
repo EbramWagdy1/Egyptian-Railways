@@ -1,3 +1,4 @@
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
@@ -16,9 +17,15 @@ class NextTripTicketCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lowerStatus = trip.statusLabel.toLowerCase();
     final isPending = trip.statusLabel == AppStrings.pendingActivation;
-    final isNegative =
-        trip.statusLabel.contains('متأخر') || trip.statusLabel.contains('ملغ');
+    final isNegative = lowerStatus.contains('متأخر') ||
+        lowerStatus.contains('ملغ') ||
+        lowerStatus.contains('delay') ||
+        lowerStatus.contains('cancel') ||
+        trip.statusLabel == AppStrings.trainDelayed ||
+        trip.statusLabel == AppStrings.tripsCancelled ||
+        trip.statusLabel == AppStrings.autoCancelled;
     final badgeBg = isPending
         ? AppColors.warningBg
         : (isNegative ? AppColors.errorBg : AppColors.successBg);
@@ -104,13 +111,13 @@ class NextTripTicketCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        '${trip.fromStation} · رصيف ${trip.platform}',
+                        '${AppL10n.localizeStation(trip.fromStation)} · ${AppStrings.platformNumber(trip.platform)}',
                         style: AppTextStyle.micro.copyWith(
                           color: AppColors.textOnDarkMuted,
                         ),
                       ),
                       Text(
-                        trip.toStation,
+                        AppL10n.localizeStation(trip.toStation),
                         style: AppTextStyle.micro.copyWith(
                           color: AppColors.textOnDarkMuted,
                         ),

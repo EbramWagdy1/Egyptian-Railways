@@ -1,3 +1,4 @@
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
 import 'package:egyptianrailways/core/routing/app_routes.dart';
 import 'package:egyptianrailways/core/services/service_locator.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
@@ -153,7 +154,7 @@ class _ResultsViewState extends State<ResultsView> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(AppStrings.outboundBookedSelectReturn),
             backgroundColor: AppColors.success,
           ),
@@ -189,9 +190,7 @@ class _ResultsViewState extends State<ResultsView> {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
+    return Scaffold(
         backgroundColor: AppColors.background,
         body: SafeArea(
           child: Column(
@@ -319,7 +318,7 @@ class _ResultsViewState extends State<ResultsView> {
                                       ),
                                       const SizedBox(height: 14),
                                       Text(
-                                        'جاري تأكيد الحجز السريع...',
+                                        AppStrings.quickBookingInProgress,
                                         style: AppTextStyle.bodyBold,
                                       ),
                                     ],
@@ -336,8 +335,7 @@ class _ResultsViewState extends State<ResultsView> {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildResultsBody(BuildContext context, ResultsState state) {
@@ -380,7 +378,7 @@ class _ResultsViewState extends State<ResultsView> {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
         child: Text(
-          'لا توجد قطارات متاحة في هذا اليوم',
+          AppStrings.noTrainsAvailableToday,
           textAlign: TextAlign.center,
           style: AppTextStyle.body.copyWith(color: AppColors.textMuted),
         ),
@@ -395,8 +393,8 @@ class _ResultsViewState extends State<ResultsView> {
             train: trains[i],
             isNotified: loaded.notifiedIds.contains(_alertKey(trains[i])),
             actionLabel: widget.args.isQuickBook
-                ? 'حجز سريع ‹'
-                : 'اختيار الكرسي ‹',
+                ? '${AppStrings.quickBook} ${AppL10n.chevron}'
+                : '${AppStrings.selectSeatAction} ${AppL10n.chevron}',
             onTap: () => _onTrainTap(trains[i]),
             onNotifyTap: () =>
                 context.read<ResultsCubit>().toggleSeatAlert(trains[i]),

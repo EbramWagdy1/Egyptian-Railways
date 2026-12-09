@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:egyptianrailways/core/constants/api_endpoint.dart';
 import 'package:egyptianrailways/core/errors/api_error_handler.dart';
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
 import 'package:egyptianrailways/core/network/api_client.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/features/booking/model/booking_models.dart';
@@ -217,7 +218,7 @@ class TicketsRepository {
             toStation: booking.toStation,
             carNumber: '${ticket.carriageNumber}',
             seatNumber: '${ticket.seatNumber}',
-            startsIn: _formatStartsIn(dep),
+            startsIn: AppL10n.formatStartsIn(dep),
             ticketId: ticket.ticketId,
             bookingReference: booking.reference,
           ),
@@ -245,7 +246,7 @@ class TicketsRepository {
     final map = _ensureSuccess(response);
     final data = map['data'];
     if (data is! Map) {
-      throw const ApiException(message: AppStrings.unexpectedError);
+      throw ApiException(message: AppStrings.unexpectedError);
     }
     return TicketDetailsModel.fromTicketDetailsDto(
       Map<String, dynamic>.from(data),
@@ -279,7 +280,7 @@ class TicketsRepository {
     final map = _ensureSuccess(response);
     final data = map['data'];
     if (data is! Map) {
-      throw const ApiException(message: AppStrings.unexpectedError);
+      throw ApiException(message: AppStrings.unexpectedError);
     }
     return TicketCancelPreviewModel.fromJson(Map<String, dynamic>.from(data));
   }
@@ -414,31 +415,6 @@ class TicketsRepository {
     return TripBookingStatus.pendingActivation;
   }
 
-  static const List<String> _arabicWeekdays = [
-    'الإثنين',
-    'الثلاثاء',
-    'الأربعاء',
-    'الخميس',
-    'الجمعة',
-    'السبت',
-    'الأحد',
-  ];
-
-  static const List<String> _arabicMonths = [
-    'يناير',
-    'فبراير',
-    'مارس',
-    'أبريل',
-    'مايو',
-    'يونيو',
-    'يوليو',
-    'أغسطس',
-    'سبتمبر',
-    'أكتوبر',
-    'نوفمبر',
-    'ديسمبر',
-  ];
-
   static String formatHm(DateTime dt) => _formatHm(dt);
 
   static String _formatHm(DateTime dt) {
@@ -447,25 +423,5 @@ class TicketsRepository {
     return '$h:$m';
   }
 
-  static String formatArabicDate(DateTime dt) {
-    final weekday = _arabicWeekdays[dt.weekday - 1];
-    final month = _arabicMonths[dt.month - 1];
-    return '$weekday ${dt.day} $month';
-  }
-
-  static String _formatStartsIn(DateTime? startsAt) {
-    if (startsAt == null) return '';
-    final diff = startsAt.difference(DateTime.now());
-    if (diff.isNegative) return 'انطلق';
-    final days = diff.inDays;
-    final hours = diff.inHours % 24;
-    final mins = diff.inMinutes % 60;
-    if (days > 0) {
-      return hours > 0 ? '$days ي $hours س' : '$days ي';
-    }
-    if (hours > 0) {
-      return mins > 0 ? '$hours س $mins د' : '$hours س';
-    }
-    return '$mins د';
-  }
+  static String formatArabicDate(DateTime dt) => AppL10n.formatFullDate(dt);
 }

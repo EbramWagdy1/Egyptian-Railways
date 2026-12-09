@@ -1,3 +1,4 @@
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
@@ -40,7 +41,7 @@ class BookingConfirmedTicketCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        '${ticket.fromStation} ← ${ticket.toStation}',
+                        '${ticket.fromStation} ${AppL10n.routeArrow} ${ticket.toStation}',
                         style: AppTextStyle.bodyBold.copyWith(fontSize: 16),
                       ),
                       Text(
@@ -51,7 +52,7 @@ class BookingConfirmedTicketCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '${ticket.dateLabel} · ${ticket.departureTime} ← ${ticket.arrivalTime}',
+                    '${ticket.dateLabel} · ${ticket.departureTime} ${AppL10n.routeArrow} ${ticket.arrivalTime}',
                     style: AppTextStyle.caption,
                   ),
                 ],

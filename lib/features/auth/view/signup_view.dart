@@ -104,10 +104,8 @@ class _SignupViewBodyState extends State<_SignupViewBody> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (sheetContext) {
-        return Directionality(
-          textDirection: TextDirection.rtl,
-          child: Material(
-            color: AppColors.card,
+        return Material(
+          color: AppColors.card,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
             clipBehavior: Clip.antiAlias,
             child: SafeArea(
@@ -190,8 +188,7 @@ class _SignupViewBodyState extends State<_SignupViewBody> {
                 ),
               ),
             ),
-          ),
-        );
+          );
       },
     );
   }
@@ -299,10 +296,8 @@ class _SignupViewBodyState extends State<_SignupViewBody> {
       builder: (context, state) {
         final isLoading = state is AuthLoading;
 
-        return Directionality(
-          textDirection: TextDirection.rtl,
-          child: Scaffold(
-            backgroundColor: AppColors.background,
+        return Scaffold(
+          backgroundColor: AppColors.background,
             body: SafeArea(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -378,7 +373,7 @@ class _SignupViewBodyState extends State<_SignupViewBody> {
                                           : null,
                                     ),
                                     const SizedBox(width: 10),
-                                    const Text(
+                                    Text(
                                       AppStrings.agreeTerms,
                                       style: AppTextStyle.small,
                                     ),
@@ -408,7 +403,7 @@ class _SignupViewBodyState extends State<_SignupViewBody> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Text(
+                            Text(
                               AppStrings.alreadyHaveAccount,
                               style: AppTextStyle.small,
                             ),
@@ -429,8 +424,7 @@ class _SignupViewBodyState extends State<_SignupViewBody> {
                 ],
               ),
             ),
-          ),
-        );
+          );
       },
     );
   }

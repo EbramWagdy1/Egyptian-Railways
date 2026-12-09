@@ -39,7 +39,7 @@ class ResetCodeView extends StatelessWidget {
             );
           } else if (state is AuthResendCodeSuccess) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text(AppStrings.codeResentSuccess)),
+              SnackBar(content: Text(AppStrings.codeResentSuccess)),
             );
           } else if (state is AuthError) {
             ScaffoldMessenger.of(context).showSnackBar(
