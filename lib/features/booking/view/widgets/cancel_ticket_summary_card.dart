@@ -1,3 +1,4 @@
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
@@ -34,7 +35,7 @@ class CancelTicketSummaryCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '${ticket.fromStation} ← ${ticket.toStation}',
+                '${ticket.fromStation} ${AppL10n.routeArrow} ${ticket.toStation}',
                 style: AppTextStyle.bodyBold.copyWith(fontSize: 15),
               ),
               Text(

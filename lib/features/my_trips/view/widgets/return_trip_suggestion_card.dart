@@ -1,3 +1,4 @@
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
@@ -37,7 +38,7 @@ class ReturnTripSuggestionCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '${suggestion.fromStation} ← ${suggestion.toStation}',
+                '${suggestion.fromStation} ${AppL10n.routeArrow} ${suggestion.toStation}',
                 style: AppTextStyle.bodyBold.copyWith(fontSize: 15),
               ),
               Container(

@@ -46,10 +46,7 @@ class ResultsRepository {
     final stations = await homeRepository.getStations();
     final needle = stationName.trim();
     for (final s in stations) {
-      if (s.shortName == needle ||
-          s.displayName == needle ||
-          s.displayName.contains(needle) ||
-          needle.contains(s.shortName)) {
+      if (s.matchesStationName(needle)) {
         return s.id;
       }
     }
@@ -69,17 +66,16 @@ class ResultsRepository {
     final resolvedFromId = await _resolveStationId(fromStationId, fromStation);
     final resolvedToId = await _resolveStationId(toStationId, toStation);
 
-    final body = <String, dynamic>{
+    final queryParameters = <String, dynamic>{
       'fromStationId': resolvedFromId ?? '',
       'toStationId': resolvedToId ?? '',
       'date': _formatDate(departureDate),
       'passengerCount': passengerCount,
-      if (returnDate != null) 'returnDate': _formatDate(returnDate),
     };
 
-    final response = await apiClient.dio.post(
-      ApiEndpoint.postTravelTripsSearch,
-      data: body,
+    final response = await apiClient.dio.get(
+      ApiEndpoint.travelTripsSearch,
+      queryParameters: queryParameters,
     );
     final payload = _extractPayload(response);
 

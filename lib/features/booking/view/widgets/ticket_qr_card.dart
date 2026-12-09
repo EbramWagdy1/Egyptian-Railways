@@ -6,10 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 class TicketQrCard extends StatelessWidget {
-  const TicketQrCard({
-    super.key,
-    required this.ticket,
-  });
+  const TicketQrCard({super.key, required this.ticket});
 
   final TicketDetailsModel ticket;
 
@@ -134,8 +131,8 @@ class TicketQrCard extends StatelessWidget {
                   data: ticket.ticketId.isNotEmpty
                       ? ticket.ticketId
                       : (ticket.qrToken.isNotEmpty
-                          ? ticket.qrToken
-                          : ticket.bookingNumber),
+                            ? ticket.qrToken
+                            : ticket.bookingNumber),
                   version: QrVersions.auto,
                   size: 132,
                   padding: EdgeInsets.zero,
@@ -190,10 +187,7 @@ class TicketQrCard extends StatelessWidget {
 }
 
 class _BottomDetailColumn extends StatelessWidget {
-  const _BottomDetailColumn({
-    required this.label,
-    required this.value,
-  });
+  const _BottomDetailColumn({required this.label, required this.value});
 
   final String label;
   final String value;

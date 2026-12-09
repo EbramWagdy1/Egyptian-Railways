@@ -35,7 +35,7 @@ class LiveTrackingRepository {
     final map = _ensureSuccess(response);
     final payload = map.containsKey('data') ? map['data'] : response.data;
     if (payload is! Map) {
-      throw const ApiException(message: AppStrings.unexpectedError);
+      throw ApiException(message: AppStrings.unexpectedError);
     }
     return LiveTrackingModel.fromJson(
       Map<String, dynamic>.from(payload),
@@ -55,22 +55,25 @@ class LiveTrackingRepository {
     String? note,
   }) async {
     final statusLabel = switch (status) {
-      'on_time' => 'في الميعاد',
+      'on_time' => AppStrings.onTime,
       'delayed' =>
-        delayMinutes != null ? 'متأخر $delayMinutes دقيقة' : 'متأخر',
-      'stopped' => 'متوقف',
+        delayMinutes != null
+            ? '${AppStrings.trainDelayed} (${AppStrings.minutesCount(delayMinutes)})'
+            : AppStrings.trainDelayed,
+      'stopped' => AppStrings.trainStopped,
       _ => status,
     };
 
     final parts = <String>[
       if (trainNumber != null && trainNumber.trim().isNotEmpty)
-        'بلاغ تتبع قطار $trainNumber'
+        AppStrings.liveReportHeaderTrain(trainNumber)
       else
-        'بلاغ تتبع رحلة ($tripRunId)',
+        AppStrings.liveReportHeaderTrip(tripRunId),
       if (stationName != null && stationName.trim().isNotEmpty)
-        'المحطة: ${stationName.trim()}',
-      'الحالة: $statusLabel',
-      if (note != null && note.trim().isNotEmpty) 'ملاحظة: ${note.trim()}',
+        AppStrings.liveReportStation(stationName.trim()),
+      AppStrings.liveReportStatus(statusLabel),
+      if (note != null && note.trim().isNotEmpty)
+        AppStrings.liveReportNote(note.trim()),
     ];
 
     final request = SubmitComplaintRequest(

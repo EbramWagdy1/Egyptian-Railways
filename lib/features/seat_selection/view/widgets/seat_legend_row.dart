@@ -1,4 +1,5 @@
 import 'package:egyptianrailways/core/utils/app_colors.dart';
+import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
 import 'package:flutter/material.dart';
 
@@ -7,24 +8,24 @@ class SeatLegendRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 6),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           _LegendItem(
-            label: 'متاح',
+            label: AppStrings.seatLegendAvailable,
             color: AppColors.card,
             borderColor: AppColors.line,
             textColor: AppColors.textMuted,
           ),
           _LegendItem(
-            label: 'مختارك',
+            label: AppStrings.seatLegendSelected,
             color: AppColors.primary,
             textColor: AppColors.primary,
           ),
           _LegendItem(
-            label: 'محجوز',
+            label: AppStrings.seatLegendBooked,
             color: AppColors.line,
             textColor: AppColors.textMuted,
           ),

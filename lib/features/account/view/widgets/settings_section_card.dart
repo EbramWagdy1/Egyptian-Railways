@@ -1,3 +1,4 @@
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
 import 'package:egyptianrailways/core/widgets/custom_toggle_switch.dart';
@@ -103,8 +104,8 @@ class _SettingsRow extends StatelessWidget {
                   if (item.trailingValue != null && item.showChevron)
                     const SizedBox(width: 4),
                   if (item.showChevron)
-                    const Text(
-                      '‹',
+                    Text(
+                      AppL10n.chevron,
                       style: AppTextStyle.caption,
                     ),
                 ],

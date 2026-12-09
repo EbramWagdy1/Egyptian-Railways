@@ -17,10 +17,7 @@ Future<({String fullName, String email, String phoneNumber})?>
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (_) => Directionality(
-      textDirection: TextDirection.rtl,
-      child: _EditProfileSheetBody(user: user),
-    ),
+    builder: (_) => _EditProfileSheetBody(user: user),
   );
 }
 
@@ -94,7 +91,7 @@ class _EditProfileSheetBodyState extends State<_EditProfileSheetBody> {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  const Text(
+                  Text(
                     AppStrings.editProfile,
                     style: AppTextStyle.h4,
                   ),

@@ -6,11 +6,11 @@ import 'package:flutter/material.dart';
 class TripFineBanner extends StatelessWidget {
   const TripFineBanner({
     super.key,
-    this.message = AppStrings.fineBanner,
+    this.message,
     this.onTap,
   });
 
-  final String message;
+  final String? message;
   final VoidCallback? onTap;
 
   @override
@@ -24,7 +24,7 @@ class TripFineBanner extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
         ),
         child: Text(
-          message,
+          message ?? AppStrings.fineBanner,
           style: AppTextStyle.smallSemiBold.copyWith(
             color: AppColors.errorText,
             height: 1.5,

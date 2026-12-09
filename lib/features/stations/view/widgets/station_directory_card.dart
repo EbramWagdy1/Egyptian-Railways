@@ -32,8 +32,8 @@ class StationDirectoryCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
         child: stations.isEmpty
-            ? const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
+            ? Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Text(
                   AppStrings.noStationsFound,
                   textAlign: TextAlign.center,
@@ -116,7 +116,7 @@ class _StationRow extends StatelessWidget {
                   color: AppColors.background,
                   borderRadius: BorderRadius.circular(99),
                 ),
-                child: const Text(
+                child: Text(
                   AppStrings.noNearbyTrain,
                   style: AppTextStyle.caption,
                 ),

@@ -1,3 +1,4 @@
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
 import 'package:egyptianrailways/core/routing/app_routes.dart';
 import 'package:egyptianrailways/core/services/service_locator.dart';
 import 'package:egyptianrailways/core/utils/app_assets.dart';
@@ -36,7 +37,7 @@ class _SavedTicketsViewState extends State<SavedTicketsView> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(content: Text(AppStrings.ticketRemovedFromSaved)),
+        SnackBar(content: Text(AppStrings.ticketRemovedFromSaved)),
       );
   }
 
@@ -57,10 +58,8 @@ class _SavedTicketsViewState extends State<SavedTicketsView> {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: AppColors.background,
+    return Scaffold(
+      backgroundColor: AppColors.background,
         body: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -79,7 +78,7 @@ class _SavedTicketsViewState extends State<SavedTicketsView> {
                       onTap: () => context.pop(),
                     ),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         AppStrings.savedTicketsTitle,
                         style: AppTextStyle.h3,
@@ -110,7 +109,7 @@ class _SavedTicketsViewState extends State<SavedTicketsView> {
                                 ),
                               ),
                               const SizedBox(height: 16),
-                              const Text(
+                              Text(
                                 AppStrings.noSavedTicketsYet,
                                 textAlign: TextAlign.center,
                                 style: AppTextStyle.body,
@@ -159,7 +158,7 @@ class _SavedTicketsViewState extends State<SavedTicketsView> {
                                         children: [
                                           Expanded(
                                             child: Text(
-                                              '${ticket.fromStation} ← ${ticket.toStation}',
+                                              '${AppL10n.localizeStation(ticket.fromStation)} ${AppL10n.routeArrow} ${AppL10n.localizeStation(ticket.toStation)}',
                                               style: AppTextStyle.bodyBold
                                                   .copyWith(fontSize: 15),
                                             ),
@@ -184,7 +183,7 @@ class _SavedTicketsViewState extends State<SavedTicketsView> {
                                       ),
                                       const SizedBox(height: 6),
                                       Text(
-                                        '${ticket.dateLabel} · ${ticket.departureTime} ← ${ticket.arrivalTime}',
+                                        '${ticket.dateLabel} · ${ticket.departureTime} ${AppL10n.routeArrow} ${ticket.arrivalTime}',
                                         style: AppTextStyle.caption,
                                       ),
                                       const SizedBox(height: 10),
@@ -226,7 +225,6 @@ class _SavedTicketsViewState extends State<SavedTicketsView> {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 }

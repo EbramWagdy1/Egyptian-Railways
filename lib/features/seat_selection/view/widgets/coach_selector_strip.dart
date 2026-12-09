@@ -1,4 +1,5 @@
 import 'package:egyptianrailways/core/utils/app_colors.dart';
+import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
 import 'package:flutter/material.dart';
 
@@ -37,7 +38,7 @@ class CoachSelectorStrip extends StatelessWidget {
               ),
               alignment: Alignment.center,
               child: Text(
-                'عربة $coach',
+                AppStrings.coachNumber(coach),
                 style: AppTextStyle.caption.copyWith(
                   fontWeight:
                       isSelected ? FontWeight.w700 : FontWeight.w500,

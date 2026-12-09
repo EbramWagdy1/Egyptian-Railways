@@ -1,4 +1,5 @@
 import 'package:egyptianrailways/core/errors/api_error_handler.dart';
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
@@ -133,10 +134,8 @@ class _StationDeparturesSheetState extends State<_StationDeparturesSheet> {
   Widget build(BuildContext context) {
     final maxHeight = MediaQuery.of(context).size.height * 0.78;
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Material(
-        color: AppColors.card,
+    return Material(
+      color: AppColors.card,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         clipBehavior: Clip.antiAlias,
         child: ConstrainedBox(
@@ -250,8 +249,7 @@ class _StationDeparturesSheetState extends State<_StationDeparturesSheet> {
             ),
           ),
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildBody() {
@@ -288,17 +286,17 @@ class _StationDeparturesSheetState extends State<_StationDeparturesSheet> {
     }
 
     if (_departures.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 20, vertical: 36),
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 36),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
+            const Icon(
               Icons.train_outlined,
               size: 40,
               color: AppColors.textHint,
             ),
-            SizedBox(height: 10),
+            const SizedBox(height: 10),
             Text(
               AppStrings.noDeparturesFound,
               textAlign: TextAlign.center,
@@ -341,7 +339,9 @@ class _StationDeparturesSheetState extends State<_StationDeparturesSheet> {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  AppStrings.destinationTo(dep.destination),
+                  AppStrings.destinationTo(
+                    AppL10n.localizeStation(dep.destination),
+                  ),
                   style: AppTextStyle.bodySemiBold,
                 ),
               ),

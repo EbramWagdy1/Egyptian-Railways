@@ -79,7 +79,7 @@ class _SplashViewBody extends StatelessWidget {
                       fit: BoxFit.contain,
                     ),
                     const SizedBox(height: 14),
-                    const Text(
+                    Text(
                       AppStrings.appName,
                       style: AppTextStyle.splashTitle,
                       textAlign: TextAlign.center,

@@ -35,6 +35,21 @@ class _RateTripViewState extends State<RateTripView> {
   final TextEditingController _notesController = TextEditingController();
   bool _isSubmitting = false;
 
+  static const Map<String, String> _tagToApiEnum = {
+    'راحة الكراسي': 'ComfortableSeats',
+    'Comfortable seats': 'ComfortableSeats',
+    'الالتزام بالمواعيد': 'OnTime',
+    'Punctuality': 'OnTime',
+    'نظافة العربة': 'CarriageCleanliness',
+    'Carriage cleanliness': 'CarriageCleanliness',
+    'سهولة الحجز': 'EasyBooking',
+    'Easy booking': 'EasyBooking',
+    'معاملة الموظفين': 'StaffBehaviour',
+    'Staff behaviour': 'StaffBehaviour',
+    'التكييف': 'AirConditioning',
+    'Air conditioning': 'AirConditioning',
+  };
+
   @override
   void dispose() {
     _notesController.dispose();
@@ -50,17 +65,20 @@ class _RateTripViewState extends State<RateTripView> {
 
     setState(() => _isSubmitting = true);
     try {
+      final apiTags = _selectedTags
+          .map((t) => _tagToApiEnum[t] ?? t)
+          .toList();
       await getIt<TicketsRepository>().submitTicketRating(
         ticketId: widget.trip.ticketId,
         stars: _rating,
-        tags: _selectedTags.toList(),
+        tags: apiTags,
         comment: _notesController.text.trim(),
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(AppStrings.ratingSubmittedSuccess),
             backgroundColor: AppColors.success,
           ),
@@ -92,9 +110,7 @@ class _RateTripViewState extends State<RateTripView> {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
+    return Scaffold(
         backgroundColor: AppColors.background,
         body: SafeArea(
           child: Column(
@@ -114,7 +130,7 @@ class _RateTripViewState extends State<RateTripView> {
                       onTap: () => context.pop(),
                     ),
                     const SizedBox(width: 10),
-                    const Text(
+                    Text(
                       AppStrings.rateTripTitle,
                       style: AppTextStyle.h3,
                     ),
@@ -183,7 +199,6 @@ class _RateTripViewState extends State<RateTripView> {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 }

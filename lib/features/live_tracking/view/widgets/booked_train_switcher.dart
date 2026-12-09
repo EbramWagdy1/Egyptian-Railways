@@ -1,4 +1,5 @@
 import 'package:egyptianrailways/core/utils/app_colors.dart';
+import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
 import 'package:egyptianrailways/features/live_tracking/model/live_tracking_model.dart';
 import 'package:flutter/material.dart';
@@ -61,7 +62,7 @@ class BookedTrainSwitcher extends StatelessWidget {
                         ),
                         const SizedBox(width: 5),
                         Text(
-                          'قطار ${train.trainNumber}',
+                          AppStrings.trainNumber(train.trainNumber),
                           style: AppTextStyle.captionBold.copyWith(
                             color: isSelected
                                 ? AppColors.textOnDark

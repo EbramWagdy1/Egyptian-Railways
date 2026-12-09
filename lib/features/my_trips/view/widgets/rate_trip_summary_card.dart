@@ -1,3 +1,4 @@
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
@@ -34,7 +35,7 @@ class RateTripSummaryCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '${trip.fromStation} ← ${trip.toStation}',
+                '${trip.fromStation} ${AppL10n.routeArrow} ${trip.toStation}',
                 style: AppTextStyle.sectionTitle,
               ),
               Container(

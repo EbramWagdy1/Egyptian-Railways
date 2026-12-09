@@ -45,10 +45,12 @@ final class AccountLoaded extends AccountState {
       user: user ?? this.user,
       savedPassengers: savedPassengers ?? this.savedPassengers,
       isActionLoading: isActionLoading ?? this.isActionLoading,
-      successMessage:
-          clearMessages ? null : (successMessage ?? this.successMessage),
+      successMessage: clearMessages
+          ? null
+          : (successMessage ?? this.successMessage),
       errorMessage: clearMessages ? null : (errorMessage ?? this.errorMessage),
-      emailConfirmationRequired: emailConfirmationRequired ??
+      emailConfirmationRequired:
+          emailConfirmationRequired ??
           (clearMessages ? false : this.emailConfirmationRequired),
     );
   }

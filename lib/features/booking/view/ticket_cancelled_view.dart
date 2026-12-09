@@ -19,18 +19,31 @@ class TicketCancelledView extends StatelessWidget {
 
   final TicketDetailsModel ticket;
 
+  String _localizedReason(String? raw) {
+    final trimmed = raw?.trim() ?? '';
+    if (trimmed.isEmpty) return '';
+    switch (trimmed.toLowerCase()) {
+      case 'userrequested':
+        return AppStrings.cancelReasonUserRequested;
+      case 'notactivatedintime':
+        return AppStrings.autoCancelledReason(ticket.activationDeadline);
+      case 'admin':
+        return AppStrings.cancelReasonAdmin;
+      default:
+        return trimmed;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final lowerStatus = ticket.rawStatus.trim().toLowerCase();
     final isAutoCancelled = lowerStatus.contains('autocancel') ||
         lowerStatus.contains('expired') ||
         (ticket.fineAmount != null && ticket.fineAmount! > 0);
-    final reasonText = ticket.cancellationReason?.trim();
+    final reasonText = _localizedReason(ticket.cancellationReason);
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: AppColors.background,
+    return Scaffold(
+      backgroundColor: AppColors.background,
         body: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -49,7 +62,7 @@ class TicketCancelledView extends StatelessWidget {
                       onTap: () => context.pop(),
                     ),
                     const SizedBox(width: 10),
-                    const Text(
+                    Text(
                       AppStrings.ticketStatus,
                       style: AppTextStyle.h3,
                     ),
@@ -87,7 +100,7 @@ class TicketCancelledView extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        (reasonText != null && reasonText.isNotEmpty)
+                        reasonText.isNotEmpty
                             ? reasonText
                             : isAutoCancelled
                                 ? AppStrings.autoCancelledReason(
@@ -150,7 +163,6 @@ class TicketCancelledView extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 }

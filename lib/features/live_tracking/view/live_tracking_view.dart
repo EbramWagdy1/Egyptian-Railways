@@ -35,7 +35,7 @@ class LiveTrackingView extends StatelessWidget {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(AppStrings.tripShareCopied),
         ),
       );
@@ -78,9 +78,7 @@ class LiveTrackingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
+    return Scaffold(
         backgroundColor: AppColors.background,
         body: SafeArea(
           bottom: false,
@@ -163,8 +161,7 @@ class LiveTrackingView extends StatelessWidget {
             },
           ),
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildBody(
@@ -261,25 +258,25 @@ class _EmptyTrackingState extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'مفيش قطارات محجوزة للتتبع حالياً',
+              AppStrings.emptyTrackingTitle,
               style: AppTextStyle.h3,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 6),
             Text(
-              'لما تحجز رحلة، تقدر تتابع القطر لحظة بلحظة وتبدل بين رحلاتك من هنا.',
+              AppStrings.emptyTrackingBody,
               style: AppTextStyle.caption.copyWith(color: AppColors.textMuted),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
             CustomButton(
-              text: 'احجز رحلتك دلوقتي',
+              text: AppStrings.bookYourTripNow,
               onPressed: onBookTap,
             ),
             const SizedBox(height: 10),
             TextButton(
               onPressed: onRefresh,
-              child: const Text('تحديث'),
+              child: Text(AppStrings.refresh),
             ),
           ],
         ),

@@ -2,13 +2,20 @@ import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/features/booking/model/booking_models.dart';
 
 enum MyTripsTab {
-  upcoming(AppStrings.tripsUpcoming),
-  past(AppStrings.tripsPast),
-  cancelled(AppStrings.tripsCancelled);
+  upcoming,
+  past,
+  cancelled;
 
-  const MyTripsTab(this.label);
-
-  final String label;
+  String get label {
+    switch (this) {
+      case MyTripsTab.upcoming:
+        return AppStrings.tripsUpcoming;
+      case MyTripsTab.past:
+        return AppStrings.tripsPast;
+      case MyTripsTab.cancelled:
+        return AppStrings.tripsCancelled;
+    }
+  }
 }
 
 enum TripBookingStatus {

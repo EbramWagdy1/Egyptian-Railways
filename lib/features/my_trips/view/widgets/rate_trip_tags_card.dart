@@ -33,7 +33,7 @@ class RateTripTagsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
+          Text(
             AppStrings.whatDidYouLike,
             style: AppTextStyle.h4,
           ),

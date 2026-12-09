@@ -1,3 +1,4 @@
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
 import 'package:flutter/material.dart';
@@ -45,7 +46,9 @@ class CustomPickerField extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Icon(
-                Icons.chevron_left_rounded,
+                AppL10n.isArabic
+                    ? Icons.chevron_left_rounded
+                    : Icons.chevron_right_rounded,
                 size: 20,
                 color: isPlaceholder ? AppColors.textMuted : AppColors.ink,
               ),
