@@ -2,6 +2,7 @@ import 'package:egyptianrailways/core/routing/app_routes.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
+import 'package:egyptianrailways/core/widgets/app_snack_bar.dart';
 import 'package:egyptianrailways/core/widgets/custom_button.dart';
 import 'package:egyptianrailways/features/live_tracking/model/live_tracking_model.dart';
 import 'package:egyptianrailways/features/live_tracking/view/widgets/booked_train_switcher.dart';
@@ -32,13 +33,7 @@ class LiveTrackingView extends StatelessWidget {
         '${AppStrings.expectedArrival}: ${tracking.expectedArrivalTime}';
     await Clipboard.setData(ClipboardData(text: summary));
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(AppStrings.tripShareCopied),
-        ),
-      );
+    AppSnackBar.info(context, AppStrings.tripShareCopied);
   }
 
   Future<void> _onShareTap(
@@ -89,16 +84,11 @@ class LiveTrackingView extends StatelessWidget {
             listener: (context, state) {
               final message = state.feedbackMessage;
               if (message == null) return;
-              ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(
-                  SnackBar(
-                    content: Text(message),
-                    backgroundColor: state.feedbackIsError
-                        ? AppColors.error
-                        : AppColors.ink,
-                  ),
-                );
+              if (state.feedbackIsError) {
+                AppSnackBar.error(context, message);
+              } else {
+                AppSnackBar.success(context, message);
+              }
               context.read<LiveTrackingCubit>().clearFeedback();
             },
             builder: (context, state) {

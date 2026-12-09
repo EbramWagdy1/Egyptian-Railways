@@ -4,6 +4,7 @@ import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
 import 'package:egyptianrailways/core/utils/regexes.dart';
+import 'package:egyptianrailways/core/widgets/app_snack_bar.dart';
 import 'package:egyptianrailways/core/widgets/custom_button.dart';
 import 'package:egyptianrailways/core/widgets/custom_text_field.dart';
 import 'package:egyptianrailways/features/auth/model/auth_models.dart';
@@ -72,20 +73,10 @@ class _NewPasswordBodyState extends State<_NewPasswordBody> {
     return BlocConsumer<AuthCubit, AuthState>(
       listener: (context, state) {
         if (state is AuthResetPasswordSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(AppStrings.passwordChangedSuccess),
-              backgroundColor: AppColors.success,
-            ),
-          );
+          AppSnackBar.success(context, AppStrings.passwordChangedSuccess);
           context.go(AppRoutes.login);
         } else if (state is AuthError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.message),
-              backgroundColor: AppColors.error,
-            ),
-          );
+          AppSnackBar.error(context, state.message);
         }
       },
       builder: (context, state) {

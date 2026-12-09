@@ -180,8 +180,10 @@ class SeatSelectionRepository {
           {
             'fullName': passenger.fullName,
             'passengerType': _mapPassengerType(passenger.ticketType),
-            'nationalId': passenger.nationalId,
+            'nationalId': passenger.nationalId.trim(),
             'nationality': 'Egypt',
+            if (passenger.id != null && passenger.id!.isNotEmpty)
+              'savedPassengerId': passenger.id,
           },
         ],
         'termsAccepted': true,

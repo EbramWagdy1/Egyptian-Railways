@@ -168,34 +168,12 @@ class _BookingTermsBottomSheetState extends State<BookingTermsBottomSheet> {
                   color: AppColors.errorBg,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      AppStrings.termsFineNoteDynamic(fineLabel),
-                      style: AppTextStyle.smallSemiBold.copyWith(
-                        color: AppColors.errorText,
-                        height: 1.5,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Divider(height: 1, color: Color(0xFFF3C6C6)),
-                    const SizedBox(height: 8),
-                    Text(
-                      AppStrings.cancellationPenaltiesTitle,
-                      style: AppTextStyle.captionBold.copyWith(
-                        color: AppColors.errorText,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      AppStrings.cancellationPenaltiesBody,
-                      style: AppTextStyle.caption.copyWith(
-                        color: AppColors.errorText,
-                        height: 1.5,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  AppStrings.termsFineNoteDynamic(fineLabel),
+                  style: AppTextStyle.smallSemiBold.copyWith(
+                    color: AppColors.errorText,
+                    height: 1.5,
+                  ),
                 ),
               ),
               const SizedBox(height: 14),

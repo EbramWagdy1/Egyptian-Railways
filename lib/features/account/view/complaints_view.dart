@@ -3,6 +3,7 @@ import 'package:egyptianrailways/core/utils/app_assets.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
+import 'package:egyptianrailways/core/widgets/app_snack_bar.dart';
 import 'package:egyptianrailways/core/widgets/custom_button.dart';
 import 'package:egyptianrailways/core/widgets/custom_circle_icon_button.dart';
 import 'package:egyptianrailways/core/widgets/custom_text_field.dart';
@@ -94,20 +95,13 @@ class _ComplaintsViewBodyState extends State<_ComplaintsViewBody> {
                     if (state.submitSuccess) {
                       _messageController.clear();
                       FocusScope.of(context).unfocus();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(AppStrings.complaintSubmittedSuccess),
-                          backgroundColor: AppColors.success,
-                        ),
+                      AppSnackBar.success(
+                        context,
+                        AppStrings.complaintSubmittedSuccess,
                       );
                       context.read<ComplaintsCubit>().clearFeedback();
                     } else if (state.submitError != null) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(state.submitError!),
-                          backgroundColor: AppColors.error,
-                        ),
-                      );
+                      AppSnackBar.error(context, state.submitError!);
                       context.read<ComplaintsCubit>().clearFeedback();
                     }
                   },

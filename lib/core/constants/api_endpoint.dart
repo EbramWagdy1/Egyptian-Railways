@@ -16,6 +16,9 @@ class ApiEndpoint {
 
   // Accounts
   static const String accountsMe = "accounts/me";
+  static const String deleteAccountsMe = "accounts/me";
+  static String deleteAccountsMePassengerById(String id) =>
+      "accounts/me/passengers/$id";
   static const String putAccountsMeProfile = "accounts/me/profile";
   static const String accountsMeReferralCode = "accounts/me/referral-code";
   static const String accountsMeRewards = "accounts/me/rewards";

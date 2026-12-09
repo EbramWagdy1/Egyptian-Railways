@@ -5,6 +5,7 @@ import 'package:egyptianrailways/core/utils/app_assets.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
+import 'package:egyptianrailways/core/widgets/app_snack_bar.dart';
 import 'package:egyptianrailways/core/widgets/custom_circle_icon_button.dart';
 import 'package:egyptianrailways/features/booking/data/offline_tickets_storage.dart';
 import 'package:egyptianrailways/features/booking/model/booking_models.dart';
@@ -34,11 +35,7 @@ class _SavedTicketsViewState extends State<SavedTicketsView> {
     setState(() {
       _tickets = _storage.getSavedTickets();
     });
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(AppStrings.ticketRemovedFromSaved)),
-      );
+    AppSnackBar.info(context, AppStrings.ticketRemovedFromSaved);
   }
 
   Future<void> _openTicket(TicketDetailsModel ticket) async {
