@@ -18,22 +18,12 @@ class SettingsView extends StatefulWidget {
 
 class _SettingsViewState extends State<SettingsView> {
   late String _language;
-  late String _theme;
-  late String _fontSize;
-  late bool _delayAlertsEnabled;
-  late bool _preTripReminderEnabled;
-  late bool _stationNewsEnabled;
 
   @override
   void initState() {
     super.initState();
     const defaults = AccountDummyData.defaultSettings;
     _language = defaults.language;
-    _theme = defaults.theme;
-    _fontSize = defaults.fontSize;
-    _delayAlertsEnabled = defaults.delayAlertsEnabled;
-    _preTripReminderEnabled = defaults.preTripReminderEnabled;
-    _stationNewsEnabled = defaults.stationNewsEnabled;
   }
 
   Future<void> _pickOption({
@@ -160,35 +150,6 @@ class _SettingsViewState extends State<SettingsView> {
                               onSelected: (v) => setState(() => _language = v),
                             ),
                           ),
-                          SettingsRowItem(
-                            title: AppStrings.theme,
-                            trailingValue: _theme,
-                            showChevron: true,
-                            onTap: () => _pickOption(
-                              title: AppStrings.theme,
-                              options: const [
-                                AppStrings.themeLight,
-                                AppStrings.themeDark,
-                              ],
-                              current: _theme,
-                              onSelected: (v) => setState(() => _theme = v),
-                            ),
-                          ),
-                          SettingsRowItem(
-                            title: AppStrings.fontSize,
-                            trailingValue: _fontSize,
-                            showChevron: true,
-                            onTap: () => _pickOption(
-                              title: AppStrings.fontSize,
-                              options: const [
-                                AppStrings.fontSizeSmall,
-                                AppStrings.fontSizeMedium,
-                                AppStrings.fontSizeLarge,
-                              ],
-                              current: _fontSize,
-                              onSelected: (v) => setState(() => _fontSize = v),
-                            ),
-                          ),
                         ],
                       ),
                       const SizedBox(height: 12),
@@ -199,30 +160,6 @@ class _SettingsViewState extends State<SettingsView> {
                             title: AppStrings.changePassword,
                             showChevron: true,
                             onTap: () => context.push(AppRoutes.forgotPassword),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      SettingsSectionCard(
-                        sectionTitle: AppStrings.alerts,
-                        items: [
-                          SettingsRowItem(
-                            title: AppStrings.delayAndPlatformChange,
-                            toggleValue: _delayAlertsEnabled,
-                            onToggleChanged: (v) =>
-                                setState(() => _delayAlertsEnabled = v),
-                          ),
-                          SettingsRowItem(
-                            title: AppStrings.remindBeforeTrip,
-                            toggleValue: _preTripReminderEnabled,
-                            onToggleChanged: (v) =>
-                                setState(() => _preTripReminderEnabled = v),
-                          ),
-                          SettingsRowItem(
-                            title: AppStrings.stationNews,
-                            toggleValue: _stationNewsEnabled,
-                            onToggleChanged: (v) =>
-                                setState(() => _stationNewsEnabled = v),
                           ),
                         ],
                       ),

@@ -194,7 +194,6 @@ class _AccountViewBody extends StatelessWidget {
                               AccountMenuCard(
                                 savedPassengersCount: passengerCount,
                                 language: settings.language,
-                                fontSize: settings.fontSize,
                                 onSavedPassengersTap: loaded.isActionLoading
                                     ? null
                                     : () => _openAddPassenger(context),

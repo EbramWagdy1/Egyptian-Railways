@@ -8,7 +8,6 @@ class AccountMenuCard extends StatelessWidget {
     super.key,
     required this.savedPassengersCount,
     required this.language,
-    required this.fontSize,
     this.onSavedPassengersTap,
     this.onSettingsTap,
     this.onSuggestionsTap,
@@ -17,7 +16,6 @@ class AccountMenuCard extends StatelessWidget {
 
   final int savedPassengersCount;
   final String language;
-  final String fontSize;
   final VoidCallback? onSavedPassengersTap;
   final VoidCallback? onSettingsTap;
   final VoidCallback? onSuggestionsTap;
@@ -48,11 +46,6 @@ class AccountMenuCard extends StatelessWidget {
           _MenuRow(
             title: AppStrings.language,
             trailingText: language,
-            onTap: onSettingsTap,
-          ),
-          _MenuRow(
-            title: AppStrings.fontSize,
-            trailingText: fontSize,
             onTap: onSettingsTap,
           ),
           _MenuRow(
