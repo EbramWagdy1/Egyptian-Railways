@@ -3,6 +3,7 @@ import 'package:egyptianrailways/core/routing/app_routes.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
+import 'package:egyptianrailways/core/widgets/app_snack_bar.dart';
 import 'package:egyptianrailways/core/widgets/custom_button.dart';
 import 'package:egyptianrailways/features/home/model/home_trip_model.dart';
 import 'package:egyptianrailways/features/home/view/widgets/booking_search_card.dart';
@@ -99,19 +100,11 @@ class _HomeViewState extends State<HomeView> {
 
   void _openResults() {
     if (_departureDate == null) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(content: Text(AppStrings.pleaseSelectDepartureDate)),
-        );
+      AppSnackBar.warning(context, AppStrings.pleaseSelectDepartureDate);
       return;
     }
     if (_isRoundTrip && _returnDate == null) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(content: Text(AppStrings.pleaseSelectReturnDate)),
-        );
+      AppSnackBar.warning(context, AppStrings.pleaseSelectReturnDate);
       return;
     }
 
@@ -177,8 +170,7 @@ class _HomeViewState extends State<HomeView> {
               } else if (state.actionErrorMessage != null) {
                 final msg = state.actionErrorMessage!;
                 context.read<HomeCubit>().clearActionError();
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(SnackBar(content: Text(msg)));
+                AppSnackBar.error(context, msg);
               }
             },
             builder: (context, state) {
@@ -186,7 +178,6 @@ class _HomeViewState extends State<HomeView> {
                 children: [
                   HomeTopBar(
                     userName: _resolveTopBarName(state),
-                    onNotificationTap: () {},
                   ),
                   Expanded(child: _buildBody(context, state)),
                 ],

@@ -5,6 +5,7 @@ import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
 import 'package:egyptianrailways/core/utils/regexes.dart';
+import 'package:egyptianrailways/core/widgets/app_snack_bar.dart';
 import 'package:egyptianrailways/core/widgets/custom_button.dart';
 import 'package:egyptianrailways/core/widgets/custom_text_field.dart';
 import 'package:egyptianrailways/features/auth/view_model/auth_cubit.dart';
@@ -60,12 +61,7 @@ class _LoginViewBodyState extends State<_LoginViewBody> {
         if (state is AuthLoginSuccess) {
           context.go(AppRoutes.home);
         } else if (state is AuthError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.message),
-              backgroundColor: AppColors.error,
-            ),
-          );
+          AppSnackBar.error(context, state.message);
         }
       },
       builder: (context, state) {

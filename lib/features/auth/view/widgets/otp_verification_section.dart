@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
+import 'package:egyptianrailways/core/widgets/app_snack_bar.dart';
 import 'package:egyptianrailways/core/widgets/custom_button.dart';
 import 'package:egyptianrailways/features/auth/view/widgets/auth_hero_icon.dart';
 import 'package:egyptianrailways/features/auth/view/widgets/auth_top_bar.dart';
@@ -81,9 +82,7 @@ class _OtpVerificationSectionState extends State<OtpVerificationSection> {
     if (widget.onResend != null) {
       widget.onResend!();
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppStrings.codeResentSuccess)),
-      );
+      AppSnackBar.info(context, AppStrings.codeResentSuccess);
     }
   }
 

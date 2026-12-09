@@ -16,10 +16,11 @@ class AccountCubit extends Cubit<AccountState> {
   Future<void> loadAccount({bool forceRefresh = false}) async {
     if (!forceRefresh && repository.cachedUser != null) {
       final cachedPassengers =
-          repository.cachedPassengers ?? passengersStore.value;
-      if (cachedPassengers.isNotEmpty) {
-        passengersStore.setPassengers(cachedPassengers);
-      }
+          repository.cachedPassengers ?? const <PassengerModel>[];
+      passengersStore.setPassengers(
+        cachedPassengers,
+        accountOwnerName: repository.cachedUser!.fullName,
+      );
       if (!isClosed) {
         emit(
           AccountLoaded(
@@ -46,9 +47,10 @@ class AccountCubit extends Cubit<AccountState> {
           forceRefresh: forceRefresh,
         );
         passengers = remotePassengers;
-        if (remotePassengers.isNotEmpty) {
-          passengersStore.setPassengers(remotePassengers);
-        }
+        passengersStore.setPassengers(
+          remotePassengers,
+          accountOwnerName: user.fullName,
+        );
       } catch (_) {
         // Keep locally cached passengers if passengers list fails independently.
       }
@@ -168,6 +170,48 @@ class AccountCubit extends Cubit<AccountState> {
           ),
         );
       }
+    }
+  }
+
+  Future<String?> deletePassenger(PassengerModel passenger) async {
+    final id = passenger.id?.trim() ?? '';
+    final current = state;
+    if (id.isEmpty || current is! AccountLoaded || isClosed) return null;
+
+    emit(
+      current.copyWith(
+        isActionLoading: true,
+        clearMessages: true,
+        emailConfirmationRequired: false,
+      ),
+    );
+
+    try {
+      final message = await repository.deleteSavedPassenger(id);
+      passengersStore.removePassengerById(id);
+      final updatedList = current.savedPassengers
+          .where((p) => p.id != id)
+          .toList();
+      final updatedUser = current.user.copyWith(
+        savedPassengerCount: updatedList.length,
+      );
+      repository.updateCachedUser(updatedUser);
+      repository.updateCachedPassengers(updatedList);
+      if (!isClosed) {
+        emit(
+          current.copyWith(
+            user: updatedUser,
+            savedPassengers: updatedList,
+            isActionLoading: false,
+          ),
+        );
+      }
+      return message;
+    } catch (_) {
+      if (!isClosed) {
+        emit(current.copyWith(isActionLoading: false));
+      }
+      rethrow;
     }
   }
 

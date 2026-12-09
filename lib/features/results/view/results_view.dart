@@ -4,6 +4,7 @@ import 'package:egyptianrailways/core/services/service_locator.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
+import 'package:egyptianrailways/core/widgets/app_snack_bar.dart';
 import 'package:egyptianrailways/core/widgets/custom_button.dart';
 import 'package:egyptianrailways/features/booking/data/booking_dummy_data.dart';
 import 'package:egyptianrailways/features/booking/data/saved_passengers_store.dart';
@@ -151,14 +152,7 @@ class _ResultsViewState extends State<ResultsView> {
     if (widget.args.isRoundTrip &&
         !widget.args.isReturnLeg &&
         widget.args.returnDate != null) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(AppStrings.outboundBookedSelectReturn),
-            backgroundColor: AppColors.success,
-          ),
-        );
+      AppSnackBar.success(context, AppStrings.outboundBookedSelectReturn);
       context.push(
         AppRoutes.results,
         extra: ResultsArgs(
@@ -221,9 +215,7 @@ class _ResultsViewState extends State<ResultsView> {
                     } else if (state.actionErrorMessage != null) {
                       final msg = state.actionErrorMessage!;
                       context.read<ResultsCubit>().clearActionError();
-                      ScaffoldMessenger.of(context)
-                        ..hideCurrentSnackBar()
-                        ..showSnackBar(SnackBar(content: Text(msg)));
+                      AppSnackBar.error(context, msg);
                     }
                   },
                   builder: (context, state) {

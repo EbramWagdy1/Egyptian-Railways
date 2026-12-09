@@ -1,11 +1,14 @@
+import 'package:egyptianrailways/core/localization/app_l10n.dart';
 import 'package:egyptianrailways/core/localization/locale_cubit.dart';
 import 'package:egyptianrailways/core/routing/app_routes.dart';
 import 'package:egyptianrailways/core/utils/app_assets.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
+import 'package:egyptianrailways/core/widgets/app_snack_bar.dart';
 import 'package:egyptianrailways/core/widgets/custom_circle_icon_button.dart';
 import 'package:egyptianrailways/features/account/data/account_dummy_data.dart';
+import 'package:egyptianrailways/features/account/view/widgets/delete_account_bottom_sheet.dart';
 import 'package:egyptianrailways/features/account/view/widgets/settings_section_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -86,6 +89,13 @@ class _SettingsViewState extends State<SettingsView> {
     }
   }
 
+  Future<void> _openDeleteAccount() async {
+    final deletedMessage = await showDeleteAccountBottomSheet(context);
+    if (deletedMessage == null || !mounted) return;
+    AppSnackBar.success(context, deletedMessage);
+    context.go(AppRoutes.login);
+  }
+
   @override
   Widget build(BuildContext context) {
     final locale = context.watch<LocaleCubit>().state;
@@ -159,6 +169,14 @@ class _SettingsViewState extends State<SettingsView> {
                           title: AppStrings.changePassword,
                           showChevron: true,
                           onTap: () => context.push(AppRoutes.forgotPassword),
+                        ),
+                        SettingsRowItem(
+                          title: AppL10n.isArabic
+                              ? 'حذف الحساب نهائياً'
+                              : 'Delete Account',
+                          titleColor: AppColors.error,
+                          showChevron: true,
+                          onTap: _openDeleteAccount,
                         ),
                       ],
                     ),

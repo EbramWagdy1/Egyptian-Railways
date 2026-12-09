@@ -17,7 +17,7 @@ class AccountDummyData {
         delayAlertsEnabled: true,
         preTripReminderEnabled: true,
         stationNewsEnabled: false,
-        versionShort: '5.19',
-        versionFull: '5.19233',
+        versionShort: 'v1',
+        versionFull: 'v1',
       );
 }

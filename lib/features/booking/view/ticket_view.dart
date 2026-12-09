@@ -5,6 +5,7 @@ import 'package:egyptianrailways/core/utils/app_assets.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
+import 'package:egyptianrailways/core/widgets/app_snack_bar.dart';
 import 'package:egyptianrailways/core/widgets/custom_circle_icon_button.dart';
 import 'package:egyptianrailways/features/booking/data/booking_dummy_data.dart';
 import 'package:egyptianrailways/features/booking/data/offline_tickets_storage.dart';
@@ -74,14 +75,7 @@ class _TicketViewState extends State<TicketView> {
   Future<void> _saveToPhone() async {
     await getIt<OfflineTicketsStorage>().saveTicket(_ticket);
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(AppStrings.ticketSavedToPhone),
-          backgroundColor: AppColors.success,
-        ),
-      );
+    AppSnackBar.success(context, AppStrings.ticketSavedToPhone);
   }
 
   Future<void> _shareTicket() async {
@@ -104,17 +98,12 @@ class _TicketViewState extends State<TicketView> {
         '${shareUrl != null ? '\n$shareUrl' : ''}';
     await Clipboard.setData(ClipboardData(text: summary));
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            shareUrl != null
-                ? AppStrings.shareLinkCopied
-                : AppStrings.ticketDetailsCopied,
-          ),
-        ),
-      );
+    AppSnackBar.info(
+      context,
+      shareUrl != null
+          ? AppStrings.shareLinkCopied
+          : AppStrings.ticketDetailsCopied,
+    );
   }
 
   @override

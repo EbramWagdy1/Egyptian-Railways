@@ -188,6 +188,12 @@ class _AddPassengerViewState extends State<AddPassengerView> {
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly,
                           ],
+                          validator: (value) {
+                            if (value == null || value.trim().length != 14) {
+                              return AppStrings.invalidNationalId;
+                            }
+                            return null;
+                          },
                         ),
                         const SizedBox(height: 14),
                         CustomPickerField(

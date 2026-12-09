@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 class SettingsRowItem {
   const SettingsRowItem({
     required this.title,
+    this.titleColor,
     this.trailingValue,
     this.showChevron = false,
     this.toggleValue,
@@ -15,6 +16,7 @@ class SettingsRowItem {
   });
 
   final String title;
+  final Color? titleColor;
   final String? trailingValue;
   final bool showChevron;
   final bool? toggleValue;
@@ -85,7 +87,9 @@ class _SettingsRow extends StatelessWidget {
           children: [
             Text(
               item.title,
-              style: AppTextStyle.bodySemiBold,
+              style: AppTextStyle.bodySemiBold.copyWith(
+                color: item.titleColor ?? AppColors.ink,
+              ),
             ),
             if (isToggle)
               CustomToggleSwitch(
