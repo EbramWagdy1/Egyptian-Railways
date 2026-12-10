@@ -4,6 +4,7 @@ import 'package:egyptianrailways/core/services/service_locator.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
+import 'package:egyptianrailways/core/widgets/app_snack_bar.dart';
 import 'package:egyptianrailways/core/widgets/custom_button.dart';
 import 'package:egyptianrailways/features/account/data/account_dummy_data.dart';
 import 'package:egyptianrailways/features/account/data/account_repository.dart';
@@ -13,6 +14,7 @@ import 'package:egyptianrailways/features/account/view/widgets/account_profile_c
 import 'package:egyptianrailways/features/account/view/widgets/account_support_card.dart';
 import 'package:egyptianrailways/features/account/view/widgets/account_top_bar.dart';
 import 'package:egyptianrailways/features/account/view/widgets/edit_profile_bottom_sheet.dart';
+import 'package:egyptianrailways/features/account/view/widgets/saved_passengers_sheet.dart';
 import 'package:egyptianrailways/features/account/view_model/account_cubit.dart';
 import 'package:egyptianrailways/features/account/view_model/account_state.dart';
 import 'package:egyptianrailways/features/auth/model/auth_models.dart';
@@ -41,6 +43,20 @@ class AccountView extends StatelessWidget {
 
 class _AccountViewBody extends StatelessWidget {
   const _AccountViewBody();
+
+  Future<void> _openSavedPassengers(
+    BuildContext context,
+    List<PassengerModel> passengers,
+  ) async {
+    final accountCubit = context.read<AccountCubit>();
+    final shouldAdd = await showAccountSavedPassengersSheet(
+      context,
+      passengers: passengers,
+      onDeletePassenger: accountCubit.deletePassenger,
+    );
+    if (shouldAdd != true || !context.mounted) return;
+    await _openAddPassenger(context);
+  }
 
   Future<void> _openAddPassenger(BuildContext context) async {
     final added = await context.push<PassengerModel>(AppRoutes.addPassenger);
@@ -74,9 +90,7 @@ class _AccountViewBody extends StatelessWidget {
         if (state is AuthLogoutSuccess) {
           getIt<AccountRepository>().clearCache();
           getIt<TicketsRepository>().clearCache(notify: false);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(AppStrings.logoutSuccess)),
-          );
+          AppSnackBar.success(context, AppStrings.logoutSuccess);
           context.go(AppRoutes.login);
         } else if (state is AuthError) {
           getIt<AccountRepository>().clearCache();
@@ -99,19 +113,9 @@ class _AccountViewBody extends StatelessWidget {
                     listener: (context, state) {
                       if (state is AccountLoaded) {
                         if (state.successMessage != null) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(state.successMessage!),
-                              backgroundColor: AppColors.success,
-                            ),
-                          );
+                          AppSnackBar.success(context, state.successMessage!);
                         } else if (state.errorMessage != null) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(state.errorMessage!),
-                              backgroundColor: AppColors.error,
-                            ),
-                          );
+                          AppSnackBar.error(context, state.errorMessage!);
                         }
                         if (state.emailConfirmationRequired) {
                           final cubit = context.read<AccountCubit>();
@@ -199,7 +203,10 @@ class _AccountViewBody extends StatelessWidget {
                                 language: currentLanguage,
                                 onSavedPassengersTap: loaded.isActionLoading
                                     ? null
-                                    : () => _openAddPassenger(context),
+                                    : () => _openSavedPassengers(
+                                        context,
+                                        loaded.savedPassengers,
+                                      ),
                                 onSettingsTap: () =>
                                     context.push(AppRoutes.settings),
                                 onSuggestionsTap: () =>

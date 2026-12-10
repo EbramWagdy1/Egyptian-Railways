@@ -1,7 +1,7 @@
 import 'package:egyptianrailways/core/routing/app_routes.dart';
 import 'package:egyptianrailways/core/services/service_locator.dart';
-import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
+import 'package:egyptianrailways/core/widgets/app_snack_bar.dart';
 import 'package:egyptianrailways/features/auth/model/auth_models.dart';
 import 'package:egyptianrailways/features/auth/view/widgets/otp_verification_section.dart';
 import 'package:egyptianrailways/features/auth/view_model/auth_cubit.dart';
@@ -28,35 +28,18 @@ class OtpVerificationView extends StatelessWidget {
         listener: (context, state) {
           if (state is AuthConfirmEmailSuccess) {
             if (args?.isProfileUpdate == true) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(AppStrings.emailConfirmedSuccess),
-                  backgroundColor: AppColors.success,
-                ),
-              );
+              AppSnackBar.success(context, AppStrings.emailConfirmedSuccess);
               context.pop(true);
             } else if (state.autoLoggedIn) {
               context.go(AppRoutes.home);
             } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(AppStrings.emailConfirmedSuccess),
-                  backgroundColor: AppColors.success,
-                ),
-              );
+              AppSnackBar.success(context, AppStrings.emailConfirmedSuccess);
               context.go(AppRoutes.login);
             }
           } else if (state is AuthResendCodeSuccess) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(AppStrings.codeResentSuccess)),
-            );
+            AppSnackBar.info(context, AppStrings.codeResentSuccess);
           } else if (state is AuthError) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.message),
-                backgroundColor: AppColors.error,
-              ),
-            );
+            AppSnackBar.error(context, state.message);
           }
         },
         builder: (context, state) {

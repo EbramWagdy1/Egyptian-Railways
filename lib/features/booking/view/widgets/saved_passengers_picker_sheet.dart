@@ -81,7 +81,7 @@ Future<SavedPassengerPickerResult?> showSavedPassengersPickerSheet(
                                 : AppTextStyle.bodySemiBold,
                           ),
                           subtitle: Text(
-                            '${item.relationship} · ${item.ticketType}',
+                            item.relationship,
                             style: AppTextStyle.caption,
                           ),
                           trailing: isSelected

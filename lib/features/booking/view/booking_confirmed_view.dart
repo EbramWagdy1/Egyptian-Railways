@@ -3,6 +3,7 @@ import 'package:egyptianrailways/core/services/service_locator.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
+import 'package:egyptianrailways/core/widgets/app_snack_bar.dart';
 import 'package:egyptianrailways/core/widgets/custom_button.dart';
 import 'package:egyptianrailways/features/booking/data/offline_tickets_storage.dart';
 import 'package:egyptianrailways/features/booking/model/booking_models.dart';
@@ -21,18 +22,12 @@ class BookingConfirmedView extends StatelessWidget {
   Future<void> _saveTickets(BuildContext context) async {
     await getIt<OfflineTicketsStorage>().saveTickets(tickets);
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            tickets.length > 1
-                ? AppStrings.ticketsSavedToPhone
-                : AppStrings.ticketSavedToPhone,
-          ),
-          backgroundColor: AppColors.success,
-        ),
-      );
+    AppSnackBar.success(
+      context,
+      tickets.length > 1
+          ? AppStrings.ticketsSavedToPhone
+          : AppStrings.ticketSavedToPhone,
+    );
   }
 
   @override

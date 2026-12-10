@@ -5,6 +5,7 @@ import 'package:egyptianrailways/core/utils/app_assets.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
+import 'package:egyptianrailways/core/widgets/app_snack_bar.dart';
 import 'package:egyptianrailways/core/widgets/custom_circle_icon_button.dart';
 import 'package:egyptianrailways/features/booking/data/booking_dummy_data.dart';
 import 'package:egyptianrailways/features/booking/data/offline_tickets_storage.dart';
@@ -56,8 +57,8 @@ class _TicketViewState extends State<TicketView> {
         id,
         fallbackArrivalTime:
             _ticket.arrivalTime.isNotEmpty && _ticket.arrivalTime != '--:--'
-                ? _ticket.arrivalTime
-                : null,
+            ? _ticket.arrivalTime
+            : null,
         fallbackPlatform: _ticket.platform,
       );
       if (!mounted) return;
@@ -74,22 +75,16 @@ class _TicketViewState extends State<TicketView> {
   Future<void> _saveToPhone() async {
     await getIt<OfflineTicketsStorage>().saveTicket(_ticket);
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(AppStrings.ticketSavedToPhone),
-          backgroundColor: AppColors.success,
-        ),
-      );
+    AppSnackBar.success(context, AppStrings.ticketSavedToPhone);
   }
 
   Future<void> _shareTicket() async {
     String? shareUrl;
     if (!widget.isOfflineMode && _ticket.ticketId.isNotEmpty) {
       try {
-        shareUrl = await getIt<TicketsRepository>()
-            .createShareLink(_ticket.ticketId);
+        shareUrl = await getIt<TicketsRepository>().createShareLink(
+          _ticket.ticketId,
+        );
       } catch (_) {
         shareUrl = null;
       }
@@ -104,116 +99,107 @@ class _TicketViewState extends State<TicketView> {
         '${shareUrl != null ? '\n$shareUrl' : ''}';
     await Clipboard.setData(ClipboardData(text: summary));
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            shareUrl != null
-                ? AppStrings.shareLinkCopied
-                : AppStrings.ticketDetailsCopied,
-          ),
-        ),
-      );
+    AppSnackBar.info(
+      context,
+      shareUrl != null
+          ? AppStrings.shareLinkCopied
+          : AppStrings.ticketDetailsCopied,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final badgeBg =
-        _ticket.isActivated ? AppColors.successBg : AppColors.warningBg;
-    final badgeColor =
-        _ticket.isActivated ? AppColors.success : AppColors.warningText;
+    final badgeBg = _ticket.isActivated
+        ? AppColors.successBg
+        : AppColors.warningBg;
+    final badgeColor = _ticket.isActivated
+        ? AppColors.success
+        : AppColors.warningText;
     final lowerStatus = _ticket.rawStatus.trim().toLowerCase();
-    final isCancelled = lowerStatus.contains('cancel') ||
+    final isCancelled =
+        lowerStatus.contains('cancel') ||
         lowerStatus.contains('expired') ||
         lowerStatus.contains('completed');
 
     return Scaffold(
       backgroundColor: AppColors.background,
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                child: Row(
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                children: [
+                  CustomCircleIconButton(
+                    assetPath: AppAssets.iconBack,
+                    backgroundColor: AppColors.sky,
+                    iconColor: AppColors.ink,
+                    onTap: () => context.pop(),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(AppStrings.yourTicket, style: AppTextStyle.h3),
+                  const Spacer(),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: badgeBg,
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                    child: Text(
+                      _ticket.statusLabel,
+                      style: AppTextStyle.badge.copyWith(color: badgeColor),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (_isRefreshing)
+              const LinearProgressIndicator(
+                minHeight: 2,
+                color: AppColors.primary,
+                backgroundColor: AppColors.line,
+              ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    CustomCircleIconButton(
-                      assetPath: AppAssets.iconBack,
-                      backgroundColor: AppColors.sky,
-                      iconColor: AppColors.ink,
-                      onTap: () => context.pop(),
+                    TicketQrCard(ticket: _ticket),
+                    const SizedBox(height: 12),
+                    TicketPassengerInfoCard(ticket: _ticket),
+                    const SizedBox(height: 12),
+                    TicketActionsGrid(
+                      onSaveTap: _saveToPhone,
+                      onShareTap: _shareTicket,
+                      onEditTap: () => context.pop(),
+                      onCancelTap:
+                          (widget.isOfflineMode ||
+                              isCancelled ||
+                              _ticket.ticketId.isEmpty)
+                          ? null
+                          : () => context.push(
+                              AppRoutes.cancelTicket,
+                              extra: _ticket,
+                            ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(height: 16),
                     Text(
-                      AppStrings.yourTicket,
-                      style: AppTextStyle.h3,
-                    ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: badgeBg,
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                      child: Text(
-                        _ticket.statusLabel,
-                        style: AppTextStyle.badge.copyWith(color: badgeColor),
-                      ),
+                      AppStrings.activateBeforeNote(_ticket.activationDeadline),
+                      textAlign: TextAlign.center,
+                      style: AppTextStyle.small,
                     ),
                   ],
                 ),
               ),
-              if (_isRefreshing)
-                const LinearProgressIndicator(
-                  minHeight: 2,
-                  color: AppColors.primary,
-                  backgroundColor: AppColors.line,
-                ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      TicketQrCard(ticket: _ticket),
-                      const SizedBox(height: 12),
-                      TicketPassengerInfoCard(ticket: _ticket),
-                      const SizedBox(height: 12),
-                      TicketActionsGrid(
-                        onSaveTap: _saveToPhone,
-                        onShareTap: _shareTicket,
-                        onEditTap: () => context.pop(),
-                        onCancelTap: (widget.isOfflineMode ||
-                                isCancelled ||
-                                _ticket.ticketId.isEmpty)
-                            ? null
-                            : () => context.push(
-                                  AppRoutes.cancelTicket,
-                                  extra: _ticket,
-                                ),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        AppStrings.activateBeforeNote(
-                          _ticket.activationDeadline,
-                        ),
-                        textAlign: TextAlign.center,
-                        style: AppTextStyle.small,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
-      );
+      ),
+    );
   }
 }

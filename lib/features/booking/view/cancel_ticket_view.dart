@@ -5,6 +5,7 @@ import 'package:egyptianrailways/core/utils/app_assets.dart';
 import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
+import 'package:egyptianrailways/core/widgets/app_snack_bar.dart';
 import 'package:egyptianrailways/core/widgets/custom_button.dart';
 import 'package:egyptianrailways/core/widgets/custom_circle_icon_button.dart';
 import 'package:egyptianrailways/features/booking/data/offline_tickets_storage.dart';
@@ -89,14 +90,7 @@ class _CancelTicketViewState extends State<CancelTicketView> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _isSubmitting = false);
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(ApiErrorHandler.parseError(error)),
-            backgroundColor: AppColors.error,
-          ),
-        );
+      AppSnackBar.error(context, ApiErrorHandler.parseError(error));
     }
   }
 

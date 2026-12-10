@@ -4,6 +4,7 @@ import 'package:egyptianrailways/core/utils/app_colors.dart';
 import 'package:egyptianrailways/core/utils/app_strings.dart';
 import 'package:egyptianrailways/core/utils/app_text_style.dart';
 import 'package:egyptianrailways/core/utils/regexes.dart';
+import 'package:egyptianrailways/core/widgets/app_snack_bar.dart';
 import 'package:egyptianrailways/core/widgets/custom_button.dart';
 import 'package:egyptianrailways/core/widgets/custom_phone_field.dart';
 import 'package:egyptianrailways/core/widgets/custom_picker_field.dart';
@@ -285,12 +286,7 @@ class _SignupViewBodyState extends State<_SignupViewBody> {
             ),
           );
         } else if (state is AuthError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.message),
-              backgroundColor: AppColors.error,
-            ),
-          );
+          AppSnackBar.error(context, state.message);
         }
       },
       builder: (context, state) {

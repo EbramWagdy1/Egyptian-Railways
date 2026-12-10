@@ -81,6 +81,35 @@ class AccountRepository {
     return UpdateProfileResult.fromJson(Map<String, dynamic>.from(data));
   }
 
+  Future<String?> deleteAccount({required String password}) async {
+    final response = await apiClient.dio.delete(
+      ApiEndpoint.deleteAccountsMe,
+      data: {'password': password},
+    );
+    final map = _ensureSuccess(response);
+    clearCache();
+    final msg = map['message']?.toString().trim();
+    return (msg != null && msg.isNotEmpty) ? msg : null;
+  }
+
+  Future<String?> deleteSavedPassenger(String id) async {
+    final response = await apiClient.dio.delete(
+      ApiEndpoint.deleteAccountsMePassengerById(id),
+    );
+    final map = _ensureSuccess(response);
+    if (_cachedPassengers != null) {
+      final updated = _cachedPassengers!.where((p) => p.id != id).toList();
+      _cachedPassengers = List<PassengerModel>.unmodifiable(updated);
+      if (_cachedUser != null) {
+        _cachedUser = _cachedUser!.copyWith(
+          savedPassengerCount: updated.length,
+        );
+      }
+    }
+    final msg = map['message']?.toString().trim();
+    return (msg != null && msg.isNotEmpty) ? msg : null;
+  }
+
   Future<List<PassengerModel>> getSavedPassengers({
     bool forceRefresh = false,
   }) async {
