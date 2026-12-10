@@ -1,9 +1,16 @@
-# egyptianrailways
 # Egyptian Railways App (تطبيق سكة حديد مصر)
+<p align="center">
+  <img src="assets/images/logo1.png" width="220" alt="Egyptian Railways Logo" />
+</p>
 
-A new Flutter project.
 **Digital Transformation of Railway Ticketing, Activation & On-Board Operations**  
 *Built under the Digital Egypt Pioneers Initiative (DEPI) — Mobile Development Track (MCIT) · December 2026*
+<h1 align="center">Egyptian Railways App (تطبيق سكة حديد مصر)</h1>
+
+<p align="center">
+  <strong>Digital Transformation of Railway Ticketing, Activation & On-Board Operations</strong><br />
+  <em>Built under the Digital Egypt Pioneers Initiative (DEPI) — Mobile Development Track (MCIT) · December 2026</em>
+</p>
 
 ---
 
@@ -17,6 +24,7 @@ A new Flutter project.
   - [2. Cashier App](#2-cashier-app)
   - [3. Conductor App](#3-conductor-app)
   - [4. Backend (.NET 10 Web API & SignalR)](#4-backend-net-10-web-api--signalr)
+- [App Screenshots](#app-screenshots)
 - [System Architecture](#system-architecture)
 - [Tech Stack](#tech-stack)
 - [Getting Started](#getting-started)
@@ -165,6 +173,74 @@ Organized as a multi-project Clean Architecture solution (`EgyptRailways.slnx`):
 
 ---
 
+## App Screenshots
+
+UI screens from [`assets/temp/`](assets/temp/) illustrating the core Passenger App user flows:
+
+### Onboarding, Authentication & Recovery
+
+<table>
+  <tr>
+    <td align="center"><img src="assets/temp/05%20Login.png" width="190" alt="Login" /><br /><sub><b>05 · Login</b></sub></td>
+    <td align="center"><img src="assets/temp/06%20Signup.png" width="190" alt="Signup" /><br /><sub><b>06 · Signup (Egyptian)</b></sub></td>
+    <td align="center"><img src="assets/temp/07%20Foreigner%20signup.png" width="190" alt="Foreigner Signup" /><br /><sub><b>07 · Foreigner Signup</b></sub></td>
+    <td align="center"><img src="assets/temp/08%20OTP%20verification.png" width="190" alt="OTP Verification" /><br /><sub><b>08 · OTP Verification</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/temp/10%20Forgot%20password.png" width="190" alt="Forgot Password" /><br /><sub><b>10 · Forgot Password</b></sub></td>
+    <td align="center"><img src="assets/temp/11%20Reset%20code.png" width="190" alt="Reset Code" /><br /><sub><b>11 · Reset Code</b></sub></td>
+    <td align="center"><img src="assets/temp/12%20New%20password.png" width="190" alt="New Password" /><br /><sub><b>12 · New Password</b></sub></td>
+    <td></td>
+  </tr>
+</table>
+
+### Stations, Seat Selection & Booking Flow
+
+<table>
+  <tr>
+    <td align="center"><img src="assets/temp/16%20Stations.png" width="190" alt="Stations" /><br /><sub><b>16 · Stations</b></sub></td>
+    <td align="center"><img src="assets/temp/18%20Seat%20selection.png" width="190" alt="Seat Selection" /><br /><sub><b>18 · Seat Selection</b></sub></td>
+    <td align="center"><img src="assets/temp/19%20Add%20passenger.png" width="190" alt="Add Passenger" /><br /><sub><b>19 · Add Passenger</b></sub></td>
+    <td align="center"><img src="assets/temp/20%20Booking%20terms%20alert.png" width="190" alt="Booking Terms Alert" /><br /><sub><b>20 · Booking Terms Alert</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/temp/21%20Booking%20confirmed.png" width="190" alt="Booking Confirmed" /><br /><sub><b>21 · Booking Confirmed</b></sub></td>
+    <td></td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
+
+### Digital QR Ticket, My Trips & Live Tracking
+
+<table>
+  <tr>
+    <td align="center"><img src="assets/temp/22%20Ticket.png" width="190" alt="Digital QR Ticket" /><br /><sub><b>22 · QR Ticket</b></sub></td>
+    <td align="center"><img src="assets/temp/23%20My%20trips.png" width="190" alt="My Trips" /><br /><sub><b>23 · My Trips</b></sub></td>
+    <td align="center"><img src="assets/temp/24%20My%20trips%20%C2%B7%20Past.png" width="190" alt="My Trips Past" /><br /><sub><b>24 · My Trips (Past)</b></sub></td>
+    <td align="center"><img src="assets/temp/25%20Live%20tracking.png" width="190" alt="Live Tracking" /><br /><sub><b>25 · Live Tracking</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/temp/26%20Cancel%20ticket.png" width="190" alt="Cancel Ticket" /><br /><sub><b>26 · Cancel Ticket</b></sub></td>
+    <td align="center"><img src="assets/temp/27%20Ticket%20auto-cancelled.png" width="190" alt="Ticket Auto-Cancelled" /><br /><sub><b>27 · Ticket Auto-Cancelled</b></sub></td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
+
+### Offline Support, Rating, Account & Settings
+
+<table>
+  <tr>
+    <td align="center"><img src="assets/temp/28%20Offline.png" width="190" alt="Offline Mode" /><br /><sub><b>28 · Offline Mode</b></sub></td>
+    <td align="center"><img src="assets/temp/30%20Rate%20trip.png" width="190" alt="Rate Trip" /><br /><sub><b>30 · Rate Trip</b></sub></td>
+    <td align="center"><img src="assets/temp/31%20Account.png" width="190" alt="Account" /><br /><sub><b>31 · Account</b></sub></td>
+    <td align="center"><img src="assets/temp/33%20Settings.png" width="190" alt="Settings" /><br /><sub><b>33 · Settings</b></sub></td>
+  </tr>
+</table>
+
+---
+
 ## System Architecture
 
 ```text
@@ -208,23 +284,15 @@ Organized as a multi-project Clean Architecture solution (`EgyptRailways.slnx`):
 
 ## Getting Started
 
-This project is a starting point for a Flutter application.
 ### 1. Run the Passenger App (Repository Root)
 
-A few resources to get you started if this is your first Flutter project:
 **Prerequisites:** Flutter SDK compatible with Dart `^3.13.4`, Android Studio / Xcode / VS Code.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
 ```bash
 # 1. Clone the repository
 git clone https://github.com/EbramWagdy1/Egyptian-Railways.git
 cd Egyptian-Railways
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
 # 2. Install Flutter dependencies
 flutter pub get
 
