@@ -16,6 +16,7 @@
 - [Project Overview & Idea](#project-overview--idea)
 - [Problems Solved & Core Business Rules](#problems-solved--core-business-rules)
 - [Repository & `Egyptian_Railways.rar` Structure](#repository--egyptian_railwaysrar-structure)
+- [Project Materials, Infographic & Demo Videos](#project-materials-infographic--demo-videos)
 - [System Modules & Key Features](#system-modules--key-features)
   - [1. Passenger App](#1-passenger-app)
   - [2. Cashier App](#2-cashier-app)
@@ -69,42 +70,65 @@ Instead of treating ticketing as an isolated passenger booking form, the platfor
 
 ## Repository & `Egyptian_Railways.rar` Structure
 
-The full project workspace consists of **7 folders**. On GitHub (`main` branch):
-- The **repository root** hosts the **Passenger App** Flutter source code directly (`lib/`, `assets/`, `android/`, `ios/`, `pubspec.yaml`, etc.).
-- The compressed archive **`Egyptian_Railways.rar`** (located in the repository root) bundles the **6 companion project folders**—backend services, staff applications, documentation, presentation, and infographic—so the entire ecosystem is available in one place.
+The repository root directly hosts the **Passenger App** Flutter project along with the project documentation, presentation, infographic, and demo videos, while **`Egyptian_Railways.rar`** bundles the **3 companion codebases** (`Backend`, `Cashier App`, and `Conductor App`) inside an `Egyptian_Railways/` folder.
 
 ```text
-Egyptian-Railways/                  # Repository root (Passenger App Flutter project)
-├── lib/                            # Passenger App source code (app, core, features, l10n)
-├── assets/                         # Fonts (Cairo, ReemKufi), images, SVGs, design previews
-├── pubspec.yaml                    # Passenger App dependencies & asset configuration
-├── README.md                       # Project documentation
-└── Egyptian_Railways.rar           # Complete companion bundle containing:
-    ├── Backend/                    # ASP.NET Core 10.0 Web API solution (EgyptRailways.slnx)
-    ├── Cashier App/                # Flutter app for station ticket-window cashiers
-    ├── Conductor App/              # Flutter app for on-board train conductors
-    ├── Info Graph/                 # High-resolution project overview infographic (.png)
-    ├── Official_Documentation/     # Official project proposal & planning document (.pdf)
-    └── Presentation/               # Final 20-slide project presentation deck (.pptx)
+Egyptian-Railways/                          # Repository root (Passenger App + project assets)
+├── lib/                                    # Passenger App source code (app, core, features, l10n)
+├── assets/                                 # Fonts (Cairo, ReemKufi), images, SVGs, UI screens
+├── Info Graph/
+│   └── Egyptian Railways App Infographic.png
+├── Official_Documentation/
+│   └── Egypt_Railways_Official_Documentation_Cover.pdf
+├── Presentation/
+│   └── Egyptian Railways App.pptx
+├── video demo/
+│   ├── passenger_presentation.mp4          # Passenger App walkthrough demo
+│   ├── casheir_presentation.mp4            # Cashier App walkthrough demo
+│   └── كمثرى.mp4                           # Conductor App walkthrough demo
+├── pubspec.yaml                            # Passenger App dependencies & asset configuration
+├── LICENSE                                 # Proprietary license (All Rights Reserved)
+├── README.md                               # Project documentation
+└── Egyptian_Railways.rar                   # Compressed bundle containing:
+    └── Egyptian_Railways/
+        ├── Backend/                        # ASP.NET Core 10.0 Web API solution (EgyptRailways.slnx)
+        ├── Cashier App/                    # Flutter app for station ticket-window cashiers
+        └── Conductor App/                  # Flutter app for on-board train conductors
 ```
 
-### Inside `Egyptian_Railways.rar` (and the Full Project Ecosystem)
+### Module & Folder Overview
 
 | Folder | Location | Description |
 | :--- | :--- | :--- |
 | **`Passenger App`** *(Repo Root)* | Repository root (`lib/`, `assets/`, `pubspec.yaml`) | Cross-platform Flutter app for Egyptian and foreign passengers—bilingual (Arabic RTL & English LTR) booking, live seat map, offline QR tickets, live tracking, loyalty rewards, and support. |
-| **`Backend/`** | Inside `Egyptian_Railways.rar` | Clean Architecture **.NET 10** solution (`EgyptRailways.API`, `EgyptRailways.Application`, `EgyptRailways.Domain`, `EgyptRailways.Infrastructure`, `EgyptRailways.Shared`) with REST controllers, SignalR hubs, EF Core + SQL Server, ASP.NET Core Identity, JWT auth, Swagger/OpenAPI, and automated background services. |
-| **`Cashier App/`** | Inside `Egyptian_Railways.rar` | Dedicated Flutter app (`egyptian_railways`) for station window agents featuring staff login, scan-first dashboard, QR ticket scanning & booking-ref lookup, passenger ID verification, one-tap activation & QR issuance, automated 1/8 fine collection, walk-in booking, refunds, transaction logs, and shift closing. |
-| **`Conductor App/`** | Inside `Egyptian_Railways.rar` | Dedicated Flutter app for on-board conductors featuring staff login, active trip & per-carriage occupancy counts, instant QR boarding verification, filterable carriage passenger lists (`all`, `checked`, `unchecked`, `inactive`), and one-step incident note logging. |
-| **`Info Graph/`** | Inside `Egyptian_Railways.rar` | Contains `Egyptian Railways App Infographic.png`, summarizing the business problem, fixed-timetable & QR-activation solution, user roles, architecture flow, tech stack, timeline, and V2 roadmap. |
-| **`Official_Documentation/`** | Inside `Egyptian_Railways.rar` | Contains `Egypt_Railways_Official_Documentation_Cover.pdf` covering project overview, objectives, scope of work, Gantt timeline, team task assignments, risk mitigation, KPIs, literature review, stakeholder analysis, user stories, use cases, and functional/non-functional requirements. |
-| **`Presentation/`** | Inside `Egyptian_Railways.rar` | Contains `Egyptian Railways App.pptx` (20 slides) covering project idea, pain points, market & business feasibility, revenue/value impact, UI/UX transformation (50 Figma screens), user journeys, architecture, and roadmap. |
+| **`Backend/`** | Inside `Egyptian_Railways.rar` (`Egyptian_Railways/Backend/`) | Clean Architecture **.NET 10** solution (`EgyptRailways.API`, `EgyptRailways.Application`, `EgyptRailways.Domain`, `EgyptRailways.Infrastructure`, `EgyptRailways.Shared`) with REST controllers, SignalR hubs, EF Core + SQL Server, ASP.NET Core Identity, JWT auth, Swagger/OpenAPI, and automated background services. |
+| **`Cashier App/`** | Inside `Egyptian_Railways.rar` (`Egyptian_Railways/Cashier App/`) | Dedicated Flutter app (`egyptian_railways`) for station window agents featuring staff login, scan-first dashboard, QR ticket scanning & booking-ref lookup, passenger ID verification, one-tap activation & QR issuance, automated 1/8 fine collection, walk-in booking, refunds, transaction logs, and shift closing. |
+| **`Conductor App/`** | Inside `Egyptian_Railways.rar` (`Egyptian_Railways/Conductor App/`) | Dedicated Flutter app for on-board conductors featuring staff login, active trip & per-carriage occupancy counts, instant QR boarding verification, filterable carriage passenger lists (`all`, `checked`, `unchecked`, `inactive`), and one-step incident note logging. |
+| **`Info Graph/`** | Repository root ([`Info Graph/`](Info%20Graph/)) | Contains [`Egyptian Railways App Infographic.png`](Info%20Graph/Egyptian%20Railways%20App%20Infographic.png), summarizing the business problem, fixed-timetable & QR-activation solution, user roles, architecture flow, tech stack, timeline, and V2 roadmap. |
+| **`Official_Documentation/`** | Repository root ([`Official_Documentation/`](Official_Documentation/)) | Contains [`Egypt_Railways_Official_Documentation_Cover.pdf`](Official_Documentation/Egypt_Railways_Official_Documentation_Cover.pdf) covering project overview, objectives, scope of work, Gantt timeline, team task assignments, risk mitigation, KPIs, literature review, stakeholder analysis, user stories, use cases, and functional/non-functional requirements. |
+| **`Presentation/`** | Repository root ([`Presentation/`](Presentation/)) | Contains [`Egyptian Railways App.pptx`](Presentation/Egyptian%20Railways%20App.pptx) (20 slides) covering project idea, pain points, market & business feasibility, revenue/value impact, UI/UX transformation (50 Figma screens), user journeys, architecture, and roadmap. |
+| **`video demo/`** | Repository root ([`video demo/`](video%20demo/)) | Video walkthroughs for the Passenger, Cashier, and Conductor applications. |
 
 > **Extracting the archive:** You can unpack `Egyptian_Railways.rar` using **WinRAR**, **7-Zip**, or Windows 10/11 built-in `tar`:
 > ```powershell
-> mkdir extracted_ecosystem
-> tar -xf Egyptian_Railways.rar -C extracted_ecosystem
+> tar -xf Egyptian_Railways.rar
 > ```
+> This extracts the `Egyptian_Railways/` folder containing `Backend`, `Cashier App`, and `Conductor App`.
+
+---
+
+## Project Materials, Infographic & Demo Videos
+
+<p align="center">
+  <img src="Info%20Graph/Egyptian%20Railways%20App%20Infographic.png" width="850" alt="Egyptian Railways App Infographic" />
+</p>
+
+- **Official Documentation:** [Egypt_Railways_Official_Documentation_Cover.pdf](Official_Documentation/Egypt_Railways_Official_Documentation_Cover.pdf)
+- **Presentation Deck:** [Egyptian Railways App.pptx](Presentation/Egyptian%20Railways%20App.pptx)
+- **Demo Videos ([`video demo/`](video%20demo/)):**
+  - **Passenger App Demo:** [`passenger_presentation.mp4`](video%20demo/passenger_presentation.mp4)
+  - **Cashier App Demo:** [`casheir_presentation.mp4`](video%20demo/casheir_presentation.mp4)
+  - **Conductor App Demo:** [`كمثرى.mp4`](video%20demo/%D9%83%D9%85%D8%AB%D8%B1%D9%89.mp4)
 
 ---
 
@@ -136,7 +160,7 @@ Egyptian-Railways/                  # Repository root (Passenger App Flutter pro
   - Full **Arabic (RTL)** and **English (LTR)** localization (`app_ar.arb`, `app_en.arb`) with Cairo & ReemKufi typography, plus account deletion.
 
 ### 2. Cashier App
-*(Located inside `Egyptian_Railways.rar` → `Cashier App/`)*
+*(Located inside `Egyptian_Railways.rar` → `Egyptian_Railways/Cashier App/`)*
 
 - **Staff Authentication:** Employee code + password login scoped to assigned station and ticket window.
 - **Scan-First Dashboard:** Live summary of recent ticket transactions and quick access to activation, walk-in booking, refunds, and shift closing.
@@ -146,7 +170,7 @@ Egyptian-Railways/                  # Repository root (Passenger App Flutter pro
 - **Transactions & Shift Closing:** Full transaction filtering/lookup and end-of-shift reconciliation summary.
 
 ### 3. Conductor App
-*(Located inside `Egyptian_Railways.rar` → `Conductor App/`)*
+*(Located inside `Egyptian_Railways.rar` → `Egyptian_Railways/Conductor App/`)*
 
 - **Staff Login & Active Trip Dashboard:** Displays the conductor's assigned active train run, route details, and real-time checked-in vs. pending counts per carriage.
 - **Instant QR Boarding Check:** Fast camera QR scan (`mobile_scanner`) returning clear validation results (*Valid Ticket*, *Already Activated*, *Fine / Invalid Status*).
@@ -154,7 +178,7 @@ Egyptian-Railways/                  # Repository root (Passenger App Flutter pro
 - **Incident Notes:** One-step logging and review of on-board incident notes linked to the active run.
 
 ### 4. Backend (.NET 10 Web API & SignalR)
-*(Located inside `Egyptian_Railways.rar` → `Backend/`)*
+*(Located inside `Egyptian_Railways.rar` → `Egyptian_Railways/Backend/`)*
 
 Organized as a multi-project Clean Architecture solution (`EgyptRailways.slnx`):
 - **`EgyptRailways.Domain`:** Core entities across `Booking` (`Booking`, `Ticket`, `SeatHold`, `SeatAlert`, `Fine`, `TicketScanLog`, `CashierTransaction`, `ConductorAssignment`, `ConductorIncidentNote`), `Network` (`Station`, `TicketWindow`, `Train`, `Carriage`, `Seat`), `Routes` (`Route`, `RouteStop`, `TrainSchedule`, `TrainRun`, `TrainRunStop`, `FareRule`), `Loyalty`, `Users`, `Notification`, `TripRating`, `Complaint`, `SupportConversation`, and `SupportMessage`.
@@ -305,11 +329,11 @@ flutter run
 
 ### 2. Extract and Run the Companion Modules (`Egyptian_Railways.rar`)
 
-First extract `Egyptian_Railways.rar` using WinRAR, 7-Zip, or `tar -xf Egyptian_Railways.rar`:
+First extract `Egyptian_Railways.rar` using WinRAR, 7-Zip, or `tar -xf Egyptian_Railways.rar` (which unpacks the `Egyptian_Railways/` directory):
 
 #### Cashier App
 ```bash
-cd "Cashier App"
+cd "Egyptian_Railways/Cashier App"
 flutter pub get
 flutter run
 # Optional override: flutter run --dart-define=API_BASE_URL=https://localhost:xxxx
@@ -317,7 +341,7 @@ flutter run
 
 #### Conductor App
 ```bash
-cd "Conductor App"
+cd "Egyptian_Railways/Conductor App"
 flutter pub get
 flutter run
 ```
@@ -326,7 +350,7 @@ flutter run
 **Prerequisites:** [.NET 10 SDK](https://dotnet.microsoft.com/) and SQL Server.
 
 ```bash
-cd Backend
+cd Egyptian_Railways/Backend
 dotnet restore EgyptRailways.slnx
 # Configure your SQL Server connection string, JWT, and email settings in
 # src/EgyptRailways.API/appsettings.Development.json (or user secrets)
