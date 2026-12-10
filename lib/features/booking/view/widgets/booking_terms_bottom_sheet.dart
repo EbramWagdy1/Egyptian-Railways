@@ -45,8 +45,9 @@ class _BookingTermsBottomSheetState extends State<BookingTermsBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final depTime =
-        widget.departureTime.isEmpty ? '07:05' : widget.departureTime;
+    final depTime = widget.departureTime.isEmpty
+        ? '07:05'
+        : widget.departureTime;
     final arriveTime = TicketDetailsModel.computeTimeOffset(
       depTime,
       -widget.terms.arriveAtStationMinutesBefore,
@@ -143,15 +144,9 @@ class _BookingTermsBottomSheetState extends State<BookingTermsBottomSheet> {
                 ),
               ),
               const SizedBox(height: 16),
-              _NumberedRuleRow(
-                number: '1',
-                text: AppStrings.activationRule1,
-              ),
+              _NumberedRuleRow(number: '1', text: AppStrings.activationRule1),
               const SizedBox(height: 10),
-              _NumberedRuleRow(
-                number: '2',
-                text: AppStrings.activationRule2,
-              ),
+              _NumberedRuleRow(number: '2', text: AppStrings.activationRule2),
               const SizedBox(height: 10),
               _NumberedRuleRow(
                 number: '3',
@@ -269,11 +264,7 @@ class _TimeSummaryItem extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 2),
-        Text(
-          label,
-          textAlign: TextAlign.center,
-          style: AppTextStyle.micro,
-        ),
+        Text(label, textAlign: TextAlign.center, style: AppTextStyle.micro),
       ],
     );
   }

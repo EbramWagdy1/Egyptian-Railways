@@ -74,84 +74,84 @@ class LiveTrackingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        backgroundColor: AppColors.background,
-        body: SafeArea(
-          bottom: false,
-          child: BlocConsumer<LiveTrackingCubit, LiveTrackingState>(
-            listenWhen: (prev, curr) =>
-                curr.feedbackMessage != null &&
-                curr.feedbackMessage != prev.feedbackMessage,
-            listener: (context, state) {
-              final message = state.feedbackMessage;
-              if (message == null) return;
-              if (state.feedbackIsError) {
-                AppSnackBar.error(context, message);
-              } else {
-                AppSnackBar.success(context, message);
-              }
-              context.read<LiveTrackingCubit>().clearFeedback();
-            },
-            builder: (context, state) {
-              if (state.isLoading && state.bookedTrains.isEmpty) {
-                return const Center(
-                  child: CircularProgressIndicator(color: AppColors.primary),
-                );
-              }
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        bottom: false,
+        child: BlocConsumer<LiveTrackingCubit, LiveTrackingState>(
+          listenWhen: (prev, curr) =>
+              curr.feedbackMessage != null &&
+              curr.feedbackMessage != prev.feedbackMessage,
+          listener: (context, state) {
+            final message = state.feedbackMessage;
+            if (message == null) return;
+            if (state.feedbackIsError) {
+              AppSnackBar.error(context, message);
+            } else {
+              AppSnackBar.success(context, message);
+            }
+            context.read<LiveTrackingCubit>().clearFeedback();
+          },
+          builder: (context, state) {
+            if (state.isLoading && state.bookedTrains.isEmpty) {
+              return const Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              );
+            }
 
-              if (state.bookedTrains.isEmpty) {
-                if (state.errorMessage != null) {
-                  return _TrackingErrorState(
-                    message: state.errorMessage!,
-                    onRetry: () => context
-                        .read<LiveTrackingCubit>()
-                        .loadBookedTrains(forceRefresh: true),
-                  );
-                }
-                return _EmptyTrackingState(
-                  onBookTap: () => context.go(AppRoutes.home),
-                  onRefresh: () => context
+            if (state.bookedTrains.isEmpty) {
+              if (state.errorMessage != null) {
+                return _TrackingErrorState(
+                  message: state.errorMessage!,
+                  onRetry: () => context
                       .read<LiveTrackingCubit>()
                       .loadBookedTrains(forceRefresh: true),
                 );
               }
-
-              final selectedTrain = state.selectedTrain!;
-              final tracking = state.tracking;
-
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  LiveTrackingTopBar(
-                    trainNumber:
-                        tracking?.trainNumber ?? selectedTrain.trainNumber,
-                    statusLabel: tracking?.statusLabel ?? AppStrings.onTime,
-                    isOnTime: tracking?.isOnTime ?? true,
-                  ),
-                  if (state.bookedTrains.length > 1) ...[
-                    BookedTrainSwitcher(
-                      trains: state.bookedTrains,
-                      selectedTripRunId: selectedTrain.tripRunId,
-                      onSelectTrain: (tripRunId) => context
-                          .read<LiveTrackingCubit>()
-                          .selectTrain(tripRunId),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                  Expanded(
-                    child: RefreshIndicator(
-                      color: AppColors.primary,
-                      onRefresh: () => context
-                          .read<LiveTrackingCubit>()
-                          .loadBookedTrains(forceRefresh: true),
-                      child: _buildBody(context, state, tracking),
-                    ),
-                  ),
-                ],
+              return _EmptyTrackingState(
+                onBookTap: () => context.go(AppRoutes.home),
+                onRefresh: () => context
+                    .read<LiveTrackingCubit>()
+                    .loadBookedTrains(forceRefresh: true),
               );
-            },
-          ),
+            }
+
+            final selectedTrain = state.selectedTrain!;
+            final tracking = state.tracking;
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                LiveTrackingTopBar(
+                  trainNumber:
+                      tracking?.trainNumber ?? selectedTrain.trainNumber,
+                  statusLabel: tracking?.statusLabel ?? AppStrings.onTime,
+                  isOnTime: tracking?.isOnTime ?? true,
+                ),
+                if (state.bookedTrains.length > 1) ...[
+                  BookedTrainSwitcher(
+                    trains: state.bookedTrains,
+                    selectedTripRunId: selectedTrain.tripRunId,
+                    onSelectTrain: (tripRunId) => context
+                        .read<LiveTrackingCubit>()
+                        .selectTrain(tripRunId),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                Expanded(
+                  child: RefreshIndicator(
+                    color: AppColors.primary,
+                    onRefresh: () => context
+                        .read<LiveTrackingCubit>()
+                        .loadBookedTrains(forceRefresh: true),
+                    child: _buildBody(context, state, tracking),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
-      );
+      ),
+    );
   }
 
   Widget _buildBody(
@@ -201,9 +201,7 @@ class LiveTrackingView extends StatelessWidget {
           ),
           if (tracking.stations.isNotEmpty) ...[
             const SizedBox(height: 12),
-            RouteStationsTimelineCard(
-              stations: tracking.stations,
-            ),
+            RouteStationsTimelineCard(stations: tracking.stations),
           ],
           const SizedBox(height: 12),
           TrainSpeedShareCard(
@@ -217,10 +215,7 @@ class LiveTrackingView extends StatelessWidget {
 }
 
 class _EmptyTrackingState extends StatelessWidget {
-  const _EmptyTrackingState({
-    required this.onBookTap,
-    required this.onRefresh,
-  });
+  const _EmptyTrackingState({required this.onBookTap, required this.onRefresh});
 
   final VoidCallback onBookTap;
   final VoidCallback onRefresh;
@@ -264,10 +259,7 @@ class _EmptyTrackingState extends StatelessWidget {
               onPressed: onBookTap,
             ),
             const SizedBox(height: 10),
-            TextButton(
-              onPressed: onRefresh,
-              child: Text(AppStrings.refresh),
-            ),
+            TextButton(onPressed: onRefresh, child: Text(AppStrings.refresh)),
           ],
         ),
       ),
@@ -276,10 +268,7 @@ class _EmptyTrackingState extends StatelessWidget {
 }
 
 class _TrackingErrorState extends StatelessWidget {
-  const _TrackingErrorState({
-    required this.message,
-    required this.onRetry,
-  });
+  const _TrackingErrorState({required this.message, required this.onRetry});
 
   final String message;
   final VoidCallback onRetry;
@@ -298,10 +287,7 @@ class _TrackingErrorState extends StatelessWidget {
               style: AppTextStyle.body,
             ),
             const SizedBox(height: 16),
-            CustomButton(
-              text: AppStrings.retryConnection,
-              onPressed: onRetry,
-            ),
+            CustomButton(text: AppStrings.retryConnection, onPressed: onRetry),
           ],
         ),
       ),

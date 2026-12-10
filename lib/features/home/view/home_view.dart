@@ -157,34 +157,32 @@ class _HomeViewState extends State<HomeView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        backgroundColor: AppColors.background,
-        body: SafeArea(
-          bottom: false,
-          child: BlocConsumer<HomeCubit, HomeState>(
-            listener: (context, state) {
-              if (state is! HomeLoaded) return;
-              if (state.quickBookResult != null) {
-                final quickBook = state.quickBookResult!;
-                context.read<HomeCubit>().clearQuickBookResult();
-                _openQuickBookResults(quickBook);
-              } else if (state.actionErrorMessage != null) {
-                final msg = state.actionErrorMessage!;
-                context.read<HomeCubit>().clearActionError();
-                AppSnackBar.error(context, msg);
-              }
-            },
-            builder: (context, state) {
-              return Column(
-                children: [
-                  HomeTopBar(
-                    userName: _resolveTopBarName(state),
-                  ),
-                  Expanded(child: _buildBody(context, state)),
-                ],
-              );
-            },
-          ),
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        bottom: false,
+        child: BlocConsumer<HomeCubit, HomeState>(
+          listener: (context, state) {
+            if (state is! HomeLoaded) return;
+            if (state.quickBookResult != null) {
+              final quickBook = state.quickBookResult!;
+              context.read<HomeCubit>().clearQuickBookResult();
+              _openQuickBookResults(quickBook);
+            } else if (state.actionErrorMessage != null) {
+              final msg = state.actionErrorMessage!;
+              context.read<HomeCubit>().clearActionError();
+              AppSnackBar.error(context, msg);
+            }
+          },
+          builder: (context, state) {
+            return Column(
+              children: [
+                HomeTopBar(userName: _resolveTopBarName(state)),
+                Expanded(child: _buildBody(context, state)),
+              ],
+            );
+          },
         ),
+      ),
     );
   }
 

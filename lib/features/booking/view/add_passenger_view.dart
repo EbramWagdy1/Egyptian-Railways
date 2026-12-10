@@ -13,10 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 class AddPassengerView extends StatefulWidget {
-  const AddPassengerView({
-    super.key,
-    this.initialPassenger,
-  });
+  const AddPassengerView({super.key, this.initialPassenger});
 
   final PassengerModel? initialPassenger;
 
@@ -39,7 +36,8 @@ class _AddPassengerViewState extends State<AddPassengerView> {
     _nationalIdController = TextEditingController(
       text: widget.initialPassenger?.nationalId ?? '',
     );
-    _selectedRelationship = widget.initialPassenger?.relationship ??
+    _selectedRelationship =
+        widget.initialPassenger?.relationship ??
         BookingDummyData.relationships.first;
   }
 
@@ -62,53 +60,53 @@ class _AddPassengerViewState extends State<AddPassengerView> {
       builder: (sheetContext) {
         return Material(
           color: AppColors.card,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-            clipBehavior: Clip.antiAlias,
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 36,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: AppColors.line,
-                          borderRadius: BorderRadius.circular(99),
-                        ),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          clipBehavior: Clip.antiAlias,
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppColors.line,
+                        borderRadius: BorderRadius.circular(99),
                       ),
                     ),
-                    const SizedBox(height: 14),
-                    Text(title, style: AppTextStyle.h4),
-                    const SizedBox(height: 10),
-                    for (final option in options)
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(
-                          option,
-                          style: option == currentValue
-                              ? AppTextStyle.bodyBold.copyWith(
-                                  color: AppColors.primary,
-                                )
-                              : AppTextStyle.body,
-                        ),
-                        trailing: option == currentValue
-                            ? const Icon(
-                                Icons.check_rounded,
+                  ),
+                  const SizedBox(height: 14),
+                  Text(title, style: AppTextStyle.h4),
+                  const SizedBox(height: 10),
+                  for (final option in options)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        option,
+                        style: option == currentValue
+                            ? AppTextStyle.bodyBold.copyWith(
                                 color: AppColors.primary,
                               )
-                            : null,
-                        onTap: () => Navigator.of(sheetContext).pop(option),
+                            : AppTextStyle.body,
                       ),
-                  ],
-                ),
+                      trailing: option == currentValue
+                          ? const Icon(
+                              Icons.check_rounded,
+                              color: AppColors.primary,
+                            )
+                          : null,
+                      onTap: () => Navigator.of(sheetContext).pop(option),
+                    ),
+                ],
               ),
             ),
-          );
+          ),
+        );
       },
     );
 
@@ -123,7 +121,8 @@ class _AddPassengerViewState extends State<AddPassengerView> {
       PassengerModel(
         fullName: _nameController.text.trim(),
         nationalId: _nationalIdController.text.trim(),
-        ticketType: widget.initialPassenger?.ticketType ??
+        ticketType:
+            widget.initialPassenger?.ticketType ??
             BookingDummyData.ticketTypes.first,
         relationship: _selectedRelationship,
       ),
@@ -134,98 +133,92 @@ class _AddPassengerViewState extends State<AddPassengerView> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                child: Row(
-                  children: [
-                    CustomCircleIconButton(
-                      assetPath: AppAssets.iconBack,
-                      backgroundColor: AppColors.sky,
-                      iconColor: AppColors.ink,
-                      onTap: () => context.pop(),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      AppStrings.addPassenger,
-                      style: AppTextStyle.h3,
-                    ),
-                  ],
-                ),
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                children: [
+                  CustomCircleIconButton(
+                    assetPath: AppAssets.iconBack,
+                    backgroundColor: AppColors.sky,
+                    iconColor: AppColors.ink,
+                    onTap: () => context.pop(),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(AppStrings.addPassenger, style: AppTextStyle.h3),
+                ],
               ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        CustomTextField(
-                          label: AppStrings.fullName,
-                          hintText: AppStrings.passengerNameHint,
-                          controller: _nameController,
-                          validator: (value) {
-                            if (value == null || value.trim().isEmpty) {
-                              return AppStrings.enterPassengerName;
-                            }
-                            return null;
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      CustomTextField(
+                        label: AppStrings.fullName,
+                        hintText: AppStrings.passengerNameHint,
+                        controller: _nameController,
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return AppStrings.enterPassengerName;
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 14),
+                      CustomTextField(
+                        label: AppStrings.nationalId,
+                        hintText: AppStrings.nationalIdHint,
+                        controller: _nationalIdController,
+                        keyboardType: TextInputType.number,
+                        maxLength: 14,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                        validator: (value) {
+                          if (value == null || value.trim().length != 14) {
+                            return AppStrings.invalidNationalId;
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 14),
+                      CustomPickerField(
+                        label: AppStrings.relationship,
+                        value: _selectedRelationship,
+                        onTap: () => _pickOption(
+                          title: AppStrings.relationship,
+                          options: BookingDummyData.relationships,
+                          currentValue: _selectedRelationship,
+                          onSelected: (val) {
+                            setState(() {
+                              _selectedRelationship = val;
+                            });
                           },
                         ),
-                        const SizedBox(height: 14),
-                        CustomTextField(
-                          label: AppStrings.nationalId,
-                          hintText: AppStrings.nationalIdHint,
-                          controller: _nationalIdController,
-                          keyboardType: TextInputType.number,
-                          maxLength: 14,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                          ],
-                          validator: (value) {
-                            if (value == null || value.trim().length != 14) {
-                              return AppStrings.invalidNationalId;
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 14),
-                        CustomPickerField(
-                          label: AppStrings.relationship,
-                          value: _selectedRelationship,
-                          onTap: () => _pickOption(
-                            title: AppStrings.relationship,
-                            options: BookingDummyData.relationships,
-                            currentValue: _selectedRelationship,
-                            onSelected: (val) {
-                              setState(() {
-                                _selectedRelationship = val;
-                              });
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                child: CustomButton(
-                  text: AppStrings.savePassenger,
-                  height: 50,
-                  onPressed: _savePassenger,
-                ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: CustomButton(
+                text: AppStrings.savePassenger,
+                height: 50,
+                onPressed: _savePassenger,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-      );
+      ),
+    );
   }
 }

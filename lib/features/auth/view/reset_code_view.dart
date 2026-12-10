@@ -11,10 +11,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 class ResetCodeView extends StatelessWidget {
-  const ResetCodeView({
-    super.key,
-    this.args,
-  });
+  const ResetCodeView({super.key, this.args});
 
   final OtpVerificationArgs? args;
 
@@ -32,10 +29,7 @@ class ResetCodeView extends StatelessWidget {
           if (state is AuthVerifyResetCodeSuccess) {
             context.push(
               AppRoutes.newPassword,
-              extra: ResetPasswordArgs(
-                email: state.email,
-                otpCode: state.code,
-              ),
+              extra: ResetPasswordArgs(email: state.email, otpCode: state.code),
             );
           } else if (state is AuthResendCodeSuccess) {
             AppSnackBar.info(context, AppStrings.codeResentSuccess);
@@ -51,9 +45,9 @@ class ResetCodeView extends StatelessWidget {
             changeTargetLabel: AppStrings.changeEmail,
             isLoading: state is AuthLoading,
             onConfirm: (code) => context.read<AuthCubit>().verifyResetCode(
-                  email: email,
-                  code: code,
-                ),
+              email: email,
+              code: code,
+            ),
             onResend: () =>
                 context.read<AuthCubit>().resendResetCode(email: email),
           );

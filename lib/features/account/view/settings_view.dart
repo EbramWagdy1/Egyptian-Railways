@@ -110,10 +110,7 @@ class _SettingsViewState extends State<SettingsView> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 12,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Row(
                 children: [
                   CustomCircleIconButton(
@@ -123,10 +120,7 @@ class _SettingsViewState extends State<SettingsView> {
                     onTap: () => context.pop(),
                   ),
                   const SizedBox(width: 10),
-                  Text(
-                    AppStrings.settings,
-                    style: AppTextStyle.h3,
-                  ),
+                  Text(AppStrings.settings, style: AppTextStyle.h3),
                 ],
               ),
             ),
@@ -151,10 +145,9 @@ class _SettingsViewState extends State<SettingsView> {
                             ],
                             current: currentLanguage,
                             onSelected: (v) {
-                              final nextLocale =
-                                  v == AppStrings.englishLanguage
-                                      ? const Locale('en')
-                                      : const Locale('ar');
+                              final nextLocale = v == AppStrings.englishLanguage
+                                  ? const Locale('en')
+                                  : const Locale('ar');
                               context.read<LocaleCubit>().setLocale(nextLocale);
                             },
                           ),

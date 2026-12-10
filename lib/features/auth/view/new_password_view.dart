@@ -18,10 +18,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 class NewPasswordView extends StatelessWidget {
-  const NewPasswordView({
-    super.key,
-    this.args,
-  });
+  const NewPasswordView({super.key, this.args});
 
   final ResetPasswordArgs? args;
 
@@ -62,10 +59,10 @@ class _NewPasswordBodyState extends State<_NewPasswordBody> {
   void _savePassword(BuildContext context) {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     context.read<AuthCubit>().resetPassword(
-          email: widget.args.email,
-          otpCode: widget.args.otpCode,
-          newPassword: _passwordController.text,
-        );
+      email: widget.args.email,
+      otpCode: widget.args.otpCode,
+      newPassword: _passwordController.text,
+    );
   }
 
   @override
@@ -84,127 +81,125 @@ class _NewPasswordBodyState extends State<_NewPasswordBody> {
 
         return Scaffold(
           backgroundColor: AppColors.background,
-            body: SafeArea(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AuthTopBar(
-                    title: AppStrings.newPassword,
-                    onBackTap: () => context.pop(),
-                  ),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
-                      child: Form(
-                        key: _formKey,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            const AuthHeroIcon(
-                              icon: Icons.lock_outline_rounded,
+          body: SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AuthTopBar(
+                  title: AppStrings.newPassword,
+                  onBackTap: () => context.pop(),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const AuthHeroIcon(icon: Icons.lock_outline_rounded),
+                          const SizedBox(height: 20),
+                          Text(
+                            AppStrings.chooseNewPassword,
+                            textAlign: TextAlign.center,
+                            style: AppTextStyle.h2,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            AppStrings.passwordRules,
+                            textAlign: TextAlign.center,
+                            style: AppTextStyle.small,
+                          ),
+                          const SizedBox(height: 22),
+                          CustomTextField(
+                            label: AppStrings.newPasswordLabel,
+                            hintText: AppStrings.passwordDotsHint,
+                            controller: _passwordController,
+                            obscureText: _obscurePassword,
+                            onChanged: (_) => setState(() {}),
+                            prefixIcon: const Icon(
+                              Icons.lock_outline_rounded,
+                              size: 20,
+                              color: AppColors.textMuted,
                             ),
-                            const SizedBox(height: 20),
-                            Text(
-                              AppStrings.chooseNewPassword,
-                              textAlign: TextAlign.center,
-                              style: AppTextStyle.h2,
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              AppStrings.passwordRules,
-                              textAlign: TextAlign.center,
-                              style: AppTextStyle.small,
-                            ),
-                            const SizedBox(height: 22),
-                            CustomTextField(
-                              label: AppStrings.newPasswordLabel,
-                              hintText: AppStrings.passwordDotsHint,
-                              controller: _passwordController,
-                              obscureText: _obscurePassword,
-                              onChanged: (_) => setState(() {}),
-                              prefixIcon: const Icon(
-                                Icons.lock_outline_rounded,
+                            suffixIcon: IconButton(
+                              onPressed: () {
+                                setState(() {
+                                  _obscurePassword = !_obscurePassword;
+                                });
+                              },
+                              icon: Icon(
+                                _obscurePassword
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
                                 size: 20,
                                 color: AppColors.textMuted,
                               ),
-                              suffixIcon: IconButton(
-                                onPressed: () {
-                                  setState(() {
-                                    _obscurePassword = !_obscurePassword;
-                                  });
-                                },
-                                icon: Icon(
-                                  _obscurePassword
-                                      ? Icons.visibility_outlined
-                                      : Icons.visibility_off_outlined,
-                                  size: 20,
-                                  color: AppColors.textMuted,
-                                ),
-                              ),
-                              validator: (value) {
-                                if (value == null ||
-                                    !AppRegex.hasMinLength(value) ||
-                                    !AppRegex.hasNumber(value)) {
-                                  return AppStrings.invalidPassword;
-                                }
-                                return null;
-                              },
                             ),
-                            const SizedBox(height: 14),
-                            CustomTextField(
-                              label: AppStrings.confirmPassword,
-                              hintText: AppStrings.passwordDotsHint,
-                              controller: _confirmController,
-                              obscureText: _obscureConfirm,
-                              prefixIcon: const Icon(
-                                Icons.lock_outline_rounded,
+                            validator: (value) {
+                              if (value == null ||
+                                  !AppRegex.hasMinLength(value) ||
+                                  !AppRegex.hasNumber(value)) {
+                                return AppStrings.invalidPassword;
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 14),
+                          CustomTextField(
+                            label: AppStrings.confirmPassword,
+                            hintText: AppStrings.passwordDotsHint,
+                            controller: _confirmController,
+                            obscureText: _obscureConfirm,
+                            prefixIcon: const Icon(
+                              Icons.lock_outline_rounded,
+                              size: 20,
+                              color: AppColors.textMuted,
+                            ),
+                            suffixIcon: IconButton(
+                              onPressed: () {
+                                setState(() {
+                                  _obscureConfirm = !_obscureConfirm;
+                                });
+                              },
+                              icon: Icon(
+                                _obscureConfirm
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
                                 size: 20,
                                 color: AppColors.textMuted,
                               ),
-                              suffixIcon: IconButton(
-                                onPressed: () {
-                                  setState(() {
-                                    _obscureConfirm = !_obscureConfirm;
-                                  });
-                                },
-                                icon: Icon(
-                                  _obscureConfirm
-                                      ? Icons.visibility_outlined
-                                      : Icons.visibility_off_outlined,
-                                  size: 20,
-                                  color: AppColors.textMuted,
-                                ),
-                              ),
-                              validator: (value) {
-                                if (value == null ||
-                                    value != _passwordController.text) {
-                                  return AppStrings.passwordsDoNotMatch;
-                                }
-                                return null;
-                              },
                             ),
-                            const SizedBox(height: 12),
-                            PasswordStrengthBar(
-                              password: _passwordController.text,
-                            ),
-                          ],
-                        ),
+                            validator: (value) {
+                              if (value == null ||
+                                  value != _passwordController.text) {
+                                return AppStrings.passwordsDoNotMatch;
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 12),
+                          PasswordStrengthBar(
+                            password: _passwordController.text,
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                    child: CustomButton(
-                      text: AppStrings.savePassword,
-                      height: 50,
-                      isLoading: isLoading,
-                      onPressed: () => _savePassword(context),
-                    ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  child: CustomButton(
+                    text: AppStrings.savePassword,
+                    height: 50,
+                    isLoading: isLoading,
+                    onPressed: () => _savePassword(context),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          );
+          ),
+        );
       },
     );
   }

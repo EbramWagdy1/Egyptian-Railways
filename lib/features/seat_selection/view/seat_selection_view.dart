@@ -63,10 +63,7 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
     try {
       final remote = await _accountRepository.getSavedPassengers();
       if (!mounted || remote.isEmpty) return;
-      _passengersStore.setPassengers(
-        remote,
-        accountOwnerName: ownerName,
-      );
+      _passengersStore.setPassengers(remote, accountOwnerName: ownerName);
     } catch (_) {
       // Keep current in-memory passengers if fetch fails.
     }
@@ -249,71 +246,71 @@ class _SeatSelectionViewState extends State<SeatSelectionView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        backgroundColor: AppColors.background,
-        body: SafeArea(
-          child: BlocConsumer<SeatSelectionCubit, SeatSelectionState>(
-            listener: (context, state) {
-              if (state is! SeatSelectionLoaded) return;
-              if (state.confirmedBooking != null) {
-                final booking = state.confirmedBooking!;
-                context.read<SeatSelectionCubit>().clearConfirmedBooking();
-                _navigateToConfirmed(booking);
-              } else if (state.bookingErrorMessage != null) {
-                final msg = state.bookingErrorMessage!;
-                context.read<SeatSelectionCubit>().clearBookingError();
-                AppSnackBar.error(context, msg);
-              }
-            },
-            builder: (context, state) {
-              final currentCoach = state is SeatSelectionLoaded
-                  ? state.selectedCarriage
-                  : 1;
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: BlocConsumer<SeatSelectionCubit, SeatSelectionState>(
+          listener: (context, state) {
+            if (state is! SeatSelectionLoaded) return;
+            if (state.confirmedBooking != null) {
+              final booking = state.confirmedBooking!;
+              context.read<SeatSelectionCubit>().clearConfirmedBooking();
+              _navigateToConfirmed(booking);
+            } else if (state.bookingErrorMessage != null) {
+              final msg = state.bookingErrorMessage!;
+              context.read<SeatSelectionCubit>().clearBookingError();
+              AppSnackBar.error(context, msg);
+            }
+          },
+          builder: (context, state) {
+            final currentCoach = state is SeatSelectionLoaded
+                ? state.selectedCarriage
+                : 1;
 
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            CustomCircleIconButton(
-                              assetPath: AppAssets.iconBack,
-                              backgroundColor: AppColors.sky,
-                              iconColor: AppColors.ink,
-                              onTap: () => context.pop(),
-                            ),
-                            const SizedBox(width: 10),
-                            Text(
-                              AppStrings.selectSeatTitle,
-                              style: AppTextStyle.h3,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Text(
-                            '${AppStrings.coachNumber(currentCoach)} · ${AppStrings.trainNumber(widget.args.train.trainNumber)}',
-                            style: AppTextStyle.caption,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
                   ),
-                  Expanded(child: _buildBody(context, state)),
-                ],
-              );
-            },
-          ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          CustomCircleIconButton(
+                            assetPath: AppAssets.iconBack,
+                            backgroundColor: AppColors.sky,
+                            iconColor: AppColors.ink,
+                            onTap: () => context.pop(),
+                          ),
+                          const SizedBox(width: 10),
+                          Text(
+                            AppStrings.selectSeatTitle,
+                            style: AppTextStyle.h3,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          '${AppStrings.coachNumber(currentCoach)} · ${AppStrings.trainNumber(widget.args.train.trainNumber)}',
+                          style: AppTextStyle.caption,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(child: _buildBody(context, state)),
+              ],
+            );
+          },
         ),
-      );
+      ),
+    );
   }
 
   Widget _buildBody(BuildContext context, SeatSelectionState state) {
