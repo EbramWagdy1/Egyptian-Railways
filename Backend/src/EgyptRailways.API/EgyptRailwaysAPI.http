@@ -1,0 +1,412 @@
+@EgyptRailwaysAPI_HostAddress = http://localhost:5017
+@accessToken = replace-with-passenger-jwt
+@adminAccessToken = replace-with-administrator-jwt
+@cashierAccessToken = replace-with-cashier-jwt
+@conductorAccessToken = replace-with-conductor-jwt
+@ticketId = 00000000-0000-0000-0000-000000000001
+@notificationId = 00000000-0000-0000-0000-000000000002
+@referralCode = replace-with-code-from-account
+@passengerUserId = 00000000-0000-0000-0000-000000000012
+@staffUserId = 00000000-0000-0000-0000-000000000003
+@conductorUserId = 00000000-0000-0000-0000-000000000004
+@stationId = 00000000-0000-0000-0000-000000000005
+@destinationStationId = 00000000-0000-0000-0000-000000000013
+@ticketWindowId = 00000000-0000-0000-0000-000000000006
+@trainRunId = 00000000-0000-0000-0000-000000000007
+@carriageId = 00000000-0000-0000-0000-000000000008
+@carriageNumber = 5
+@assignmentId = 00000000-0000-0000-0000-000000000009
+@fineId = 00000000-0000-0000-0000-000000000010
+@noteId = 00000000-0000-0000-0000-000000000011
+@bookingReference = ENR-000000
+@qrCode = replace-with-ticket-qr-token
+
+GET {{EgyptRailwaysAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+### Get all ticket windows at a station
+GET {{EgyptRailwaysAPI_HostAddress}}/api/travel/stations/{{stationId}}/windows
+Accept: application/json
+
+### Administrator lists passengers
+GET {{EgyptRailwaysAPI_HostAddress}}/api/admin/passengers
+Authorization: Bearer {{adminAccessToken}}
+Accept: application/json
+
+### Administrator creates a passenger
+POST {{EgyptRailwaysAPI_HostAddress}}/api/admin/passengers
+Authorization: Bearer {{adminAccessToken}}
+Content-Type: application/json
+
+{
+  "email": "passenger@example.com",
+  "userName": "passenger01",
+  "fullName": "Ahmed Mohamed",
+  "phoneNumber": "+201012345678",
+  "password": "ExamplePassword123",
+  "isForeigner": false,
+  "nationalIdNumber": "29001011234567"
+}
+
+### Administrator reads a passenger
+GET {{EgyptRailwaysAPI_HostAddress}}/api/admin/passengers/{{passengerUserId}}
+Authorization: Bearer {{adminAccessToken}}
+Accept: application/json
+
+### Administrator updates a passenger
+PUT {{EgyptRailwaysAPI_HostAddress}}/api/admin/passengers/{{passengerUserId}}
+Authorization: Bearer {{adminAccessToken}}
+Content-Type: application/json
+
+{
+  "email": "passenger@example.com",
+  "userName": "passenger01",
+  "fullName": "Ahmed Mohamed",
+  "phoneNumber": "+201012345678",
+  "isForeigner": false,
+  "nationalIdNumber": "29001011234567",
+  "passportNumber": null,
+  "nationality": "Egypt",
+  "isActive": true
+}
+
+### Administrator deactivates a passenger (retains booking history)
+DELETE {{EgyptRailwaysAPI_HostAddress}}/api/admin/passengers/{{passengerUserId}}
+Authorization: Bearer {{adminAccessToken}}
+
+### Administrator lists cashiers
+GET {{EgyptRailwaysAPI_HostAddress}}/api/admin/cashiers
+Authorization: Bearer {{adminAccessToken}}
+Accept: application/json
+
+### Administrator lists conductors
+GET {{EgyptRailwaysAPI_HostAddress}}/api/admin/conductors
+Authorization: Bearer {{adminAccessToken}}
+Accept: application/json
+
+### Account summary, tier progress, and saved passenger count
+GET {{EgyptRailwaysAPI_HostAddress}}/api/accounts/me
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+### Update account name and contact details
+PUT {{EgyptRailwaysAPI_HostAddress}}/api/accounts/me/profile
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "fullName": "Ahmed Mohamed",
+  "email": "ahmed@example.com",
+  "phoneNumber": "+201012345678"
+}
+
+### Get or create a referral code to share
+GET {{EgyptRailwaysAPI_HostAddress}}/api/accounts/me/referral-code
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+### Get reward catalog, balance, and active benefits
+GET {{EgyptRailwaysAPI_HostAddress}}/api/accounts/me/rewards
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+### Redeem seat selection priority (300 points, valid for 24 hours)
+POST {{EgyptRailwaysAPI_HostAddress}}/api/accounts/me/rewards/SEAT_PRIORITY/redeem
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+### Redeem early booking (500 points, valid for 24 hours)
+POST {{EgyptRailwaysAPI_HostAddress}}/api/accounts/me/rewards/EARLY_BOOKING_24H/redeem
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+### Register a friend with a shared referral code
+POST {{EgyptRailwaysAPI_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Mariam Ali",
+  "email": "mariam@example.com",
+  "userName": "mariam.ali",
+  "phoneNumber": "+201098765432",
+  "isForeigner": false,
+  "nationalIdNumber": "29901011234567",
+  "password": "ExamplePass123!",
+  "referralCode": "{{referralCode}}"
+}
+
+### Verify the new passenger's email to award the inviter 50 points
+POST {{EgyptRailwaysAPI_HostAddress}}/api/auth/confirm-email
+Content-Type: application/json
+
+{
+  "email": "mariam@example.com",
+  "code": "123456"
+}
+
+###
+
+### Health check
+GET {{EgyptRailwaysAPI_HostAddress}}/api/health
+Accept: application/json
+
+### Search available trips
+GET {{EgyptRailwaysAPI_HostAddress}}/api/travel/trips/search?fromStationId={{stationId}}&toStationId={{destinationStationId}}&date=2026-12-10&passengerCount=1&class=First
+Accept: application/json
+
+### List all notifications
+GET {{EgyptRailwaysAPI_HostAddress}}/api/notifications?category=all&page=1&pageSize=20
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+### List trip notifications
+GET {{EgyptRailwaysAPI_HostAddress}}/api/notifications?category=trips&page=1&pageSize=20
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+### Mark one notification as read
+POST {{EgyptRailwaysAPI_HostAddress}}/api/notifications/{{notificationId}}/read
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+### Mark all notifications as read
+POST {{EgyptRailwaysAPI_HostAddress}}/api/notifications/read-all
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+### Preview cancellation (requires a ticket owned by the authenticated passenger)
+GET {{EgyptRailwaysAPI_HostAddress}}/api/tickets/{{ticketId}}/cancel-preview
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+### Cancel ticket (confirm only after reviewing the preview)
+POST {{EgyptRailwaysAPI_HostAddress}}/api/tickets/{{ticketId}}/cancel
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+### Ticket not found
+GET {{EgyptRailwaysAPI_HostAddress}}/api/tickets/00000000-0000-0000-0000-000000000000/cancel-preview
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+### Cashier login using employee code and Identity password
+POST {{EgyptRailwaysAPI_HostAddress}}/api/staff/auth/login
+Content-Type: application/json
+
+{
+  "employeeCode": "EMP-20418",
+  "password": "ExamplePassword123",
+  "role": "Cashier",
+  "stationId": "{{stationId}}",
+  "windowId": "{{ticketWindowId}}"
+}
+
+### Conductor login using employee code and Identity password
+POST {{EgyptRailwaysAPI_HostAddress}}/api/staff/auth/login
+Content-Type: application/json
+
+{
+  "employeeCode": "EMP-20419",
+  "password": "ExamplePassword123",
+  "role": "Conductor",
+  "stationId": "{{stationId}}"
+}
+
+### Administrator creates a cashier profile
+POST {{EgyptRailwaysAPI_HostAddress}}/api/admin/staff
+Authorization: Bearer {{adminAccessToken}}
+Content-Type: application/json
+
+{
+  "email": "cashier20418@example.com",
+  "userName": "cashier20418",
+  "fullName": "Ahmed Mohamed",
+  "phoneNumber": "+201012345678",
+  "employeeCode": "EMP-20418",
+  "password": "ExamplePassword123",
+  "role": "Cashier",
+  "homeStationId": "{{stationId}}",
+  "ticketWindowId": "{{ticketWindowId}}"
+}
+
+### Administrator creates a conductor profile
+POST {{EgyptRailwaysAPI_HostAddress}}/api/admin/staff
+Authorization: Bearer {{adminAccessToken}}
+Content-Type: application/json
+
+{
+  "email": "conductor20419@example.com",
+  "userName": "conductor20419",
+  "fullName": "Mahmoud Ali",
+  "phoneNumber": "+201098765432",
+  "employeeCode": "EMP-20419",
+  "password": "ExamplePassword123",
+  "role": "Conductor",
+  "homeStationId": "{{stationId}}"
+}
+
+### Administrator reads staff profile
+GET {{EgyptRailwaysAPI_HostAddress}}/api/admin/staff/{{staffUserId}}
+Authorization: Bearer {{adminAccessToken}}
+Accept: application/json
+
+### Administrator updates cashier profile and assignment
+PUT {{EgyptRailwaysAPI_HostAddress}}/api/admin/staff/{{staffUserId}}
+Authorization: Bearer {{adminAccessToken}}
+Content-Type: application/json
+
+{
+  "email": "cashier20418@example.com",
+  "userName": "cashier20418",
+  "fullName": "Ahmed Mohamed",
+  "phoneNumber": "+201012345678",
+  "employeeCode": "EMP-20418",
+  "homeStationId": "{{stationId}}",
+  "ticketWindowId": "{{ticketWindowId}}",
+  "isActive": true
+}
+
+### Administrator deactivates staff profile (retains operational history)
+DELETE {{EgyptRailwaysAPI_HostAddress}}/api/admin/staff/{{staffUserId}}
+Authorization: Bearer {{adminAccessToken}}
+
+### Administrator assigns conductor to a train run and carriage
+POST {{EgyptRailwaysAPI_HostAddress}}/api/admin/staff/conductor-assignments
+Authorization: Bearer {{adminAccessToken}}
+Content-Type: application/json
+
+{
+  "staffUserId": "{{conductorUserId}}",
+  "trainRunId": "{{trainRunId}}",
+  "carriageId": "{{carriageId}}"
+}
+
+### Administrator reads conductor assignment
+GET {{EgyptRailwaysAPI_HostAddress}}/api/admin/staff/conductor-assignments/{{assignmentId}}
+Authorization: Bearer {{adminAccessToken}}
+Accept: application/json
+
+### Cashier dashboard
+GET {{EgyptRailwaysAPI_HostAddress}}/api/cashier/dashboard
+Authorization: Bearer {{cashierAccessToken}}
+Accept: application/json
+
+### Cashier scans a valid ticket QR
+POST {{EgyptRailwaysAPI_HostAddress}}/api/cashier/scans
+Authorization: Bearer {{cashierAccessToken}}
+Content-Type: application/json
+
+{
+  "code": "{{qrCode}}",
+  "source": "QrCamera"
+}
+
+### Cashier scans an invalid ticket QR
+POST {{EgyptRailwaysAPI_HostAddress}}/api/cashier/scans
+Authorization: Bearer {{cashierAccessToken}}
+Content-Type: application/json
+
+{
+  "code": "invalid-ticket-code",
+  "source": "QrCamera"
+}
+
+### Cashier manually finds tickets by booking reference
+GET {{EgyptRailwaysAPI_HostAddress}}/api/cashier/bookings?reference={{bookingReference}}
+Authorization: Bearer {{cashierAccessToken}}
+Accept: application/json
+
+### Cashier reads ticket details and fine IDs
+GET {{EgyptRailwaysAPI_HostAddress}}/api/cashier/tickets/{{ticketId}}
+Authorization: Bearer {{cashierAccessToken}}
+Accept: application/json
+
+### Cashier activates after verifying the passenger's ID and name
+POST {{EgyptRailwaysAPI_HostAddress}}/api/cashier/tickets/{{ticketId}}/activate
+Authorization: Bearer {{cashierAccessToken}}
+Content-Type: application/json
+
+{
+  "idVerified": true,
+  "nameMatches": true,
+  "source": "QrCamera"
+}
+
+### Cashier records a passenger name mismatch; activation is blocked
+POST {{EgyptRailwaysAPI_HostAddress}}/api/cashier/tickets/{{ticketId}}/activate
+Authorization: Bearer {{cashierAccessToken}}
+Content-Type: application/json
+
+{
+  "idVerified": true,
+  "nameMatches": false,
+  "source": "ManualEntry"
+}
+
+### Cashier settles a fine; an auto-cancelled ticket remains cancelled
+POST {{EgyptRailwaysAPI_HostAddress}}/api/cashier/fines/{{fineId}}/settle
+Authorization: Bearer {{cashierAccessToken}}
+Accept: application/json
+
+### Conductor's current run and passenger counts
+GET {{EgyptRailwaysAPI_HostAddress}}/api/conductor/trip-runs/current
+Authorization: Bearer {{conductorAccessToken}}
+Accept: application/json
+
+### Conductor scans a passenger QR
+POST {{EgyptRailwaysAPI_HostAddress}}/api/conductor/scans
+Authorization: Bearer {{conductorAccessToken}}
+Content-Type: application/json
+
+{
+  "code": "{{qrCode}}",
+  "tripRunId": "{{trainRunId}}",
+  "source": "QrCamera"
+}
+
+### Conductor manually looks up a booking in the assigned carriage
+GET {{EgyptRailwaysAPI_HostAddress}}/api/conductor/bookings?tripRunId={{trainRunId}}&reference={{bookingReference}}
+Authorization: Bearer {{conductorAccessToken}}
+Accept: application/json
+
+### Conductor checks the selected ticket from manual lookup
+POST {{EgyptRailwaysAPI_HostAddress}}/api/conductor/scans
+Authorization: Bearer {{conductorAccessToken}}
+Content-Type: application/json
+
+{
+  "ticketId": "{{ticketId}}",
+  "tripRunId": "{{trainRunId}}",
+  "source": "ManualEntry"
+}
+
+### Conductor lists all passengers in the assigned carriage
+GET {{EgyptRailwaysAPI_HostAddress}}/api/conductor/trip-runs/{{trainRunId}}/carriages/{{carriageNumber}}/passengers?status=all
+Authorization: Bearer {{conductorAccessToken}}
+Accept: application/json
+
+### Conductor filters to inactive passengers
+GET {{EgyptRailwaysAPI_HostAddress}}/api/conductor/trip-runs/{{trainRunId}}/carriages/{{carriageNumber}}/passengers?status=inactive
+Authorization: Bearer {{conductorAccessToken}}
+Accept: application/json
+
+### Conductor reads passenger ticket details
+GET {{EgyptRailwaysAPI_HostAddress}}/api/conductor/tickets/{{ticketId}}
+Authorization: Bearer {{conductorAccessToken}}
+Accept: application/json
+
+### Conductor records an incident note
+POST {{EgyptRailwaysAPI_HostAddress}}/api/conductor/notes
+Authorization: Bearer {{conductorAccessToken}}
+Content-Type: application/json
+
+{
+  "trainRunId": "{{trainRunId}}",
+  "ticketId": "{{ticketId}}",
+  "text": "Passenger presented a ticket for further review."
+}
+
+### Conductor reads a saved incident note
+GET {{EgyptRailwaysAPI_HostAddress}}/api/conductor/notes/{{noteId}}
+Authorization: Bearer {{conductorAccessToken}}
+Accept: application/json

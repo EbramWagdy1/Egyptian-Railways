@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="src/EgyptRailways.API/EgyptRailways.API.csproj" />
+  <Project Path="src/EgyptRailways.Application/EgyptRailways.Application.csproj" />
+  <Project Path="src/EgyptRailways.Domain/EgyptRailways.Domain.csproj" />
+  <Project Path="src/EgyptRailways.Infrastructure/EgyptRailways.Infrastructure.csproj" />
+  <Project Path="src/EgyptRailways.Shared/EgyptRailways.Shared.csproj" />
+</Solution>
