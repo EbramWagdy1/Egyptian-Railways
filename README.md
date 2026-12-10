@@ -1,10 +1,7 @@
-# Egyptian Railways App (تطبيق سكة حديد مصر)
 <p align="center">
   <img src="assets/images/logo1.png" width="220" alt="Egyptian Railways Logo" />
 </p>
 
-**Digital Transformation of Railway Ticketing, Activation & On-Board Operations**  
-*Built under the Digital Egypt Pioneers Initiative (DEPI) — Mobile Development Track (MCIT) · December 2026*
 <h1 align="center">Egyptian Railways App (تطبيق سكة حديد مصر)</h1>
 
 <p align="center">
@@ -30,6 +27,7 @@
 - [Getting Started](#getting-started)
 - [Future Roadmap (V2)](#future-roadmap-v2)
 - [Team](#team)
+- [License](#license)
 
 ---
 
@@ -354,9 +352,21 @@ Developed as part of the **Digital Egypt Pioneers Initiative (DEPI)** — Mobile
 
 | Name | Role |
 | :--- | :--- |
-| **Ebram Wagdy** | Team Leader & Flutter Mobile Developer *(Passenger App)* |
+| **Ebram Wagdy** | Team Leader & Flutter Mobile Developer *(Passenger App)* · [Portfolio](https://ebramwagdy.online) · [GitHub](https://github.com/EbramWagdy1) |
 | **Abdelrahim Mohamed** | Flutter Mobile Developer *(Passenger App)* |
 | **Abdallah Hamdy** | Flutter Mobile Developer *(Cashier App)* |
 | **Abrar Ahmed** | Flutter Mobile Developer *(Conductor App)* |
 | **Sara Abdelmoniem** | Flutter Mobile Developer *(Conductor App)* |
 | **Mohammed Atef** | .NET Backend Developer *(Backend & Database)* |
+
+---
+
+## License
+
+**All Rights Reserved — Proprietary License**
+
+Copyright © 2026 **Ebram Wagdy**.
+
+No part of this project—including the source code, assets, documentation, or the contents of `Egyptian_Railways.rar`—may be used, copied, modified, distributed, or deployed for any commercial or non-commercial purpose without **prior explicit written permission from Ebram Wagdy** ([Portfolio](https://ebramwagdy.online) · [GitHub](https://github.com/EbramWagdy1)).
+
+See the [LICENSE](LICENSE) file for full details.
